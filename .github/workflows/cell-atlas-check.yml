@@ -1,0 +1,33 @@
+name: Cell atlas browser checks
+on:
+  push:
+    branches: [feature/cell-atlas]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Prepare current and previous site
+        run: |
+          mkdir -p /tmp/atlas/after /tmp/atlas/before
+          git archive HEAD | tar -x -C /tmp/atlas/after
+          git archive 65bcc484869b2ebdc1a47cc10d44c77a14549ad0 | tar -x -C /tmp/atlas/before
+          python -m http.server 8765 --directory /tmp/atlas > /tmp/atlas-server.log 2>&1 &
+          node tests/cell-atlas.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cell-atlas-before-after
+          path: screenshots/
