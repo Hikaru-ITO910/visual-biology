@@ -14,7 +14,7 @@ const vRib=(x,y,s=1,ang=0)=>G(x,y,s,P('M-3.6 0Q-4 -3 0 -3.4Q4 -3 4 0L2.8 1H-2.8Z
 const circlePoint=(r,a)=>[+(r*Math.cos(a*Math.PI/180)).toFixed(2),+(r*Math.sin(a*Math.PI/180)).toFixed(2)];
 const arcPart=(r,a,b)=>{const p=circlePoint(r,a),q=circlePoint(r,b);return 'M'+p.join(' ')+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+q.join(' ')};
 const ringArcs=(r,gaps)=>{let a=gaps[0][1],v='';for(let i=1;i<=gaps.length;i++){let b=gaps[i%gaps.length][0]+(i===gaps.length?360:0);v+=P(arcPart(r,a,b),'none','stroke-width="1.5"');a=gaps[i%gaps.length][1]+(i===gaps.length?360:0)}return v};
-function vNuc(){
+function vNuc(connected=true){
  const gaps=[[22,29],[92,99],[155,162],[221,228],[283,290],[334,341]];
  let v=E(0,0,61,61,V3.erfill,'stroke="none"')+E(0,0,53,53,V3.nucfill,'stroke="none"');
  // Nuclear interior contains chromatin fibers (not individually resolved chromosomes).
@@ -22,7 +22,7 @@ function vNuc(){
  v+=fibers.map((d,i)=>P(d,'none','stroke="'+(i<4?'#987eaf':'#b6a3ce')+'" stroke-width="'+(i<4?2.2:1.6)+'"')).join('');
  v+=ringArcs(53,gaps);
  // Outer nuclear envelope is open at top where ER lumen branches (270°).
- v+=ringArcs(61,[[22,29],[92,99],[155,162],[221,228],[264,276],[283,290],[334,341]]);
+ v+=ringArcs(61,connected?[[22,29],[92,99],[155,162],[221,228],[264,276],[283,290],[334,341]]:gaps);
  for(const [a,b] of gaps){const m=(a+b)/2;v+='<g transform="rotate('+m+')">'+P('M51 -4L63 -4L63 4L51 4Z',V3.cyto,'stroke="none"')+P('M53 -4Q57 -2 61 -4M53 4Q57 2 61 4','none','stroke="#5e4a76" stroke-width="2"')+R(51,-6,12,3,1,V3.nu,'stroke-width=".7"')+R(51,3,12,3,1,V3.nu,'stroke-width=".7"')+'</g>'}
  return v;
 }
@@ -49,10 +49,11 @@ function vER(){
 }
 function vERParts(){
  const e=vER(),r=e.roughPaths,s=e.smoothPaths;
- // Draw full network in one group to preserve junctions; transparent overlaid paths
- // identify the smooth region separately, without drawing another boundary.
- const art=e.rough+e.ribs;
- return {art,roughHit:r.map(d=>P(d,'none','stroke="transparent" stroke-width="17" pointer-events="stroke"')).join(''),smoothHit:s.map(d=>P(d,'none','stroke="transparent" stroke-width="15" pointer-events="stroke"')).join(''),smoothOverlay:s.map(d=>P(d,'none','stroke="#BAD7E8" stroke-width="6" pointer-events="none"')).join('')};
+ const paint=(paths,outer,inner,fill)=>paths.map(d=>P(d,'none','stroke="'+V3.line+'" stroke-width="'+outer+'"')).join('')+paths.map(d=>P(d,'none','stroke="'+fill+'" stroke-width="'+inner+'"')).join('');
+ const rough=paint(r,12,9,V3.erfill)+e.ribs;
+ // At the junction, a short lumen patch removes the artificial end-wall between the regions.
+ const smooth=paint(s,9,6.5,'#BAD7E8')+P('M81 -45Q83 -38 88 -37','none','stroke="#BAD7E8" stroke-width="6"');
+ return {art:rough+smooth,roughArt:rough,smoothArt:smooth,smoothOverlay:''};
 }
 function vMito(variant=0){
  let outer=variant===1?'M-64 -7C-65 -33 -42 -43 -12 -34Q8 -27 31 -36C56 -43 70 -25 65 2C61 28 35 37 10 30Q-11 24 -31 34C-54 44 -64 19 -64 -7Z':'M-67 -2C-68 -26 -40 -39 -4 -37C36 -39 66 -22 67 2C68 27 41 40 3 37C-40 39 -67 26 -67 -2Z';
@@ -86,10 +87,10 @@ function vCent(){return G(-15,5,1,R(-22,-9,44,18,3,C('cent'))+E(-22,0,4,9,C('cen
 const vM=(x,y,s,a=0,k=0)=>G(x,y,s,vMito(k),a),vCh=(x,y,s,a=0)=>G(x,y,s,vChl(),a);
 const vDna=()=>P('M-113 -7C-126 -32 -103 -54 -74 -38S-57 1 -90 8S-124 44 -86 48S-38 29 -49 9S-85 -22 -54 -41S-8 -26 -15 -5S-50 37 -18 45S21 15 5 -3S-32 -35 -1 -45S46 -28 32 -4S0 37 31 43S72 24 58 3S30 -31 61 -43S108 -22 88 -7S60 28 87 39S125 19 116 -6S83 -29 62 -15S25 30 -4 16S-39 -12 -62 -1S-99 31 -113 -7Z','none','stroke="#8064A2" stroke-width="2.4"');
 function vNucSystem(x,y,s,add){
- const e=vERParts();add('rer',G(x,y,s,e.art),x-85*s,y-85*s);
+ const e=vERParts();add('rer',G(x,y,s,e.roughArt),x-85*s,y-85*s);
  add('nuc',G(x,y,s,vNuc()),x+33*s,y-15*s);
  add('nucleolus',G(x+9*s,y+10*s,s,vNucleolus()),x+9*s,y+10*s);
- add('ser',G(x,y,s,e.smoothOverlay+e.smoothHit),x+150*s,y-12*s);
+ add('ser',G(x,y,s,e.smoothArt),x+150*s,y-12*s);
 }
 function vCell(t,opt={}){
  const items=[], add=(id,v,x,y)=>items.push({id,v,x,y});
@@ -146,7 +147,7 @@ function vCell(t,opt={}){
   add('plasmid',G(233,315,1.05,E(0,0,13,8,'none','stroke="#8064A2" stroke-width="2.5"'),-18)+G(605,362,1,E(0,0,11,8,'none','stroke="#8064A2" stroke-width="2.5"'),35),233,315);
   let rb=[];for(let i=0;i<160;i++){let a=i*2.39996,rr=Math.sqrt((i+.5)/160),x=423+Math.cos(a)*222*rr,y=295+Math.sin(a)*104*rr;if(Math.abs(x-423)<150&&Math.abs(y-295)<67)continue;rb.push(vRib(x,y,.65,i*37))}add('rib',rb.join(''),605,253);
  }
- let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','om','pg','nuc','rer','ser'].includes(o.id);const hidden=opt.visible&&!opt.visible.includes(o.id);const interactive=opt.interactive!==false&&!hidden;
+ let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','om','pg'].includes(o.id);const hidden=opt.visible&&!opt.visible.includes(o.id);const interactive=opt.interactive!==false&&!hidden;
  return '<g class="part '+(dim?'dim ':'')+(opt.selected===o.id?'selected':'')+'" data-structure="'+o.id+'" '+(hidden?'data-stage-hidden="true" style="visibility:hidden"':'')+' '+(interactive?'data-part="'+o.id+'" tabindex="0" role="button" aria-label="'+D[o.id][0]+'"':'')+'>'+o.v+'</g>'}).join('');
  if(opt.selected&&opt.label!==false){const a=items.find(o=>o.id===opt.selected);if(a){let top=a.y<310,tx=a.x<450?22:878,ty=top?25:601,anchor=a.x<450?'start':'end';body+=P('M'+a.x+' '+a.y+'L'+a.x+' '+(top?35:580)+'H'+tx,'none','stroke-width="1.1" pointer-events="none"')+E(a.x,a.y,3,3,'white','pointer-events="none"')+T(tx,ty,(opt.name?opt.name(a.id):D[a.id][0]),'font-size="17" text-anchor="'+anchor+'" style="paint-order:stroke;stroke:white;stroke-width:5px" pointer-events="none"')}}
  return S(body,900,620).replace('stroke-width="1.7"','stroke-width="1.65"');
@@ -206,7 +207,7 @@ function vDetail(id,show=true){
   v=G(304,255,11,organ('rib'))+P('M84 268H526','none','stroke="#8064A2" stroke-width="4"')+P('M310 133Q316 109 329 100T351 76','none','stroke="#DB96AB" stroke-width="3"')+dots([[310,133],[315,114],[329,100],[341,88],[351,76]],6,'#DB96AB');
   add('大サブユニット',304,159,-35,-8);add('小サブユニット',304,324,33,18);add('mRNA',471,268,24,-24);add('伸長中のポリペプチド（模式）',341,88,22,-18);
  }else if(id==='vac'){
-  v=R(53,69,497,447,45,'#b1c4a4')+R(73,89,457,407,32,V3.cyto)+R(78,94,447,397,28,'none','stroke="'+C('mem')+'" stroke-width="2.3"')+P('M161 141Q180 122 214 122H452Q495 122 495 162V421Q495 462 450 462H211Q161 462 161 411V141Z',C('vac'))+G(117,306,.51,vNuc())+G(121,310,.40,vNucleolus());
+  v=R(53,69,497,447,45,'#b1c4a4')+R(73,89,457,407,32,V3.cyto)+R(78,94,447,397,28,'none','stroke="'+C('mem')+'" stroke-width="2.3"')+P('M161 141Q180 122 214 122H452Q495 122 495 162V421Q495 462 450 462H211Q161 462 161 411V141Z',C('vac'))+G(117,306,.51,vNuc(false))+G(121,310,.40,vNucleolus());
   add('細胞壁',64,180,-24,-11);add('細胞膜',78,240,-26,-14);add('液胞膜（膜1枚）',161,190,-24,-20);add('細胞液',328,280);add('周辺の細胞質',117,391,-27,22);add('核（周辺に位置する例）',121,310,-28,-13);
  }else if(id==='cytoSk'){
   // Cross-section examples; different fibers are not drawn to identical scales.
@@ -226,3 +227,16 @@ function vDetail(id,show=true){
 }
 const detailArtPrevious=detailArt;
 cellArt=vCell;detailArt=vDetail;
+
+// All specimens in one row use the same representative physical scale.
+// Cell-body silhouettes intentionally omit external appendages; molecular row compares membrane thickness.
+sizeArt=function(){
+ const row=(title,desc,body,h=300)=>'<section class="panel sizepanel"><h3>'+title+'</h3><p class="muted">'+desc+'</p>'+S(body,760,h)+'</section>';
+ const lab=(x,y,s)=>T(x,y,s,'text-anchor="middle" font-size="14" fill="#303840" stroke="none"');
+ let a=R(30,30,300,190,24,'#b1c4a4')+R(35,35,290,180,20,V3.cyto)+P('M95 67H285Q305 67 305 88V178Q305 196 286 196H95Q75 196 75 178V88Q75 67 95 67Z',C('vac'))+G(57,134,.22,vNuc(false))+G(59,136,.20,vNucleolus())+vCh(121,52,.17)+vCh(202,52,.17)+vCh(273,52,.17)+vCh(154,205,.13)+vCh(247,205,.13);
+ a+=E(445,124,50,43,V3.cyto,'stroke="'+C('mem')+'" stroke-width="2"')+G(436,121,.18,vNuc(false))+G(438,122,.15,vNucleolus())+vM(468,145,.105,-20)+R(573,121,10,5,2.5,V3.om,'stroke-width=".9"')+lab(180,250,'植物細胞：60 µm')+lab(445,250,'動物細胞：20 µm')+lab(590,156,'細菌：2 µm');
+ let b=G(100,115,128/122,vNuc(false))+G(110,123,128/122,vNucleolus())+vCh(286,115,96/157)+vM(458,115,48/134)+R(600,107,32,16,8,V3.om)+R(602,109,28,12,6,V3.cyto)+lab(100,215,'核：8 µm')+lab(286,215,'葉緑体：6 µm')+lab(458,215,'ミトコンドリア：3 µm')+lab(616,215,'細菌：2 µm');
+ let c=G(185,118,100/36,organ('rib'));for(let i=0;i<11;i++){let x=405+i*24;c+=E(x,101,4,4,C('mem'))+E(x,125,4,4,C('mem'))+P('M'+(x-2)+' 105v8m4 -8v8M'+(x-2)+' 121v-8m4 8v-8','none','stroke-width="1.2"')}
+ c+=lab(185,212,'リボソーム：25 nm')+lab(525,212,'細胞膜の厚さ：8 nm');
+ return row('細胞レベル','同じ縮尺で細胞本体の代表的な長径を比較（細菌の付属器を除く）。',a,280)+row('細胞小器官レベル','この段では同じ縮尺。上段より3.2倍拡大。',b,255)+row('分子・膜レベル','同じ縮尺でリボソームの代表的な幅と脂質二重層1枚の厚さを比較。膜の横方向の長さは任意。',c,245);
+};
