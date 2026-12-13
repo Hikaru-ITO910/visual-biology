@@ -22,7 +22,7 @@ function vNuc(){
  v+=fibers.map((d,i)=>P(d,'none','stroke="'+(i<4?'#987eaf':'#b6a3ce')+'" stroke-width="'+(i<4?2.2:1.6)+'"')).join('');
  v+=ringArcs(53,gaps);
  // Outer nuclear envelope is open at top where ER lumen branches (270°).
- v+=ringArcs(61,[[22,29],[92,99],[155,162],[221,228],[260,280],[283,290],[334,341]]);
+ v+=ringArcs(61,[[22,29],[92,99],[155,162],[221,228],[264,276],[283,290],[334,341]]);
  for(const [a,b] of gaps){const m=(a+b)/2;v+='<g transform="rotate('+m+')">'+P('M51 -4L63 -4L63 4L51 4Z',V3.cyto,'stroke="none"')+P('M53 -4Q57 -2 61 -4M53 4Q57 2 61 4','none','stroke="#5e4a76" stroke-width="2"')+R(51,-6,12,3,1,V3.nu,'stroke-width=".7"')+R(51,3,12,3,1,V3.nu,'stroke-width=".7"')+'</g>'}
  return v;
 }
@@ -30,7 +30,7 @@ function vNucleolus(){return P('M-19 -5C-20 -17 -6 -24 7 -20S24 -7 21 7S7 23 -8 
 function vER(){
  // A connected lumen network. All outlines drawn first, then lumen strokes:
  // connections are open, and there are no artificial end walls at branches.
- const roughs=['M-10 -60Q-12 -76 -38 -82C-77 -88 -100 -64 -105 -36Q-109 -12 -91 7',
+ const roughs=['M0 -58Q0 -76 -38 -82C-77 -88 -100 -64 -105 -36Q-109 -12 -91 7',
  'M-38 -82Q-13 -99 22 -91C54 -85 78 -68 83 -41',
  'M-105 -36Q-124 -57 -110 -83C-94 -112 -45 -119 -7 -113',
  'M-91 7Q-104 30 -79 48Q-66 58 -48 65',
@@ -45,7 +45,7 @@ function vER(){
  v+=roughs.map(d=>P(d,'none','stroke="'+V3.erfill+'" stroke-width="9"')).join('')+smooths.map(d=>P(d,'none','stroke="'+V3.erfill+'" stroke-width="6.5"')).join('');
  // Ribs are placed on the cytosolic faces of selected cisternal cross sections.
  const ribPoints=[[-43,-89],[-55,-90],[-67,-87],[-78,-81],[-88,-73],[-97,-63],[-104,-51],[-112,-38],[-112,-24],[-105,-10],[-88,15],[-96,32],[-87,44],[-76,54],[-64,60],[-50,70],[-6,-121],[-20,-123],[-33,-123],[-46,-123],[-60,-120],[-72,-116],[-84,-110],[-95,-101],[-115,-90],[-121,-77],[-124,-64],[-121,-51],[-28,-138],[-41,-143],[-55,-143],[-70,-141],[-83,-137],[-97,-131],[-109,-120],[9,-98],[22,-98],[36,-96],[48,-91],[60,-86],[70,-78],[80,-69],[88,-56],[90,-43],[46,-109],[59,-108],[73,-104],[87,-96],[99,-85],[108,-72]];
- return {rough:v.split('___')[0],ribs:ribPoints.map(([x,y])=>vRib(x,y,.77)).join(''),roughPaths:roughs,smoothPaths:smooths};
+ return {rough:v,ribs:ribPoints.map(([x,y])=>vRib(x,y,.77)).join(''),roughPaths:roughs,smoothPaths:smooths};
 }
 function vERParts(){
  const e=vER(),r=e.roughPaths,s=e.smoothPaths;
@@ -64,11 +64,16 @@ function vChl(){
  let v=P('M-78 0C-78 -29 -44 -43 2 -43C48 -43 80 -23 79 1C78 28 43 43 -2 43C-46 42 -78 27 -78 0Z',V3.chl)+P('M-71 0C-71 -23 -39 -36 2 -36C42 -36 72 -20 72 0C72 23 40 36 -2 36C-42 35 -71 22 -71 0Z',V3.stroma);
  // Each thin green shape is a thylakoid cross section (membrane + lumen).
  const stacks=[[-45,-9,23,5],[-11,-5,27,6],[25,-12,25,5],[54,4,19,4]];
- for(const [x,y,w,n] of stacks)for(let j=0;j<n;j++){const yy=y+(j-(n-1)/2)*5.5;v+=R(x-w/2,yy,w,4.7,2.2,'#abd0aa','stroke="#476e4b" stroke-width="1.1"')}
- // Continuous stromal lamellae connect selected thylakoid sacs, not the envelope.
- for(const [x1,y1,x2,y2] of [[-33.5,-9,-24.5,-7.75],[2.5,-2.25,12.5,-1],[37.5,-12,44.5,-4.25]]){
- v+=P('M'+x1+' '+y1+' C'+(x1+4)+' '+y1+' '+(x2-4)+' '+y2+' '+x2+' '+y2+' L'+x2+' '+(y2+4.7)+' C'+(x2-4)+' '+(y2+4.7)+' '+(x1+4)+' '+(y1+4.7)+' '+x1+' '+(y1+4.7)+'Z','#abd0aa','stroke="none"');
- v+=P('M'+x1+' '+y1+' C'+(x1+4)+' '+y1+' '+(x2-4)+' '+y2+' '+x2+' '+y2+' M'+x1+' '+(y1+4.7)+' C'+(x1+4)+' '+(y1+4.7)+' '+(x2-4)+' '+(y2+4.7)+' '+x2+' '+(y2+4.7),'none','stroke="#476e4b" stroke-width="1.1"');
+ const joins=[[0,2,1,2],[1,3,2,4],[2,2,3,0]];
+ const omitted=new Set(joins.flatMap(([i,j,k,l])=>[i+':'+j,k+':'+l]));
+ const layer=(i,j)=>{const [x,y,w,n]=stacks[i];return [x-w/2,y+(j-(n-1)/2)*5.5,x+w/2]};
+ for(let i=0;i<stacks.length;i++)for(let j=0;j<stacks[i][3];j++){
+  if(omitted.has(i+':'+j))continue;const [x,y,xx]=layer(i,j);v+=R(x,y,xx-x,4.7,2.2,'#abd0aa','stroke="#476e4b" stroke-width="1.05"');
+ }
+ for(const [i,j,k,l] of joins){
+  const [a,b,c]=layer(i,j),[d,e,f]=layer(k,l),h=4.7;
+  const p='M'+(a+2.3)+' '+b+'H'+c+' C'+(c+4)+' '+b+' '+(d-4)+' '+e+' '+d+' '+e+'H'+(f-2.3)+'Q'+f+' '+e+' '+f+' '+(e+h/2)+'Q'+f+' '+(e+h)+' '+(f-2.3)+' '+(e+h)+'H'+d+' C'+(d-4)+' '+(e+h)+' '+(c+4)+' '+(b+h)+' '+c+' '+(b+h)+'H'+(a+2.3)+'Q'+a+' '+(b+h)+' '+a+' '+(b+h/2)+'Q'+a+' '+b+' '+(a+2.3)+' '+b+'Z';
+  v+=P(p,'#abd0aa','stroke="#476e4b" stroke-width="1.05"');
  }
  return v+E(-25,23,14,6,'#f7f2d8','stroke="#75835e"')+P('M12 24q-7 -6 1 -9q10 -2 7 5q-1 6 -8 4Z','none','stroke="#8064A2" stroke-width="1.2"')+dots([[-54,13],[-8,28],[42,23],[18,28],[-57,-23],[46,-23]],1.3);
 }
@@ -110,12 +115,12 @@ function vCell(t,opt={}){
   add('wall',P(out,'#b1c4a4')+P('M110 70L289 54L510 63L727 88M80 162L85 498Q90 538 123 542L269 561L647 555L770 516','none','stroke="#63805A" stroke-width="2"')+P('M25 104L65 156M22 540L70 501M811 440L877 473M795 122L866 95','none','stroke="#a1b99a" stroke-width="3"'),77,304);
   add('cyto',P(inside,bg),116,315);
   add('mem',P(inside,'none','stroke="#303840" stroke-width="4"')+P(inside,'none','stroke="'+C('mem')+'" stroke-width="2"'),89,416);
-  const vac='M264 163C304 131 350 135 395 132L653 141Q717 144 728 199L739 400Q735 462 687 487L616 503L325 506Q269 505 253 466L253 404Q269 369 265 336Q255 305 241 283Q214 248 235 198Z';
+  const vac='M285 161C313 131 354 135 395 132L653 141Q706 144 718 200L731 400Q727 456 682 481L616 494L326 500Q274 500 264 460L276 411Q302 366 302 332Q303 286 279 257Q256 218 285 161Z';
   add('vac',P(vac,C('vac')),503,320);
   add('cytoSk',P('M117 161Q154 110 235 102M292 113Q474 96 651 116M752 172Q773 254 768 350M758 457Q722 505 644 523M316 524Q217 525 164 506','none','stroke="#8494A7" stroke-width="1.8"'),523,106);
-  vNucSystem(174,308,.62,add);
+  vNucSystem(171,308,.57,add);
   add('chl',vCh(153,126,.62,-26)+vCh(318,103,.68,2)+vCh(524,106,.70,2)+vCh(708,131,.59,27)+vCh(767,265,.55,86)+vCh(768,397,.58,83)+vCh(663,525,.58,-12)+vCh(421,530,.66,-3)+vCh(188,504,.66,13)+vCh(118,414,.54,-83),524,106);
-  add('mito',vM(235,157,.43,-22,1)+vM(739,204,.46,69)+vM(735,465,.45,-38,1)+vM(534,524,.42,10)+vM(122,221,.44,-80),235,157);
+  add('mito',vM(235,157,.43,-22,1)+vM(739,204,.46,69)+vM(735,465,.45,-38,1)+vM(534,524,.42,10)+vM(117,217,.36,-80),235,157);
   add('gol',G(175,423,.59,vGol(),22),175,423);
   add('ves',vVes(210,450,.65)+vVes(138,445,.5)+vVes(227,425,.45),210,450);
   add('per',at('per',311,526,.60)+at('per',752,340,.55),752,340);
@@ -140,9 +145,9 @@ function vCell(t,opt={}){
   add('plasmid',G(247,239,1.2,E(0,0,13,8,'none','stroke="#8064A2" stroke-width="2.5"'),-18)+G(592,353,1,E(0,0,11,8,'none','stroke="#8064A2" stroke-width="2.5"'),35),247,239);
   let rb=[];for(let i=0;i<100;i++){let a=i*2.39996,rr=Math.sqrt((i+.5)/100),x=423+Math.cos(a)*222*rr,y=295+Math.sin(a)*104*rr;if(Math.abs(x-423)<150&&Math.abs(y-295)<67)continue;rb.push(vRib(x,y,.65,i*37))}add('rib',rb.join(''),605,253);
  }
- let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','nuc','rer','ser','om','pg'].includes(o.id);const interactive=opt.interactive!==false;
- return '<g class="part '+(dim?'dim ':'')+(opt.selected===o.id?'selected':'')+'" data-structure="'+o.id+'" '+(interactive?'data-part="'+o.id+'" tabindex="0" role="button" aria-label="'+D[o.id][0]+'"':'')+'>'+o.v+'</g>'}).join('');
- if(opt.selected&&opt.label!==false){const a=items.find(o=>o.id===opt.selected);if(a){let top=a.y<310,tx=a.x<450?22:878,ty=top?25:601,anchor=a.x<450?'start':'end';body+=P('M'+a.x+' '+a.y+'L'+a.x+' '+(top?35:580)+'H'+tx,'none','stroke-width="1.1" pointer-events="none"')+E(a.x,a.y,3,3,'white','pointer-events="none"')+T(tx,ty,D[a.id][0],'font-size="17" text-anchor="'+anchor+'" style="paint-order:stroke;stroke:white;stroke-width:5px" pointer-events="none"')}}
+ let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','nuc','rer','ser','om','pg'].includes(o.id);const hidden=opt.visible&&!opt.visible.includes(o.id);const interactive=opt.interactive!==false&&!hidden;
+ return '<g class="part '+(dim?'dim ':'')+(opt.selected===o.id?'selected':'')+'" data-structure="'+o.id+'" '+(hidden?'data-stage-hidden="true" style="visibility:hidden"':'')+' '+(interactive?'data-part="'+o.id+'" tabindex="0" role="button" aria-label="'+D[o.id][0]+'"':'')+'>'+o.v+'</g>'}).join('');
+ if(opt.selected&&opt.label!==false){const a=items.find(o=>o.id===opt.selected);if(a){let top=a.y<310,tx=a.x<450?22:878,ty=top?25:601,anchor=a.x<450?'start':'end';body+=P('M'+a.x+' '+a.y+'L'+a.x+' '+(top?35:580)+'H'+tx,'none','stroke-width="1.1" pointer-events="none"')+E(a.x,a.y,3,3,'white','pointer-events="none"')+T(tx,ty,(opt.name?opt.name(a.id):D[a.id][0]),'font-size="17" text-anchor="'+anchor+'" style="paint-order:stroke;stroke:white;stroke-width:5px" pointer-events="none"')}}
  return S(body,900,620).replace('stroke-width="1.7"','stroke-width="1.65"');
 }
 // Major close-ups use separate artwork, with numbered leaders outside the outlines.
@@ -150,12 +155,23 @@ function vCell(t,opt={}){
 function vDetail(id,show=true){
  let v='',L=[],add=(n,x,y,dx=0,dy=0)=>L.push([n,x,y,dx,dy]), g=(x,y,s,art)=>G(x,y,s,art);
  if(id==='nuc'||id==='rer'||id==='ser'){
-  const e=vERParts();v=g(270,319,2.05,e.art+vNuc()+G(9,10,1,vNucleolus())+e.smoothOverlay);
-  add('外核膜',270,444,-26,23);add('内核膜',290,428,42,14);add('核膜孔',380,371,24,17);add('クロマチン',201,300,-33,-9);add('核小体',289,340);add('核膜間腔から小胞体内腔への接続',251,194,-48,7);add('粗面小胞体の内腔',92,203,-22,-16);add('付着リボソーム',132,88,-31,-14);add('滑面小胞体',565,233,17,-26);
+  const e=vERParts(),x=253,y=321,s=1.67;v=g(x,y,s,e.art+vNuc()+G(9,10,1,vNucleolus())+e.smoothOverlay);
+  const A=(n,u,w,dx=0,dy=0)=>add(n,x+u*s,y+w*s,dx,dy);
+  A('外核膜',0,61,-24,24);A('内核膜',15,Math.sqrt(53*53-225),29,14);
+  const pore=circlePoint(57,25.5);A('核膜孔',...pore,23,17);A('クロマチン',-35,-9,-26,-9);A('核小体',9,10);A('核膜間腔と小胞体内腔の接続',0,-61,32,-19);A('粗面小胞体の内腔',-105,-36,-28,-7);A('付着リボソーム',-55,-90,-23,-17);A('滑面小胞体',150,-12,25,-24);
+  const inset=G(430,467,1,R(-70,-27,47,54,0,V3.erfill,'stroke="none"')+R(23,-27,47,54,0,V3.erfill,'stroke="none"')+P('M-70 -29H-23Q-12 -29 -12 -15V15Q-12 29 -23 29H-70M70 -29H23Q12 -29 12 -15V15Q12 29 23 29H70','none','stroke="#303840" stroke-width="2.4"')+R(-17,-19,9,38,3,V3.nu)+R(8,-19,9,38,3,V3.nu)+P('M0 -38V-20M0 20V38','none','stroke="#8064A2" stroke-width="1.6"'));
+  v+=R(345,414,170,106,8,'white','stroke="#9aaab2" stroke-width="1"')+inset;add('核膜孔の断面（拡大）',430,467,24,5);
  }else if(id==='mito'){
-  v=g(300,290,3.9,vMito());add('外膜',300,146,-38,-35);add('内膜（境界部）',330,168,30,-25);add('膜間腔',279,154,-72,-4);add('クリステ（内膜のひだ）',331,329,50,14);add('マトリックス',260,262,-24,-21);add('ミトコンドリアDNA',123,228,-24,-20);add('クリステ内腔',194,286,-34,36);
+  const x=300,y=290,s=3.9;v=g(x,y,s,vMito());
+  const A=(n,u,w,dx=0,dy=0)=>add(n,x+u*s,y+w*s,dx,dy);
+  A('外膜',-4,-37,-25,-28);A('内膜（境界部）',-6,-32,42,-19);A('膜間腔',-13,-35,-53,1);A('クリステ（内膜のひだ）',-3,11,46,9);A('マトリックス',-13,-15,-23,-15);A('ミトコンドリアDNA',-44,-18,-32,-22);A('クリステ内腔',5,14,20,47);
+  v+=R(165,461,270,86,8,'white','stroke="#9aaab2" stroke-width="1"')+P('M180 488H265Q276 488 276 501V522Q276 534 290 534Q304 534 304 522V501Q304 488 315 488H420','none','stroke="#303840" stroke-width="2"')+P('M180 480H420','none','stroke="#b38353" stroke-width="2"')+P('M280 510H265M300 519H315','none','stroke="#a16b37" stroke-width="2"')+E(261,510,4,5,'#F2B179')+E(319,519,4,5,'#F2B179');add('クリステ接合部と内膜の拡大',290,490,0,24);add('ATP合成酵素（模式）',319,519,36,8);
  }else if(id==='chl'){
-  v=g(300,285,3.35,vChl());add('外包膜',300,141,-28,-25);add('内包膜',300,164,42,-19);add('包膜間腔',276,152,-55,0);add('ストロマ',263,193,-34,-8);add('グラナ（積層）',149,250,-34,-10);add('チラコイド膜',263,257,-25,32);add('グラナ間をつなぐ膜',320,285,12,28);add('チラコイド内腔',384,250,15,-28);add('デンプン粒',216,362,-20,25);add('葉緑体DNA',350,347,12,27);
+  const x=300,y=260,s=3.35;v=g(x,y,s,vChl());
+  const A=(n,u,w,dx=0,dy=0)=>add(n,x+u*s,y+w*s,dx,dy);
+  A('外包膜',2,-43,-28,-22);A('内包膜',2,-36,40,-18);A('包膜間腔',-7,-39,-49,-1);A('ストロマ',-11,-27,-29,-9);A('グラナ（積層）',-45,-15,-32,-10);A('チラコイド膜',-11,-13.25,5,-28);A('グラナ間をつなぐ膜',7,-.5,13,33);A('チラコイド内腔',25,-9.65,36,-28);A('デンプン粒',-25,23,-20,28);A('葉緑体DNA',15,22,25,28);
+  v+=R(140,423,321,105,8,'white','stroke="#9aaab2" stroke-width="1"')+P('M160 451H210Q225 451 225 464T253 476H310Q324 476 324 463T350 451H440Q448 451 448 459Q448 467 440 467H350Q338 467 338 480T310 492H253Q237 492 237 479T210 467H160Q152 467 152 459Q152 451 160 451Z','#abd0aa','stroke="#476e4b" stroke-width="1.6"')+R(152,429,88,12,6,'#abd0aa','stroke="#476e4b"')+R(357,429,91,12,6,'#abd0aa','stroke="#476e4b"');
+  add('チラコイドと連結膜の拡大断面',294,482,0,26);
  }else if(id==='gol'){
   v=g(302,245,3.4,vGol())+vVes(110,144,1.7)+vVes(157,104,1.4)+vVes(470,448,1.6)+vVes(430,484,1.5)+vVes(493,400,1.25);
   v+=P('M154 48V87M148 79L154 87L160 79M449 503V544M443 536L449 544L455 536','none','stroke="#8064A2" stroke-width="2"');
@@ -180,8 +196,12 @@ function vDetail(id,show=true){
  }else if(id==='dna'){
   v=g(296,295,2.25,vDna());add('染色体DNAの折りたたみ',290,250,30,-22);add('核膜のない領域（核様体）',210,410); 
  }else return show?detailArtPrevious(id):detailArtPrevious(id).replace(/<text\b[^>]*>[\s\S]*?<\/text>/g,'');
- if(show)v+=L.map(([n,x,y,dx,dy],i)=>{let cx=x+dx,cy=y+dy,yy=55+i*Math.min(48,490/Math.max(1,L.length-1));return (dx||dy?P('M'+x+' '+y+'L'+cx+' '+cy,'none','stroke-width="1.25"')+E(x,y,2.2,2.2,'white'):'')+E(cx,cy,10,10,'white','stroke-width="1.3"')+T(cx,cy+4,String(i+1),'text-anchor="middle" font-size="12" font-weight="700"')+E(624,yy,11,11,'#edf3eb','stroke-width="1"')+T(624,yy+4,String(i+1),'text-anchor="middle" font-size="12"')+T(642,yy+5,n,'font-size="14"')}).join('');
- return S(v,900,580).replace('stroke-width="1.7"','stroke-width="1.25"');
+ if(show){
+  v+='<g class="detail-markers">'+L.map(([n,x,y,dx,dy],i)=>{let cx=x+dx,cy=y+dy;return (dx||dy?P('M'+x+' '+y+'L'+cx+' '+cy,'none','stroke-width="1.15"')+E(x,y,2,2,'white'):'')+E(cx,cy,9,9,'white','stroke-width="1.2"')+T(cx,cy+4,String(i+1),'text-anchor="middle" font-size="11" font-weight="700" fill="#303840" stroke="none"')}).join('')+'</g>';
+  v+='<g class="detail-key">'+L.map(([n],i)=>{let yy=47+i*Math.min(46,494/Math.max(1,L.length-1));return E(624,yy,10,10,'#edf3eb','stroke-width="1"')+T(624,yy+4,String(i+1),'text-anchor="middle" font-size="11" stroke="none"')+T(642,yy+4,n,'font-size="13" class="detail-name" fill="#303840" stroke="none"')}).join('')+'</g>';
+ }
+
+ return S(v,show?900:600,580).replace('stroke-width="1.7"','stroke-width="1.25"');
 }
 const detailArtPrevious=detailArt;
 cellArt=vCell;detailArt=vDetail;
