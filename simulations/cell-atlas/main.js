@@ -56,13 +56,14 @@ function choose(key){
 }
 function build(back=false){
  let [a,b,c]=location.hash.slice(1).split('/')
- // Keep bookmarks for additional species, teaching modes and specialist views.
+ // Keep bookmarks for additional species and specialist views.
  if(['arch','yeast'].includes(a) ||
-    (['compare','photos','size','quiz'].includes(b) || (a==='plant' && b==='pd'))){
+    (a==='plant' && b==='pd')){
   location.replace('cell-lab.html'+location.hash)
   return
  }
  type=Object.hasOwn(cells,a)?a:'animal'
+ if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){
   if(['om','peri','bactEnvelope'].includes(b)){c=b;b='pg'}
   if(b==='plasmid'){b='dna';c='extra'}
@@ -71,9 +72,6 @@ function build(back=false){
   b='nuc'
   c='core'
   history.replaceState(history.state,'','#'+type+'/nuc/core')
- }
- for(const link of all('#more [data-mode]')){
-  link.href='cell-lab.html#'+type+(link.dataset.mode?'/'+link.dataset.mode:'')
  }
  const cell=cells[type]
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null

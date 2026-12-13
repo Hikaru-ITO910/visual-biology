@@ -13,10 +13,6 @@ const AI_CONTEXT=new Set(['nucleolus','pd','per','ves','wall','dna','plasmid','p
 function aiImage(id){const rev='?v=20261214-2';if(id==='rib')return 'new-art/ribAtlas.svg'+rev;if(id==='yeast')return 'new-art/yeastAtlas.svg'+rev;return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg'+rev:'ai-images/'+id+'.webp'}
 function aiDetailId(id,cell){const custom=typeof newDetailAsset==='function'?newDetailAsset(id,cell):null;if(custom)return custom;return (['om','pg','peri','bactEnvelope'].includes(id)||(id==='mem'&&cell==='bacteria'))?'envelope':id}
 function aiWhole(t,opt={}){
- if(primaryModels[t]){
-  const svg=drawPrimary(t,null).replace('class="model" aria-hidden="true"', 'class="diagram" aria-label="'+primaryModels[t].name+'"').replaceAll('id="','id="'+t+'-').replaceAll('url(#','url(#'+t+'-');
-  return opt.interactive===false?svg:svg.replaceAll('data-spot=', 'role="button" tabindex="0" style="cursor:pointer" data-part=')
- }
  const regions=AI_REGIONS[t], interactive=opt.interactive!==false, selected=opt.selected;
  let a='<svg class="diagram ai-diagram" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+TYPES[t].label+'のAI模式図"><image href="'+aiImage(t)+'" x="0" y="0" width="724" height="724" pointer-events="none"/>';
  if(interactive)for(const [id,shape] of Object.entries(regions)){
