@@ -119,11 +119,11 @@ function membrane(bacterial=false){
  part('channel',at(75,0,1,0,path('M-21-78H21V78H-21Z','#e5f7ff')+path(channel,'@unit','#664ca3',2.5)+at(0,0,-1,0,path(channel,'@unit','#664ca3',2.5),1)+[-121,-96,-54,3,41,91].map(y=>sphere(0,y,7)).join('')))+
  (bacterial?'':part('protein',at(-89,0,1,0,path('M-53-57Q-53-90-18-88C31-100 52-75 40-40C17-5 43 16 39 50Q32 92-12 81C-38 83-60 58-43 21Q-31-19-53-57Z','@nmem','#6756ad',2.5)+line('M-15-87Q-16-109-26-128L-51-140M-21-116L6-144','#48864c',5)+[[6,-144],[-51,-140],[-21,-116]].map(([x,y])=>sphere(x,y,10,'@top','#47894a',1.5)).join(''))))
 }
-function ribosome(){
+function ribosome(isolated=false){
  return part('large',path('M-112 12Q-144-16-112-59Q-123-98-67-110C-53-146 24-146 42-109Q86-119 101-78C148-63 153-6 112 17Q74 40 16 24Q-52 19-112 12Z','@hydro','#2e5e96',3))+
- part('chain',line('M-2-49C5-89 13-103-7-135S-37-172-34-207','#cd603c',4)+run(10,i=>sphere(-2+15*Math.sin(i*.57)-i*2,-54-i*16,8.4,'@pink','#b65135',1.4)))+
+ (isolated?'':part('chain',line('M-2-49C5-89 13-103-7-135S-37-172-34-207','#cd603c',4)+run(10,i=>sphere(-2+15*Math.sin(i*.57)-i*2,-54-i*16,8.4,'@pink','#b65135',1.4))))+
  part('small',path('M-97 50C-49 19-19 35 42 35C106 35 134 83 87 113Q51 143 4 119C-60 144-139 114-97 50Z','@ribo','#274775',3))+
- part('rna',line('M-191-1C-83 44 64 3 191 48','#238686',10)+run(22,i=>line('M'+(-181+i*17)+' '+round(3+20*Math.sin(i/20*Math.PI/1.8)+20*(i/22)**6)+'v-11',['#48b493','#f09d51','#e68570','#8a76c3'][i%4],7)))
+ (isolated?'':part('rna',line('M-191-1C-83 44 64 3 191 48','#238686',10)+run(22,i=>line('M'+(-181+i*17)+' '+round(3+20*Math.sin(i/20*Math.PI/1.8)+20*(i/22)**6)+'v-11',['#48b493','#f09d51','#e68570','#8a76c3'][i%4],7))))
 }
 function wall(){
  const face=(x,y,w,h,f,s)=>path('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',f,s,2)
@@ -247,3 +247,28 @@ export function drawing(type,id){
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" stroke-linecap="round" stroke-linejoin="round" class="model" aria-hidden="true">'+defsText+content+'</svg>'
 }
 
+
+// Tight, horizontal view boxes for measurements in the size simulator.
+export function scaleArt(key){
+ seed=91;deep=false
+ const paintDefs=defs()+gradient('red','fbb393 f79c7e e86852 cd392f f46c5b fd9680 da493b 972728').replace('cx=".37" cy=".27" r=".77"','cx=".5" cy=".5" r=".5"')+
+ gradient('yolk','fff5a6 ffd451 ffab21 f28314 cb570c')+
+ gradient('toad','b69572 705139 382723 1d1b1b')
+ const wrap=(view,art)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" stroke-linecap="round" stroke-linejoin="round">'+paintDefs+art+'</svg>'
+ if(key==='animal')return wrap('28 19 740 566',animalCell())
+ if(key==='mito')return wrap('-97 -44 194 94',mito())
+ if(key==='chl')return wrap('-114 -58 228 124',chl())
+ if(key==='atom')return wrap('-100 -100 200 200',dot(0,0,99,'@nuc','#9678bb',2)+gloss(0,0,90))
+ if(key==='water')return wrap('-100 -70 200 140',sphere(0,-14,55,'@pink','#bf5344',1.5)+[-1,1].map(s=>sphere(65*s,35,34,'@plasma','#69afa7',1.5)).join(''))
+ if(key==='atp')return wrap('0 0 300 120',line('M50 62H283','#4e6d80',9)+path('M2 48L29 30L59 45V79L29 95L2 79Z','@blue','#356d9b',3)+path('M59 45L89 36L106 62L89 89L59 79Z','@blue','#356d9b',3)+path('M104 62L127 33L163 46L162 82L126 91Z','@unit','#70459f',3)+run(3,i=>sphere(192+44*i,62,19,'@gold','#ba7224',2)))
+ if(key==='rib')return wrap('-133 -142 277 275',ribosome(true))
+ if(key==='phage')return wrap('0 0 300 176',run(3,i=>at(202,89,1,0,line('M0 0L47 '+(30+i*25)+'L95 '+(11+i*24),'#4a5391',5)+line('M0 0L47 -'+(30+i*25)+'L95 -'+(11+i*24),'#4a5391',5)))+run(13,i=>oval(102+i*8,89,7,14,'@hydr','#336780',2))+capsule(199,64,12,50,'@blue','#2a5a90')+path('M2 60L53 30L105 60V117L53 147L2 117Z','@unit','#59498d',3)+line('M2 60L53 91L105 60M53 91V147M53 91V30M2 117L53 91L105 117','#f1eeff',2,.8))
+ if(key==='red')return wrap('-101 -101 202 202',dot(0,0,99,'@red','#b83a30',2)+oval(0,0,96,96,'none','#ffc0a8',2,.65)+line('M-80-35Q-46-102 27-86','#fff',5,.48)+scatter(0,0,93,93,440,1.2,['#fff0e0','#97251f'],.32))
+ if(key==='para'){
+  const d='M-243-12C-221-108 64-101 200-51C293-17 226 60 115 79C-36 106-269 72-243-12Z'
+  return wrap('-258 -100 516 206',run(128,i=>{let t=i*Math.PI/64;return line('M'+(240*Math.cos(t))+' '+(85*Math.sin(t))+'l'+(13*Math.cos(t+.23))+' '+(13*Math.sin(t+.23)),'#589790',1.6)})+path(d,'@plasma','#398982',4)+path(d,'@grain','#94d5ca',1.6)+scatter(-6,0,212,72,170,3,['#3f9484','#64acab','#f9feff'],.7)+oval(-22,-23,54,27,'@nuc','#7756a0',2)+sphere(26,7,9,'@nbody','#613ca2')+line('M-91 64Q-77 19 42 37T187 25','#439591',10)+line('M-91 64Q-77 19 42 37T187 25','#d4fff9',5)+[-158,146].map(x=>at(x,-14,1,0,run(9,i=>at(0,0,1,i*40,line('M0 0L27 0','#319baf',4)))+sphere(0,0,13,'@vac','#217b93'))).join('')+run(8,i=>sphere(-115+31*i,-53+15*Math.cos(i*2),6+i%3,'@gold','#bb8550')))
+ }
+ if(key==='egg')return wrap('-100 -100 200 200',dot(0,0,98,'@plasma','#539e9a',2)+dot(0,0,84,'@mat','#d9a266',3)+scatter(0,0,79,79,360,2,['#dfa765','#fff','#bf8362'],.65)+sphere(-18,14,23,'@nuc','#8967b5',2)+sphere(-22,17,7,'@nbody','#735294',1))
+ if(key==='frog')return wrap('-100 -100 200 200',dot(0,0,99,'@mat','#806f55',2)+path('M-99 0A99 99 0 0 1 99 0Q6 55-99 0Z','@toad','#43342d',1)+scatter(0,0,95,95,700,1.5,['#fae8bf','#745232'],.35)+gloss(-12,-12,86))
+ return wrap('-100 -100 200 200',dot(0,0,99,'@yolk','#c77e23',2)+scatter(0,0,93,93,780,1,['#f47913','#fff8ae'],.38)+line('M-90-21Q-77-74-23-90','#fff8ce',6,.6)+oval(-10,-10,10,7,'#fff5bc','#ffda6a',2)+oval(-10,-10,4,3,'#fffef5'))
+}

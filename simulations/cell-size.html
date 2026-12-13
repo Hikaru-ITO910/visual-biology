@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見える細胞の大きさ｜見える生物学</title>
+<meta name="description" content="原子の0.1 nmからニワトリの卵黄の3 cmまで。動かせる目盛りと同じ縮尺の図で、細胞・細胞小器官の大きさを比較する高校生物教材。">
+<link rel="icon" href="cell-atlas/mark.svg"><link rel="stylesheet" href="cell-size.css">
+<script type="module" src="cell-size.js"></script></head>
+<body><header><nav><a class="brand" href="../index.html"><img src="cell-atlas/mark.svg" alt="" width="35">見える生物学</a><a href="cell.html?v=atlas4">細胞図鑑</a><a href="../index.html#library">教材一覧</a></nav></header>
+<main>
+<div class="intro"><h1>見える細胞の大きさ</h1><button id="help">使い方</button></div>
+<section aria-label="大きさのシミュレーション">
+<div class="toolbar"><button id="play">▶ 自動再生</button><select id="speed" aria-label="再生速度"><option value="0.5">0.5倍速</option><option selected value="1">1倍速</option><option value="2">2倍速</option></select><button id="reset">最初に戻す</button></div>
+<div id="field" role="group" aria-label="同じ縮尺の模式図。左右にドラッグして移動">
+<div id="grid"></div><div id="objects"></div>
+<div id="metric"><b id="barText"></b><i id="bar"></i></div>
+<div id="focus"><strong id="title"></strong><div id="measure"></div></div>
+</div>
+<div class="control">
+<div class="step"><button id="prev">‹　小さい方へ</button><select aria-label="観察する対象" id="target"></select><button id="next">大きい方へ　›</button></div>
+<div class="scale"><input id="range" type="range" min="-1" max="7.47712125472" step="any" aria-label="大きさの対数目盛り"><div id="ticks"></div><div class="bands"><span>電子顕微鏡</span><span>光学顕微鏡</span><span>肉眼</span></div></div>
+<div class="read"><b id="method"></b><span id="description"></span></div>
+</div></section>
+<section class="pair"><h2>横に何個並ぶ？</h2>
+<div class="pick"><select id="a" aria-label="比べる対象1"></select><span>と</span><select id="b" aria-label="比べる対象2"></select></div>
+<div id="result" aria-live="polite"></div><div id="rows"></div>
+</section>
+<details><summary>大きさ・分解能の読み方と参考資料</summary>
+<p>1 cm ＝ 10 mm、1 mm ＝ 1,000 µm、1 µm ＝ 1,000 nm。目盛りは対数で、右へ大きな目盛りを1つ進むと長さが10倍になります。図の横幅は表示した代表値に比例します。実際の大きさには種類や状態による幅があります。色や内部構造は模式的です。</p>
+<p>分解能は、近接した2点を見分けられる最小の距離です。肉眼では約0.1 mm、通常の光学顕微鏡では約0.2 µm、透過電子顕微鏡では約0.2 nmが目安です。帯は対象の大きさに応じた観察手段の目安で、範囲は重なります。見えるかどうかはコントラストなどにも左右され、内部まで見分けられるとは限りません。</p>
+<p>卵黄は卵殻や卵白を含みません。原子や分子、ウイルス、細胞小器官も、大きさの比較のために並べています。ATPとファージは長さを表す簡略図です。卵や赤血球は直径、ゾウリムシ・ミトコンドリア・葉緑体は長径で比べます。</p>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK26880/">Alberts ほか『Molecular Biology of the Cell』顕微鏡と分解能</a><br>
+<a href="https://learn.genetics.utah.edu/content/cells/scale/">ユタ大学 Cell Size and Scale</a><br>
+<a href="https://youtu.be/3QFq_w2U7i8">参考動画「微生物の小ささ比較」メタボールスタジオ</a></details>
+</main>
+<dialog id="guide"><form method="dialog"><button>閉じる</button></form><h2>使い方</h2>
+<p>図を左右にドラッグするか、目盛りを動かしてみましょう。中心に近い対象の名前と大きさが表示されます。図を押すと、その対象に移動します。</p>
+<p>「自動再生」で卵黄から原子まで順に拡大します。途中で止めたら、横の対象がどれだけ小さくなったか見てみましょう。</p>
+<p>下の「横に何個並ぶ？」では、2つの対象を自由に選べます。比べるのは長さです。面積や体積の比とは異なります。</p></dialog>
+</body></html>

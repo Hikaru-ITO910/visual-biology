@@ -11,6 +11,7 @@ const go=async t=>{await p.goto(url+'#'+t);await ready(p)};
 const title=async id=>{await p.locator('#detailTitle').waitFor();assert.equal(await p.evaluate(()=>selected),id)};
 const noOld=async()=>{assert.equal(await p.locator('#modes,#cells,#compareGrid').count(),0);assert.equal(await p.getByRole('button',{name:'拡大観察',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'SVGで観察',exact:true}).count(),0);assert.ok(!(await p.locator('#work').innerText()).includes('構造確認用SVG'))};
 const back=async()=>{await p.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).click();await p.locator('.atlas-whole').waitFor()};
+await require('./size.cjs')(browser,primaryURL,prefix);
 await require('./interactive-cell.cjs')(browser,primaryURL,prefix);
 for(const type of ['animal','plant','bacteria']){
  await p.goto(url+'#'+type)
