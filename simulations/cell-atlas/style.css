@@ -220,3 +220,17 @@ dialog form{position:absolute;right:19px;top:20px}
  .brand img{width:25px;height:25px}
  a.brand{font-size:.91rem;gap:4px}
 }
+
+.tabs button{white-space:nowrap;min-width:0;padding-inline:18px}
+@media(max-width:960px){
+ .hero{flex-wrap:wrap}
+ .tabs{flex:1 1 100%;max-width:none;margin:0}
+ .tabs button{flex:1 1 0;min-height:44px;padding-inline:0;gap:5px;font-size:clamp(12px,3.4vw,16px);letter-spacing:0}
+ .tabs button:last-child{flex-grow:1.46}
+}
+@media(max-width:520px){
+ .tabs{gap:1px;padding:3px}
+ .tabs button{gap:3px}
+ .tabs .icon{width:17px;height:17px}
+}
+@media(max-width:390px){.tabs .icon{display:none}}

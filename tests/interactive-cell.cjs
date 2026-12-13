@@ -50,7 +50,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   await button(page,'動物細胞').waitFor()
   const seen=new Set()
   let total=0
-  for(const [cell,count] of [['動物細胞',10],['植物細胞',11]]){
+  for(const [cell,count] of [['動物細胞',10],['植物細胞',11],['原核細胞（細菌）',8]]){
     await button(page,cell).click()
     const keys=await page.locator('#labels button').evaluateAll(els=>els.map(el=>el.dataset.key))
     assert.equal(keys.length,count)
@@ -58,7 +58,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     for(const name of keys){
       await page.locator('#labels button[data-key="'+name+'"]').click()
       await page.locator('#reading h3').waitFor()
-      const title=await page.locator('h1').innerText()
+      const title=name==='nucleolus'?'nuc':name==='plasmid'?'dna':name
       if(!seen.has(title)){
         seen.add(title)
         const choices=page.locator('#labels button')
@@ -79,8 +79,8 @@ module.exports=async function interactiveCell(browser,entry,prefix){
       assert.equal(await button(page,cell).getAttribute('aria-pressed'),'true')
     }
   }
-  assert.equal(seen.size,12)
-  assert.equal(total,46)
+  assert.equal(seen.size,17)
+  assert.equal(total,59)
   await button(page,'関連教材').click()
   await page.locator('#more').getByRole('link',{name:'酵母',exact:true}).click()
   await page.waitForURL('**/cell-lab.html#yeast')
@@ -98,8 +98,23 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   assert.equal(await phone.locator('#reading h3').innerText(),'グラナ')
   assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
   await take(phone,'mobile-chloroplast')
+  await phone.goto(entry)
+  for(const width of [320,375,390,412,768]){
+    await phone.setViewportSize({width,height:844})
+    assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('[data-cell]')].every(b=>b.scrollWidth<=b.clientWidth+1)))
+  }
+  await phone.setViewportSize({width:390,height:844})
+  await button(phone,'原核細胞（細菌）').tap()
+  await take(phone,'mobile-bacteria')
+  for(const k of ['pg','pili','mem','plasmid','flag','rib','dna','cyto']){
+    await phone.locator('#marks [data-key="'+k+'"]').tap()
+    await phone.locator('#reading h3').waitFor()
+    if(k==='plasmid')assert.equal(await phone.locator('#reading h3').innerText(),'プラスミド')
+    await button(phone,'細胞全体に戻る').tap()
+    await button(phone,'原核細胞（細菌）').waitFor()
+  }
   await phone.close()
   await page.close()
   assert.deepEqual(errors,[])
-  console.log('PASS INTERACTIVE: 21 entry points, 12 illustrations, 46 selections, phone touches, supplemental links')
+  console.log('PASS INTERACTIVE: 29 entry points, 17 illustrations, 59 selections, phone touches, supplemental links')
 }

@@ -4,7 +4,7 @@ const MODES=[[0,'自由観察'],[2,'比較'],[3,'大きさの比較'],[4,'顕微
 const MODE_HASH={2:'compare',3:'size',4:'photos',5:'quiz'};
 const artMode='ai';
 let type='animal',mode=0,selected=null,part=null,zoom=1,labels=true,staged=false,stage=0,fromWhole=false;
-const STAGES={animal:[['cyto','mem'],['nuc','nucleolus','rer','ser'],['gol','ves'],['mito'],['rib'],['lys','per'],['cent','cytoSk']],plant:[['wall','cyto','mem'],['vac'],['nuc','nucleolus','rer','ser'],['chl','mito'],['gol','ves'],['rib','per'],['cytoSk','pd']],bacteria:[['peri','om','pg','cyto','mem'],['dna'],['rib'],['plasmid'],['pili','flag']]};
+const STAGES={};
 STAGES.arch=[['cyto','archLayer','archMem'],['archDNA'],['rib']];STAGES.yeast=[['cyto','yeastWall','mem'],['nuc'],['mito','vac'],['yeastER','yeastGol','rib'],['bud']];
 let compared=Object.keys(TYPES),fromCompare=false;
 const visibleIds=()=>staged?STAGES[type].slice(0,stage+1).flat():TYPES[type].ids;
@@ -19,8 +19,8 @@ function restore(s){if(!s?.atlas){parseRoute();render();record();return}({type,m
 window.addEventListener('popstate',e=>restore(e.state));
 function newScreen(push=true){render();record(push);if(mode===1)$('detailTitle')?.focus({preventScroll:true});work.scrollIntoView({block:'start',behavior:'instant'})}
 function change(m){if(m===0&&mode===1){if(fromCompare){record();mode=0;selected=null;part=null;zoom=1;fromWhole=false;fromCompare=false;newScreen();return}backToCell();return}if(m===mode)return;record();mode=m;selected=null;part=null;zoom=1;fromWhole=false;staged=false;if(m===5){aiQuizIndex=aiQuizScore=0;aiQuizAnswered=false}newScreen()}
-function choose(t){if(t===type&&mode===0)return;fromCompare=false;record();type=t;mode=0;selected=null;part=null;zoom=1;stage=0;staged=false;fromWhole=false;newScreen()}
-function selectFromCompare(t,id){record();type=t;mode=1;selected=id;part=null;zoom=1;staged=false;fromWhole=true;fromCompare=true;newScreen()}
+function choose(t){if(primaryModels[t]){location.href='cell.html?v=atlas3#'+t;return}if(t===type&&mode===0)return;fromCompare=false;record();type=t;mode=0;selected=null;part=null;zoom=1;stage=0;staged=false;fromWhole=false;newScreen()}
+function selectFromCompare(t,id){if(primaryModels[t]){location.href='cell.html?v=atlas3#'+t+'/'+id;return}record();type=t;mode=1;selected=id;part=null;zoom=1;staged=false;fromWhole=true;fromCompare=true;newScreen()}
 function select(id){fromCompare=false;if(!TYPES[type].ids.includes(id))return;record();mode=1;selected=id;part=null;zoom=1;fromWhole=true;newScreen()}
 function backToCell(){if(mode!==1)return;if(fromWhole){history.back();return}mode=0;selected=null;part=null;zoom=1;fromWhole=false;newScreen(false)}
 function stepStructure(delta){const ids=TYPES[type].ids,i=ids.indexOf(selected)+delta;if(i<0||i>=ids.length)return;selected=ids[i];part=null;zoom=1;newScreen(false)}
@@ -86,6 +86,10 @@ function controlBar(container,detail){
  const a=document.createElement('a');a.className='raw-link';a.href=aiImage(detail?aiDetailId(selected,type):type);a.download=(detail?selected:type)+(NEW_CELL_ART.has(detail?aiDetailId(selected,type):type)?'.svg':'.webp');a.textContent='原画を保存';container.append(a);
 }
 function render(){
+ if(primaryModels[type]&&mode<2&&!(type==='plant'&&selected==='pd')){
+   location.replace('cell.html?v=atlas3#'+type+(mode===1?'/'+selected:''))
+   return
+ }
  $('cells').replaceChildren(...Object.keys(TYPES).map(t=>btn(TYPES[t].label,()=>choose(t),type===t)));
  $('modes').replaceChildren(...MODES.map(([m,n])=>btn(n,()=>change(m),mode===m||(mode===1&&m===0))));
  if(mode===2){compare();return}if(mode===3){work.innerHTML='<h2>図で比べる大きさ</h2><p>各段の図は同じ縮尺です。段が変わると拡大率も変わります。値は代表例で、実際の長さ・直径には幅があります。</p>'+sizeArt()+'<div class="panel"><h3>新しい観察対象の代表値</h3><p>H. volcanii：約1〜3 × 2〜3 µm（培養条件による）。出芽酵母：母細胞の直径約5 µm。図は下の一組だけ共通縮尺の模式的な輪郭です。</p><svg class="diagram" viewBox="0 0 600 220" role="img" aria-label="古細菌3µmと酵母5µmの比較"><ellipse cx="145" cy="100" rx="60" ry="40" fill="#ecd5de" stroke="#36413b" stroke-width="2"/><ellipse cx="400" cy="100" rx="100" ry="85" fill="#d8b879" stroke="#36413b" stroke-width="2"/><text x="145" y="205" text-anchor="middle" font-size="16">古細菌 3 µm</text><text x="400" y="205" text-anchor="middle" font-size="16">酵母 5 µm</text></svg></div>';return}if(mode===4){photos();return}if(mode===5){aiQuiz();return}
@@ -129,8 +133,8 @@ function compare(){
   const c=btn(v.label,()=>{if(compared.includes(t)){if(compared.length===1)return;compared=compared.filter(x=>x!==t)}else compared=Object.keys(TYPES).filter(x=>compared.includes(x)||x===t);compare();record()},compared.includes(t));c.dataset.compareChoice=t;$('compareChoices').append(c);
   if(!compared.includes(t))continue;
   const card=document.createElement('article');card.className='compare-card';card.dataset.compareCell=t;card.innerHTML='<h3>'+esc(v.label)+'</h3>'+aiWhole(t,{interactive:true})+'<p class="muted">'+esc(v.note)+'</p><div class="row compare-structures"></div>';
-  card.querySelectorAll('[data-part]').forEach(el=>keyAction(el,()=>selectFromCompare(t,el.dataset.part)));
-  for(const id of v.ids){const button=btn(label(id),()=>selectFromCompare(t,id));button.dataset.comparePart=id;card.querySelector('.compare-structures').append(button)}
+  card.querySelectorAll('[data-part]').forEach(el=>keyAction(el,e=>{e?.stopPropagation();selectFromCompare(t,el.dataset.part)}));
+  for(const id of primaryModels[t]?primaryModels[t].pins.map(p=>p[0]):v.ids){const button=btn(label(id),()=>selectFromCompare(t,id));button.dataset.comparePart=id;card.querySelector('.compare-structures').append(button)}
   $('compareGrid').append(card)
  }
 }
@@ -171,5 +175,10 @@ function photos(){if(EXT_MICROSCOPY[type]){extensionPhoto(EXT_MICROSCOPY[type]);
 
 $('level').onchange=()=>{if(mode<2)keepRender();else record()};
 $('english').onchange=()=>{if(mode<3)keepRender();else record()};
-if(history.state?.atlas){restore(history.state)}else{parseRoute();render();record()}
+let drawPrimary,primaryModels
+function startAtlas(draw,models){
+ drawPrimary=draw;primaryModels=models
+ TYPES.bacteria.label=models.bacteria.name
+ if(history.state?.atlas){restore(history.state)}else{parseRoute();render();record()}
+}
 

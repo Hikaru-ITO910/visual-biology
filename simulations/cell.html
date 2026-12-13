@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f8f6">
-<meta name="description" content="高校生物の細胞図鑑。動物細胞と植物細胞を切り替え、核・ミトコンドリア・葉緑体などを拡大して、内部のつくりとはたらきを観察できます。">
+<meta name="description" content="高校生物の細胞図鑑。動物細胞・植物細胞・原核細胞（細菌）を切り替え、核・ミトコンドリア・葉緑体などを拡大して、内部のつくりとはたらきを観察できます。">
 <title>細胞図鑑｜見える生物学</title>
 <link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
-<link rel="stylesheet" href="./cell-atlas/style.css?v=20261214-2">
-<script type="module" src="./cell-atlas/main.js?v=20261214-2"></script>
+<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas3">
+<script type="module" src="./cell-atlas/main.js?v=atlas3"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -45,7 +45,7 @@
   </div>
   <div id="reading" aria-live="polite" aria-atomic="true" hidden></div>
  </section>
- <p id="note"></p><div style="display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 4px 24px;font-size:.9rem;color:#14644e"><strong>ほかの生物の観察</strong><a href="cell-lab.html?v=20261214-2#bacteria">細菌</a><a href="cell-lab.html?v=20261214-2#arch">古細菌</a><a href="cell-lab.html?v=20261214-2#yeast">酵母</a><a href="protists.html?v=20261214-2">原生生物7種類</a></div>
+ <p id="note"></p><div style="display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 4px 24px;font-size:.9rem;color:#14644e"><strong>ほかの生物の観察</strong><a href="cell-lab.html?v=atlas3#arch">古細菌</a><a href="cell-lab.html?v=atlas3#yeast">酵母</a><a href="protists.html?v=atlas3">原生生物7種類</a></div>
  <div id="external" hidden>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/ja-JP/lab/plant-cell-3d">3Dで観察する ― Astra AI（外部サイト）</a>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/terms-conditions">外部サービスの利用規約</a>
@@ -56,7 +56,7 @@
  <h2 id="moreTitle">関連教材</h2>
  <h3>ほかの生物を観察する</h3>
  <div class="choices">
-  <a href="cell-lab.html#bacteria">細菌</a>
+
   <a href="cell-lab.html#arch">古細菌（アーキア）</a>
   <a href="cell-lab.html#yeast">酵母</a>
   <a href="protists.html">見える原生生物</a>
@@ -67,14 +67,14 @@
   <a data-mode="size" href="cell-lab.html#animal/size">大きさの比較</a>
   <a data-mode="photos" href="cell-lab.html#animal/photos">顕微鏡写真</a>
   <a data-mode="quiz" href="cell-lab.html#animal/quiz">確認テスト</a>
-  <a data-mode="" href="cell-lab.html#animal">段階的提示・英語名称・発展解説</a>
+
  </div>
  <a href="../index.html#library">見える生物学の教材一覧</a>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="guideTitle">使い方</h2>
- <h3>細胞を選ぶ</h3><p>「動物細胞」と「植物細胞」を切り替えて、形や共通する構造を見比べてみましょう。</p>
+ <h3>細胞を選ぶ</h3><p>「動物細胞」「植物細胞」「原核細胞（細菌）」を切り替えて、形や共通する構造を見比べてみましょう。</p>
  <h3>図から内部を観察する</h3><p>調べたい構造の絵や名称を選びます。スマートフォンでは図の番号もタップできます。拡大図では内部の部位を選ぶと、下の解説が変わります。「細胞全体に戻る」で元の細胞に戻れます。</p>
  <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
  <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>
@@ -85,6 +85,7 @@
  <p>高校「生物基礎」「生物」で扱う内容を中心に、形とはたらきの関係がわかるよう、細胞の断面や膜の構造を模式化しました。色は識別のために付けています。構造の数・大きさ・配置は、実際の細胞や各図の間で異なります。</p>
  <h3>高校生物の学習範囲</h3>
  <a href="https://service.zkai.co.jp/ad/mihonK122019/QBT5A1Z1J1.pdf" target="_blank" rel="noopener noreferrer">Ｚ会　高校コース「生物」要点学習（PDF）</a>
+ <h3>原核細胞の構造</h3><a href="https://www.ncbi.nlm.nih.gov/books/NBK8477/" target="_blank" rel="noopener noreferrer">Medical Microbiology, Ch. 2 — Structure</a>
  <h3>Cooper, The Cell, 2nd ed.</h3>
  <div class="refs"><a href="https://www.ncbi.nlm.nih.gov/books/NBK9841/" target="_blank" rel="noopener noreferrer">真核細胞と細胞小器官</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9915/" target="_blank" rel="noopener noreferrer">核の内部構造</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9896/" target="_blank" rel="noopener noreferrer">ミトコンドリア</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/" target="_blank" rel="noopener noreferrer">小胞体</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9838/" target="_blank" rel="noopener noreferrer">ゴルジ体</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9898/" target="_blank" rel="noopener noreferrer">細胞膜</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9932/" target="_blank" rel="noopener noreferrer">微小管と中心体</a></div>
  <h3>Alberts et al., Molecular Biology of the Cell, 4th ed.</h3>

@@ -10,25 +10,28 @@ const ready=async(page)=>{await page.locator('#figure svg image').first().waitFo
 const go=async(name)=>p.locator('#cells').getByRole('button',{name,exact:true}).click();
 const title=async id=>{await p.locator('#detailTitle').waitFor();assert.equal(await p.evaluate(()=>selected),id)};
 const noOld=async()=>{assert.equal(await p.locator('#modes button').count(),5);assert.equal(await p.getByRole('button',{name:'拡大観察',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'SVGで観察',exact:true}).count(),0);assert.ok(!(await p.locator('#work').innerText()).includes('構造確認用SVG'))};
-const point=async(page,x,y)=>{const pt=await page.locator('#figure svg').evaluate((s,[x,y])=>{const q=new DOMPoint(x,y).matrixTransform(s.getScreenCTM());return{x:q.x,y:q.y}},[x,y]);await page.mouse.click(pt.x,pt.y)};
 const back=async()=>{await p.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).click();await p.locator('.atlas-whole').waitFor()};
 await require('./interactive-cell.cjs')(browser,primaryURL,prefix);
-await p.goto(url);await ready(p);await noOld();await p.locator('#legend-mito').hover();assert.ok(await p.locator('[data-part="mito"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')));await p.locator('#modes').hover();await shot('animal-whole');
-await point(p,433,109);await title('mito');await ready(p);assert.match(await p.locator('.atlas-heading p').innerText(),/ATP/);await p.locator('#part-5').hover();assert.ok(await p.locator('[data-subpart="5"]').evaluate(e=>e.classList.contains('linked-preview')));await p.locator('#detailTitle').hover();await shot('mito-detail');
-await p.locator('[data-subpart="5"] .pin-disc').click();assert.match(await p.locator('#partInfo').innerText(),/ATP合成酵素/);assert.equal(await p.locator('[data-subpart="5"]').getAttribute('aria-pressed'),'true');await shot('mito-selected');
-await p.getByRole('button',{name:'＋',exact:true}).click();assert.equal(await p.locator('#zoomValue').innerText(),'125%');await p.locator('[data-subpart="3"] .pin-disc').click();assert.match(await p.locator('#partInfo').innerText(),/クリステ/);await p.getByRole('button',{name:'全体表示',exact:true}).click();
-await p.getByRole('button',{name:'次の構造 ›',exact:true}).click();await title('rer');await p.getByRole('button',{name:'‹ 前の構造',exact:true}).click();await title('mito');await back();
-await p.getByRole('button',{name:'名称を隠す',exact:true}).click();await p.getByRole('button',{name:'＋',exact:true}).click();await p.locator('#legend-nuc').click();await title('nuc');assert.match(await p.locator('#detailTitle').innerText(),/構造の詳細/);await p.goBack();await p.locator('.atlas-whole').waitFor();assert.equal(await p.locator('#zoomValue').innerText(),'125%');assert.equal(await p.getByRole('button',{name:'名称を表示',exact:true}).count(),1);await p.getByRole('button',{name:'名称を表示',exact:true}).click();await p.getByRole('button',{name:'全体表示',exact:true}).click();
-await go('植物細胞');await ready(p);await shot('plant-whole');await point(p,428,138);await title('chl');await p.locator('[data-subpart="4"] .pin-disc').click();assert.match(await p.locator('#partInfo').innerText(),/グラナ/);await shot('chl-selected');await back();assert.equal(await p.locator('#cells button[aria-pressed=true]').innerText(),'植物細胞');
-await go('細菌細胞');await ready(p);await shot('bacteria-whole');await point(p,316,405);await title('dna');await p.locator('#part-0').click();assert.match(await p.locator('#partInfo').innerText(),/染色体DNA/);await back();await p.locator('#legend-om').click();await title('om');await p.locator('[data-subpart="4"] .pin-disc').click();assert.match(await p.locator('#partInfo').innerText(),/ペプチドグリカン層/);await shot('envelope-selected');await back();
-const tests=await p.evaluate(()=>Object.entries(TYPES).map(([t,d])=>[t,d.label,d.ids]));
+for(const type of ['animal','plant','bacteria']){
+ await p.goto(url+'#'+type)
+ await p.locator('[data-cell="'+type+'"][aria-pressed=true]').waitFor()
+ assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
+ assert.equal(await p.locator('.atlas-whole').count(),0)
+}
+await p.goto(url+'#yeast');await ready(p);await noOld();
+await p.locator('#legend-nuc').hover();assert.ok(await p.locator('[data-part="nuc"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')))
+await p.getByRole('button',{name:'＋',exact:true}).click();assert.equal(await p.locator('#zoomValue').innerText(),'125%')
+await p.getByRole('button',{name:'全体表示',exact:true}).click()
+const tests=await p.evaluate(()=>Object.entries(TYPES).filter(([k])=>['arch','yeast'].includes(k)).map(([t,d])=>[t,d.label,d.ids]));
 let count=0,parts=0;
 for(const [t,n,ids] of tests){await go(n);for(const id of ids){await p.locator('#legend-'+id).click();await title(id);await ready(p);const num=await p.locator('#partList button').count();assert.ok(num>0,id+' detail empty');for(let j=0;j<num;j++){await p.locator('#part-'+j).click();assert.equal(await p.locator('#part-'+j).getAttribute('aria-pressed'),'true');assert.ok((await p.locator('#partInfo p').innerText()).length>8);parts++}await noOld();await back();count++}}
-await go('動物細胞');await p.getByRole('button',{name:'段階的提示',exact:true}).click();assert.equal(await p.locator('#legend-nuc').count(),0);await p.getByRole('button',{name:'次へ',exact:true}).click();assert.equal(await p.locator('#legend-nuc').count(),1);await p.locator('#legend-nuc').click();await title('nuc');await back();assert.equal(await p.getByRole('button',{name:'段階的提示を終了',exact:true}).count(),1);assert.equal(await p.locator('#legend-nuc').count(),1);await p.getByRole('button',{name:'段階的提示を終了',exact:true}).click();
+await p.goto(url+'#animal/compare');await p.locator('#compareGrid').waitFor()
+assert.equal(await p.locator('#compareGrid image').count(),2)
+await p.locator('[data-compare-cell="bacteria"] [data-compare-part="dna"]').click()
+await p.locator('#reading h3').waitFor()
+assert.match(p.url(),/#bacteria\/dna/)
+await p.goBack();await p.locator('#compareGrid').waitFor()
 for(const [name,sel,n] of [['比較','.compare svg',5],['大きさの比較','.sizepanel svg',3],['顕微鏡写真','img.photo',1],['確認テスト','#aiAnswers button',3]]){await p.locator('#modes').getByRole('button',{name,exact:true}).click();assert.equal(await p.locator(sel).count(),n)}
 await p.locator('#aiAnswers button').first().click();assert.match(await p.locator('#aiQuizFeedback').innerText(),/正解/);
-const m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});m.on('pageerror',e=>errors.push(e.message));await m.goto(url);await ready(m);
-assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await m.locator('[data-part="mito"].atlas-pin .pin-disc').tap();await m.locator('#detailTitle').waitFor();assert.equal(await m.locator('.artpanel > #partInfo').count(),1);await m.locator('[data-subpart="5"] .pin-disc').tap();assert.match(await m.locator('#partInfo').innerText(),/ATP合成酵素/);await shot('mobile-mito',m);await m.getByRole('button',{name:'＋',exact:true}).tap();assert.equal(await m.locator('#zoomValue').innerText(),'125%');await m.getByRole('button',{name:'全体表示',exact:true}).tap();await m.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).tap();await m.locator('.atlas-whole').waitFor();
-for(const [n,id,j] of [['植物細胞','chl',4],['細菌細胞','om',4]]){await m.locator('#cells').getByRole('button',{name:n,exact:true}).tap();await m.locator('[data-part="'+id+'"].atlas-pin .pin-disc').tap();await m.locator('[data-subpart="'+j+'"] .pin-disc').tap();assert.equal(await m.locator('#part-'+j).getAttribute('aria-pressed'),'true');assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await m.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).tap();await m.locator('.atlas-whole').waitFor()}
-assert.deepEqual(errors,[]);console.log('PASS DIRECT: '+count+' cell structure routes / '+parts+' subpart choices, five desktop models and three original mobile models, zoom, history, stages, compare, photos, quiz, no removed UI');await browser.close()
+assert.deepEqual(errors,[]);console.log('PASS DIRECT: '+count+' supplemental structure routes / '+parts+' subparts, redirects, compare, photos and quiz');await browser.close()
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -110,14 +110,14 @@ function barrel(){
  run(9,i=>{let a=i*Math.PI*2/9;return at(round(-30+9*Math.cos(a)),round(18*Math.sin(a)),1,round(a*57.296),deep?run(3,j=>dot((j-1)*2.32,(j-1)*.8,1.46,'#ffe6a2','#a35e22',.56)):oval(0,0,3,3.7,'#ffdd82','#b57522',.8))}))
 }
 function center(){return part('material',oval(0,0,62,50,'#fed280',null,0,.25)+scatter(0,0,58,49,75,1.7,['#dc993e','#fadb76']))+at(-18,-13,1,-61,barrel())+at(20,16,1,29,barrel())}
-function membrane(){
+function membrane(bacterial=false){
  let phospholipids=run(22,i=>{let x=23*i-242
  if(x>40&&x<116)return ''
  return [1,-1].map(s=>at(x,0,1,0,part('tail',line('M-4-57V-24L-9-10L-7-5M4-57V-6','#407e89',6)+line('M-4-57V-24L-9-10L-7-5M4-57V-6','#82d1cb',3.5))+part('head',sphere(0,-60,10.5,'@drop','#30868e',1.6)),s)).join('')})
  let channel='M-31-83C-60-96-41-30-43-5C-48 28-66 81-32 84C-10 86-7 67-13 33Q-18 3-11-23C-6-53-6-77-31-83Z'
  return part('bilayer',path('M-250-60H250V60H-250Z','#ddf4eb'))+phospholipids+
  part('channel',at(75,0,1,0,path('M-21-78H21V78H-21Z','#e5f7ff')+path(channel,'@unit','#664ca3',2.5)+at(0,0,-1,0,path(channel,'@unit','#664ca3',2.5),1)+[-121,-96,-54,3,41,91].map(y=>sphere(0,y,7)).join('')))+
- part('protein',at(-89,0,1,0,path('M-53-57Q-53-90-18-88C31-100 52-75 40-40C17-5 43 16 39 50Q32 92-12 81C-38 83-60 58-43 21Q-31-19-53-57Z','@nmem','#6756ad',2.5)+line('M-15-87Q-16-109-26-128L-51-140M-21-116L6-144','#48864c',5)+[[6,-144],[-51,-140],[-21,-116]].map(([x,y])=>sphere(x,y,10,'@top','#47894a',1.5)).join('')))
+ (bacterial?'':part('protein',at(-89,0,1,0,path('M-53-57Q-53-90-18-88C31-100 52-75 40-40C17-5 43 16 39 50Q32 92-12 81C-38 83-60 58-43 21Q-31-19-53-57Z','@nmem','#6756ad',2.5)+line('M-15-87Q-16-109-26-128L-51-140M-21-116L6-144','#48864c',5)+[[6,-144],[-51,-140],[-21,-116]].map(([x,y])=>sphere(x,y,10,'@top','#47894a',1.5)).join(''))))
 }
 function ribosome(){
  return part('large',path('M-112 12Q-144-16-112-59Q-123-98-67-110C-53-146 24-146 42-109Q86-119 101-78C148-63 153-6 112 17Q74 40 16 24Q-52 19-112 12Z','@hydro','#2e5e96',3))+
@@ -156,7 +156,54 @@ function body(type){
  run(16,i=>at(rand()*750+40,rand()*540+25,1,rand()*360,line('M-90-26Q14-39 99 24',animal?'#6196ae':'#6aa076',2,.29)+line('M-88-21Q12-34 98 29','#fff',2,.7))), 'clip-path="url(#boundary)"')+
  tag('mem',line(d,'#000',animal?21:13,0))
 }
-const draws={nuc,mito,chl,gol:golgi,rer:rough,ser:smooth,cent:center,mem:membrane,lys,rib:ribosome,wall,vac}
+function capsule(x,y,w,h,fill,stroke,sw=2){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+h/2+'" '+style(fill,stroke,sw)+'/>'
+}
+function fibre(d,c='#368e90',w=6){
+ return line(d,c,w)+line(d,'#edffff',w*.33,.67)
+}
+function coil(){
+ const d='M-138 0C-158-66-53-86-99-9S-24 71-44 6S56-84 20-4S108 80 86 7S177-45 136 9S19 85 62 4S-61-77-13 6S-113 74-70 9S-162 67-138 0Z'
+ return line(d,'#70409d',7)+line(d,'#ac80de',4.6)+line(d,'#efe2ff',1.5)
+}
+function ring(){
+ return oval(0,0,27,18,'none','#bb5239',6)+oval(0,0,27,18,'none','#ffa778',3)
+}
+function bacterium(){
+ let a=tag('flag',fibre('M275 0Q327 0 342-37C361-87 383-75 400-82S442-117 459-78S395-9 433 20S454 80 402 93S355 142 399 172','#26778c',10))
+ a+=tag('pili',run(10,i=>at(-175+i*39,0,1,0,fibre('M0-149Q2-180 0-'+(210-i%3*8)+' M0 149q-3 27 5 '+(40+i%3*8),'#518999',4)))+
+ run(8,i=>at(-160,0,1,104+i*22,fibre('M150 0q26-5 53 3','#518999',4)))+
+ run(5,i=>at(160,0,1,-72+i*36,i===2?'':fibre('M150 0q26-5 53 3','#518999',4))))
+ a+=tag('pg',capsule(-316,-156,632,312,'@edge','#226c78',4)+capsule(-308,-148,616,296,'#e2f8f3','#e0fffb')+capsule(-301,-141,602,282,'@wall','#569d57',2)+capsule(-290,-130,580,260,'#dbf1dc','#518b5b'))
+ a+=tag('mem',capsule(-284,-124,568,248,'@edge','#28777b',3))
+ a+=tag('cyto',capsule(-275,-115,550,230,'@plasma','#459697',2)+capsule(-275,-115,550,230,'@grain','none')+scatter(0,0,268,112,600,2.6,['#338c91','#fff','#ceedee'],.6))
+ a+=tag('dna',coil())+tag('plasmid',at(-188,55,1,-25,ring())+at(184,-35,.83,30,ring()))
+ a+=tag('rib',[[132,-84],[-227,13],[-207,-39],[-171,-74],[193,39],[214,17],[243,-26],[-120,80],[-65,-91],[49,-78],[79,-88],[100,-72],[63,91],[-12,83],[-176,1],[10,-93],[145,52],[-236,-13],[-102,-87],[218,65],[184,78],[-49,80]].map(([x,y])=>rib(x,y,6)).join(''))
+ return at(341,322,.9,-22,a)
+}
+function envelope(){
+ const band=(y)=>capsule(80,y,640,58,'#f9edc3','#af955b')+run(31,i=>at(100+20*i,y,1,0,line('M-4 9v39M4 9v39','#c29144',3)+sphere(0,5,9,'@drop','#277d85')+sphere(0,53,9,'@drop','#277d85')))
+ return tag('peri',capsule(82,145,636,310,'@plasma','none'))+
+ tag('om',band(115))+tag('pgLayer',run(3,i=>at(0,250+i*24,1,0,line('M103 0H695','#488442',6)+run(25,j=>sphere(110+j*24,0,10,j%2?'@top':'@wall','#4d873e')+(i<2&&j%3===0?line('M'+(110+j*24)+' 9v6','#428758',4):'')))))+tag('innerMem',band(420))
+}
+function genetics(){
+ return tag('chromosome',at(371,262,2.06,-12,coil()))+tag('extra',at(590,435,3.1,-24,ring()))
+}
+function fluidView(){
+ return tag('solution',capsule(80,110,640,380,'@plasma','#388c91',4)+scatter(400,300,300,180,540,4,['#fff','#6abcbf','#278086'],.64))+
+ tag('particles',[[220,215],[310,350],[540,280],[457,418],[510,225],[597,345],[387,168]].map(([x,y])=>rib(x,y,22)).join(''))
+}
+function flagellum(){
+ return capsule(95,375,610,116,'@plasma','#88c9c8')+capsule(90,378,620,21,'@edge','#347779')+capsule(90,316,620,18,'@wall','#679549')+capsule(90,258,620,21,'@edge','#347779')+
+ tag('motor',capsule(217,247,36,202,'@blue','#285486')+run(3,i=>capsule(176,249+i*64,118,32,'@unit','#67429c'))+oval(235,425,65,29,'@rim','#67429c',3))+
+ tag('hook',fibre('M235 248Q233 145 335 145','#d28736',28))+
+ tag('filament',fibre('M335 145C403 145 414 76 488 114S568 213 678 125','#247d91',20))
+}
+function fimbria(){
+ return tag('base',capsule(88,391,624,78,'@plasma','#68a7a6')+capsule(84,375,632,27,'@edge','#256e73'))+
+ tag('shaft',run(5,i=>at(183+i*107,384,1,(i-2)*7,run(17,j=>oval(0,-j*14,14,10,'@hydr','#28718e',1.5)))))
+}
+const draws={pg:envelope,dna:genetics,flag:flagellum,pili:fimbria,cyto:fluidView,nuc,mito,chl,gol:golgi,rer:rough,ser:smooth,cent:center,mem:membrane,lys,rib:ribosome,wall,vac}
 function put(id,x,y,s,r=0){
  return tag(id,at(x+1,y+3,s,r,draws[id]()))
 }
@@ -178,7 +225,7 @@ function plantCell(){
  put('ser',247,353,.59,-33)+put('rer',197,196,.63,16)+put('nuc',197,196,.65,10)+put('gol',140,366,.56,21)+
  polysome(224,424,-20)+polysome(325,141,-29)+polysome(678,329,-64)+polysome(146,99,10)
 }
-const scales={nuc:[400,291,2.28,0],mito:[400,287,3.59,-20],chl:[400,291,3.14,-12],gol:[400,296,2.75,-13],rer:[415,201,1.7,0],ser:[400,309,3.27,-8],cent:[400,302,4.36,0],lys:[400,300,6.9,0],mem:[400,331,1.38,0],rib:[400,354,1.49,0],wall:[400,300,1.46,0],vac:[400,296,1.81,-7]}
+const scales={pg:[0,0,1,0],dna:[0,0,1,0],flag:[0,0,1,0],pili:[0,0,1,0],cyto:[0,0,1,0],nuc:[400,291,2.28,0],mito:[400,287,3.59,-20],chl:[400,291,3.14,-12],gol:[400,296,2.75,-13],rer:[415,201,1.7,0],ser:[400,309,3.27,-8],cent:[400,302,4.36,0],lys:[400,300,6.9,0],mem:[400,331,1.38,0],rib:[400,354,1.49,0],wall:[400,300,1.46,0],vac:[400,296,1.81,-7]}
 export function point(id,x,y){
  if(!id)return [x,y]
  const [dx,dy,s,rot]=scales[id], a=rot*Math.PI/180
@@ -190,13 +237,13 @@ export function drawing(type,id){
  let content=''
  if(id){
    const [x,y,s,r]=scales[id]
-   let body=draws[id]()
+   let body=id==='mem'?membrane(type==='bacteria'):draws[id]()
    if(id==='rer'){
      deep=false
      body=at(0,0,.95,0,nuc()).replaceAll('data-spot="nucleolus"','opacity="1"')+body
    }
    content=at(x,y,s,r,body)
- }else content=type==='animal'?animalCell():plantCell()
+ }else content=type==='animal'?animalCell():type==='bacteria'?bacterium():plantCell()
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" stroke-linecap="round" stroke-linejoin="round" class="model" aria-hidden="true">'+defsText+content+'</svg>'
 }
 

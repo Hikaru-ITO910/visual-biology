@@ -1,5 +1,5 @@
-import {cells,organs} from './data.js'
-import {drawing,point} from './art.js'
+import {cells,organs} from './data.js?v=atlas3'
+import {drawing,point} from './art.js?v=atlas3'
 const icons={
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>',
@@ -11,6 +11,7 @@ const icons={
  minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',
  close:'<path d="M6 6l12 12M6 18 18 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/>',
  animal:'<path d="M3 10Q4 4 11 3c6-1 11 4 10 10s-6 9-12 8q-8-2-6-11Z"/><circle cx="10" cy="11" r="3.6"/><path d="M16 8h.1m-1 8q2 0 2-3M9 17h.1"/>',
+ bacteria:'<rect x="2" y="7" width="16" height="10" rx="5" transform="rotate(-30 10 12)"/><path d="M16 8c4-2 0-6 6-5M7 13l2-1 1 1 3-3"/>',
  plant:'<path d="M3 7 8 3h10l3 4v10l-5 4H6l-3-4Z"/><path d="M6 9q1-4 5-3h5l2 3v6l-3 3H9q-4-1-3-6Z"/><circle cx="10" cy="10" r="2"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/>',
  down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>'
@@ -38,7 +39,7 @@ function goBack(){
 }
 function choose(key){
  if(id){
-  if(!organs[id].parts.some(p=>p[0]===key))return
+  if(!pins.some(p=>p.key===key))return
   current=key
   history.replaceState(history.state,'','#'+type+'/'+id+'/'+key)
   explain()
@@ -56,12 +57,16 @@ function choose(key){
 function build(back=false){
  let [a,b,c]=location.hash.slice(1).split('/')
  // Keep bookmarks for additional species, teaching modes and specialist views.
- if(['bacteria','arch','yeast'].includes(a) ||
-    (['animal','plant'].includes(a) && ['compare','photos','size','quiz','cyto','cytoSk','per','ves','pd'].includes(b))){
+ if(['arch','yeast'].includes(a) ||
+    (['compare','photos','size','quiz'].includes(b) || (a==='plant' && b==='pd'))){
   location.replace('cell-lab.html'+location.hash)
   return
  }
- type=a==='plant'?'plant':'animal'
+ type=Object.hasOwn(cells,a)?a:'animal'
+ if(type==='bacteria'){
+  if(['om','peri','bactEnvelope'].includes(b)){c=b;b='pg'}
+  if(b==='plasmid'){b='dna';c='extra'}
+ }
  if(b==='nucleolus'){
   b='nuc'
   c='core'
@@ -72,7 +77,8 @@ function build(back=false){
  }
  const cell=cells[type]
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
- const item=organs[id]
+ let item=organs[id]
+ if(type==='bacteria'&&id==='mem')item={...item,intro:'細胞質を囲む膜です。大腸菌では呼吸の電子伝達系がここにあります。図の上は細胞壁の側、下は細胞質の側です。',parts:item.parts.filter(p=>p[0]!=='protein')}
  $('external').hidden=type!=='plant'||!!id
  body.classList.toggle('detail',!!id)
  let st=back?history.state:null
@@ -100,6 +106,7 @@ function build(back=false){
  pins=data.map(([key,x,y,label,desc],i)=>{
   let [px,py]=point(id,x,y)
   let right=i>=Math.ceil(data.length/2)
+  if(id==='flag')right=i===2
   if(id==='cent')right=i===2
   if(id==='mem')right=i>=2
   if(id==='lys')right=i===2
