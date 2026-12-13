@@ -1,7 +1,9 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [feature/cell-atlas]
+    branches: [feature/cell-atlas, main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
