@@ -82,7 +82,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   assert.equal(seen.size,12)
   assert.equal(total,46)
   await button(page,'関連教材').click()
-  await page.getByRole('link',{name:'酵母',exact:true}).click()
+  await page.locator('#more').getByRole('link',{name:'酵母',exact:true}).click()
   await page.waitForURL('**/cell-lab.html#yeast')
   await page.locator('#figure svg image').first().waitFor()
   await page.getByRole('link',{name:'細胞図鑑に戻る'}).click()
