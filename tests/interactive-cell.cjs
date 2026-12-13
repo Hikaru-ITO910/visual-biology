@@ -38,10 +38,16 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   await button(page,'倍率と位置をリセット').click()
   await page.getByRole('switch').click()
   assert.ok(await page.locator('#labels').isHidden())
-  await page.getByRole('switch').click()
+  // Direct drawing hits with labels off, marker hits with labels on.
   await page.locator('#art [data-spot="nucleolus"]').click()
   assert.equal(await page.locator('#reading h3').innerText(),'核小体')
   await button(page,'細胞全体に戻る').click()
+  await button(page,'動物細胞').waitFor()
+  await page.getByRole('switch').click()
+  await page.locator('#leaders [data-key="nucleolus"] circle:last-child').click()
+  assert.equal(await page.locator('#reading h3').innerText(),'核小体')
+  await button(page,'細胞全体に戻る').click()
+  await button(page,'動物細胞').waitFor()
   const seen=new Set()
   let total=0
   for(const [cell,count] of [['動物細胞',10],['植物細胞',11]]){
