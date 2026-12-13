@@ -9,9 +9,9 @@ const items=[
  ['mito','ミトコンドリア',2000,'呼吸に関わる細胞小器官です。形や長さは変化します。ここでは長径を2 µmとしました。'],
  ['chl','葉緑体',5000,'光合成を行う細胞小器官です。ヒトの赤血球と同じくらいの大きさです。'],
  ['red','ヒトの赤血球',7000,'直径は約7 µm。ミトコンドリアの長径の約3.5倍です。中央がくぼんだ円盤の形をしています。'],
- ['animal','動物細胞の例',20000,'核のある動物細胞の一例です。細胞内にあるミトコンドリアと、左の小さな図を見比べてみましょう。'],
+ ['animal','動物細胞の例',20000,'核のある動物細胞の一例です。細胞内の小器官は見やすいように大きさを調整しています。'],
  ['egg','ヒトの卵細胞',100000,'直径約0.1 mm。肉眼で見分けられるかどうかの境目に近い大きさです。'],
- ['para','ゾウリムシ',200000,'体長は約0.2 mm。ヒトの赤血球を直径に沿って約29個並べた長さです。全体が1つの細胞です。'],
+ ['para','ゾウリムシ',200000,'体長は約0.2 mm。ヒトの赤血球を約29個並べた長さです。全体が1つの細胞です。'],
  ['frog','ヒキガエルの卵',3000000,'ゼリー状の部分を除いた卵の直径の例です。ゾウリムシの長さの約15倍です。'],
  ['yolk','ニワトリの卵黄',30000000,'直径約3 cm。卵黄の直径に沿ってヒキガエルの卵を約10個並べられます。']
 ].map(([key,name,n,desc])=>({key,name,n,desc,z:Math.log10(n)}))
@@ -40,7 +40,8 @@ for(let i=-1;i<=7;i++){
 function draw(value){
  z=clamp(value,-1,items[end].z)
  range.value=z
- const n=10**z,w=field.clientWidth,h=field.clientHeight,base=Math.min(w*.425,(h-132)*.93),scale=base/n
+ const n=10**z,w=field.clientWidth,h=field.clientHeight,base=Math.min(w*.306,(h-132)*.93),scale=base/n
+ const origin=Math.max(w*.5,base*2.07)
  const j=items.findLastIndex(d=>d.z<=z),left=items[j],right=items[j+1]||left
  const t=left===right?0:(n-left.n)/(right.n-left.n)
  const cx=left.x+(right.x-left.x)*t
@@ -64,9 +65,10 @@ function draw(value){
  $('grid').style.backgroundSize=length*scale/2+'px '+length*scale/2+'px'
  const tags=[]
  for(let i=0;i<=end;i++){
-  const d=items[i],width=d.n*scale,x=w/2+(d.x-cx)*scale,y=h-74
+  const d=items[i],width=d.n*scale,x=origin+(d.x-cx)*scale,y=h-74
   const show=x+width/2>0&&x-width/2<w&&width>=.7&&width<6*w
   d.el.hidden=!show
+  if(!show)d.el.removeAttribute('aria-current')
   if(!show)continue
   const height=width*d.height
   d.el.setAttribute('aria-current',String(i===index))
@@ -77,7 +79,7 @@ function draw(value){
  }
  let used=[]
  for(const {x,label,i} of tags.sort((a,b)=>Math.abs(a.i-index)-Math.abs(b.i-index))){
-  const hw=Math.max(w<=680?33:42,items[i].name.length*(w<=680?5.7:7.2)+10)
+  const hw=Math.max(w<=680?30:42,items[i].name.length*(w<=680?5.6:7.2)+8)
   const mid=clamp(x,hw+4,w-hw-4)
   if(used.some(([pos,r])=>Math.abs(mid-pos)<hw+r+4))continue
   used.push([mid,hw]);label.hidden=false

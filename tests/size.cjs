@@ -12,7 +12,7 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.match(await page.locator('#result').innerText(),/3.5個分/)
   await page.locator('.spec img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
   const dims=await page.evaluate(()=>['red','chl','mito'].map(k=>document.querySelector('[data-id="'+k+'"]').getBoundingClientRect().width))
-  assert.ok(Math.abs(dims[0]/dims[1]-1.4)<.01&&Math.abs(dims[0]/dims[2]-3.5)<.01)
+  assert.ok(Math.abs(dims[0]/dims[1]-1.4)<.01&&Math.abs(dims[0]/dims[2]-3.5)<.01,JSON.stringify({width,dims}))
   await page.screenshot({path:'screenshots/'+prefix+'size-'+width+'.png',fullPage:true})
   await page.locator('#prev').click()
   assert.equal(await page.locator('#title').innerText(),'葉緑体')
