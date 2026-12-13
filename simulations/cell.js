@@ -139,7 +139,35 @@ animal:['Microscopic_Image_of_Human_Cheek_Cells.jpg','Aholderfield','CC BY 4.0',
 plant:['Cloroplasti_Elodea.jpg','Cimice50','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/','コカナダモ（Elodea canadensis）の葉','細胞壁と緑色の葉緑体を探す。中央の明るい部分と液胞の関係を考える。'],
 bacteria:['E.coli_image.jpg','Peter Highton (1968)','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/','大腸菌（透過型電子顕微鏡・薄切片）','桿状の輪郭、細胞外被とDNAを含む明るい領域を観察します。切断方向や固定・染色によって見え方が異なり、各膜やペプチドグリカンを個別に判別できるとは限りません。']
 };
-function photos(){if(!PHOTOS[type]){work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout">'+aiWhole(type,{interactive:false})+'<div><h3>観察写真の参考資料</h3><p>この新しい細胞の写真は未収録です。実際の観察画像は、出典ページで確認してください。</p><p><a target="_blank" rel="noopener" href="'+(type==='arch'?'https://pmc.ncbi.nlm.nih.gov/articles/PMC7838353/':'https://pmc.ncbi.nlm.nih.gov/articles/PMC4012490/')+'">代表モデルの研究資料を開く</a></p></div></div></div>';return}let [file,author,lic,license,title,note]=PHOTOS[type], source='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),img=({animal:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Microscopic_Image_of_Human_Cheek_Cells.jpg/960px-Microscopic_Image_of_Human_Cheek_Cells.jpg',plant:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Cloroplasti_Elodea.jpg/960px-Cloroplasti_Elodea.jpg',bacteria:'https://upload.wikimedia.org/wikipedia/commons/e/e4/E.coli_image.jpg'})[type];work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout"><div><h3>模式図（縮尺不同）</h3>'+(artMode==='ai'?aiWhole(type,{interactive:false}):cellArt(type,{interactive:false}))+'</div><div><h3>'+title+'</h3><img class="photo" alt="'+title+'の観察写真" src="'+img+'" referrerpolicy="no-referrer"><p id="photoError" hidden>写真を読み込めませんでした。下の出典を開いて確認してください。</p><small>撮影：'+author+' / <a href="'+source+'" target="_blank" rel="noopener">Wikimedia Commons 原典</a> / <a href="'+license+'" target="_blank" rel="noopener">'+lic+'</a> / 加工なし（表示用縮小）</small><p>'+note+'</p><label>模式図との違い・観察した構造<textarea placeholder="図では見えるが、写真では見えない構造は？"></textarea></label></div></div></div>';let p=work.querySelector('img');p.onerror=()=>{$('photoError').hidden=false;p.hidden=true};if(p.complete&&!p.naturalWidth)p.onerror()}
+// Actual microscopy, separate from the independently created teaching schematics.
+// Source metadata and image content checked 2026-12-13.
+const EXT_MICROSCOPY={
+ arch:{
+ title:'Haloferax volcanii（古細菌）',
+ url:'https://upload.wikimedia.org/wikipedia/commons/b/b6/Haloferax_volcanii.png',
+ source:'https://commons.wikimedia.org/wiki/File:Haloferax_volcanii.png',
+ credit:'Yejineun, Haloferax volcanii.png, 2013（Wikimedia Commons）',
+ license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',
+ method:'位相差顕微鏡。寒天パッド上の培養細胞。株名・撮影倍率は出典に記載なし。スケールバー：10 µm。',
+ observation:'丸形・楕円形などの細胞の輪郭と大きさの違いに注目しよう。S層、細胞膜、核様体、リボソームはこの写真だけでは識別できない。',
+ width:695,height:518
+ },
+ yeast:{
+ title:'Saccharomyces cerevisiae（出芽酵母）',
+ url:'https://wwwn.cdc.gov/phil/PHIL_Images/22980/22980_lores.jpg',
+ source:'https://wwwn.cdc.gov/phil/Details.aspx?pid=22980',
+ credit:'CDC / Dr. Hardin, 1965, Public Health Image Library (PHIL) ID 22980（CDCウェブサイトの無料提供画像）',
+ license:'パブリックドメイン（出典・提供者を表示）',licenseUrl:'https://wwwn.cdc.gov/phil/Details.aspx?pid=22980',
+ method:'位相差顕微鏡。原撮影倍率900倍。表示倍率は画面サイズにより異なる。株名・スケールバーは出典に記載なし。',
+ observation:'丸形や楕円形の母細胞に小さな芽が付いている例を探そう。内部の個々の小器官はこの写真からは特定しない。',
+ width:700,height:460
+ }
+};
+function extensionPhoto(meta){
+ work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout"><div><h3>学習用模式図（縮尺不同）</h3>'+aiWhole(type,{interactive:false})+'<p class="muted">内部構造を説明するための模式図で、実際の写真ではありません。</p></div><div><h3>実際の顕微鏡写真：'+esc(meta.title)+'</h3><figure style="margin:0"><img class="photo" id="micrograph" width="'+meta.width+'" height="'+meta.height+'" style="height:auto;max-height:none" alt="'+esc(meta.title)+'の位相差顕微鏡写真" referrerpolicy="no-referrer" src="'+meta.url+'"><p id="photoError" hidden>写真を読み込めませんでした。下の原典から確認できます。</p><figcaption><small>'+esc(meta.credit)+' / <a href="'+meta.source+'" target="_blank" rel="noopener noreferrer">原典</a> / <a href="'+meta.licenseUrl+'" target="_blank" rel="noopener noreferrer">'+esc(meta.license)+'</a> / 加工なし（配信元の画像を表示用に縮小）</small></figcaption></figure><p>'+esc(meta.method)+'</p><p>'+esc(meta.observation)+'</p><label>模式図との違い・観察した構造<textarea placeholder="図では見えるが、写真では見えない構造は？"></textarea></label></div></div></div>';
+ const image=$('micrograph');image.onerror=()=>{$('photoError').hidden=false;image.hidden=true};if(image.complete&&!image.naturalWidth)image.onerror();
+}
+function photos(){if(EXT_MICROSCOPY[type]){extensionPhoto(EXT_MICROSCOPY[type]);return}if(!PHOTOS[type]){work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout">'+aiWhole(type,{interactive:false})+'<div><h3>観察写真の参考資料</h3><p>この新しい細胞の写真は未収録です。実際の観察画像は、出典ページで確認してください。</p><p><a target="_blank" rel="noopener" href="'+(type==='arch'?'https://pmc.ncbi.nlm.nih.gov/articles/PMC7838353/':'https://pmc.ncbi.nlm.nih.gov/articles/PMC4012490/')+'">代表モデルの研究資料を開く</a></p></div></div></div>';return}let [file,author,lic,license,title,note]=PHOTOS[type], source='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),img=({animal:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Microscopic_Image_of_Human_Cheek_Cells.jpg/960px-Microscopic_Image_of_Human_Cheek_Cells.jpg',plant:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Cloroplasti_Elodea.jpg/960px-Cloroplasti_Elodea.jpg',bacteria:'https://upload.wikimedia.org/wikipedia/commons/e/e4/E.coli_image.jpg'})[type];work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout"><div><h3>模式図（縮尺不同）</h3>'+(artMode==='ai'?aiWhole(type,{interactive:false}):cellArt(type,{interactive:false}))+'</div><div><h3>'+title+'</h3><img class="photo" alt="'+title+'の観察写真" src="'+img+'" referrerpolicy="no-referrer"><p id="photoError" hidden>写真を読み込めませんでした。下の出典を開いて確認してください。</p><small>撮影：'+author+' / <a href="'+source+'" target="_blank" rel="noopener">Wikimedia Commons 原典</a> / <a href="'+license+'" target="_blank" rel="noopener">'+lic+'</a> / 加工なし（表示用縮小）</small><p>'+note+'</p><label>模式図との違い・観察した構造<textarea placeholder="図では見えるが、写真では見えない構造は？"></textarea></label></div></div></div>';let p=work.querySelector('img');p.onerror=()=>{$('photoError').hidden=false;p.hidden=true};if(p.complete&&!p.naturalWidth)p.onerror()}
 
 $('level').onchange=()=>{if(mode<2)keepRender();else record()};
 $('english').onchange=()=>{if(mode<3)keepRender();else record()};

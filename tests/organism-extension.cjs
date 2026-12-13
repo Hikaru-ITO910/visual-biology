@@ -20,4 +20,34 @@ for(const page of [p,m]){
  await page.locator('[data-compare-cell="arch"] svg [data-part="archDNA"]').click();await ready(page);assert.match(await page.locator('#detailTitle').innerText(),/核様体/);await page.getByRole('button',{name:'← 比較に戻る'}).click();await page.locator('#compareGrid').waitFor();await page.locator('[data-compare-cell="arch"] [data-compare-part="archMem"]').click();await ready(page);assert.match(await page.locator('#detailTitle').innerText(),/アーキア/);await page.locator('#part-0').click();assert.match(await page.locator('#partInfo').innerText(),/エーテル結合/);await page.locator('#part-1').click();assert.match(await page.locator('#partInfo').innerText(),/エステル結合/);assert.equal(await page.locator('[data-subpart="1"]').getAttribute('aria-pressed'),'true');await shot(page,page===p?'arch-membrane':'arch-mobile');await page.getByRole('button',{name:'← 比較に戻る'}).click();await page.locator('#compareGrid').waitFor();assert.equal(await page.locator('#compareGrid .compare-card').count(),5);
  await page.locator('#cells').getByRole('button',{name:'古細菌（アーキア）細胞',exact:true}).click();await shot(page,page===p?'arch-whole':'arch-whole-mobile');await page.locator('[data-part="archDNA"].atlas-pin .pin-disc').click();assert.match(await page.locator('#detailTitle').innerText(),/核様体/);await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await page.locator('#cells').getByRole('button',{name:'酵母細胞',exact:true}).click();await shot(page,page===p?'yeast-whole':'yeast-whole-mobile');await page.locator('[data-part="bud"].atlas-pin .pin-disc').click();await page.locator('#part-2').click();assert.match(await page.locator('#partInfo').innerText(),/娘細胞/);await shot(page,page===p?'yeast-budding':'yeast-budding-mobile');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await page.locator('#legend-yeastGol').click();assert.match(await page.locator('.atlas-heading p').innerText(),/分散/);await ready(page);
 }
+
+for(const page of [p,m]){
+ for(const [id,expected,scale] of [['arch','Haloferax volcanii','10 µm'],['yeast','Saccharomyces cerevisiae','900倍']]){
+  await page.goto(root+'simulations/cell.html#'+id+'/photos');
+  const img=page.locator('#micrograph');
+  await img.waitFor();
+  await img.evaluate(async e=>{await e.decode();if(!e.naturalWidth)throw new Error('Microscopy image failed to load')});
+  assert.match(await page.locator('#work h3').last().innerText(),new RegExp(expected));
+  assert.ok((await page.locator('#work').innerText()).includes(scale));
+  assert.ok(await page.locator('#work a').count()>=2);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await page.screenshot({path:'screenshots/'+prefix+id+'-photo-'+(page===p?'desktop':'mobile')+'.png',fullPage:true});
+ }
+ await page.goto(root+'simulations/cell.html#plant');
+ const link=page.getByRole('link',{name:'3Dで観察する ― Astra AI（外部サイト）'});
+ await link.waitFor();
+ assert.equal(await link.getAttribute('href'),'https://app.astra-ai.co/ja-JP/lab/plant-cell-3d');
+ assert.equal(await link.getAttribute('target'),'_blank');
+ assert.match(await link.getAttribute('rel'),/noopener/);
+ await page.screenshot({path:'screenshots/'+prefix+'astra-link-'+(page===p?'desktop':'mobile')+'.png',fullPage:true});
+ if(process.env.SITE_URL){
+  const popupPromise=page.waitForEvent('popup');await link.click();const popup=await popupPromise;
+  await popup.waitForLoadState('domcontentloaded');
+  assert.equal(new URL(popup.url()).hostname,'app.astra-ai.co');
+  assert.match(new URL(popup.url()).pathname,/plant-cell-3d/);
+  assert.match(page.url(),/#plant/);
+  await popup.screenshot({path:'screenshots/'+prefix+'astra-destination-'+(page===p?'desktop':'mobile')+'.png'});
+  await popup.close();
+ }
+}
 assert.deepEqual(errors,[]);console.log('PASS EXTENSION: '+stageCount+' protist stages / '+partCount+' subparts; desktop and mobile; 5 cell comparison without tables; direct detail routes; ether/ester; budding and Golgi; library card.');await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
