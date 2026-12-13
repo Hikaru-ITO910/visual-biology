@@ -65,7 +65,7 @@ function draw(value){
   $('measure').textContent='約 '+unit(d.n)
   $('description').textContent=d.desc
   $('observe').hidden=!['phage','para'].includes(d.key)
-  if(!$('observe').hidden)$('observe').href='cell.html?v=atlas16#'+d.key
+  if(!$('observe').hidden)$('observe').href=(d.key==='para'?'protist-observe.html':'viruses.html')+'#'+d.key
   $('bond').hidden=d.key!=='atp'
   $('method').textContent=d.n<.2?'原子の尺度':d.n<200?'電子顕微鏡':d.n<1e5?'光学顕微鏡':'肉眼の目安'
   $('prev').disabled=index===0;$('next').disabled=index===end

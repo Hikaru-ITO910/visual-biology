@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8f6">
+<meta name="description" content="T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。">
+<title>見えるウイルス｜見える生物学</title>
+<link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
+<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas16">
+<script type="module" src="./cell-atlas/main.js?v=split1"></script>
+<style>.plate:not(.nolabel) #leaders{display:block}.subject{display:flex;align-items:center;gap:10px;font-weight:700;color:#176449;font-size:1.08rem}.subject svg{width:27px;height:27px}.species-home{font-size:.87rem;border-right:1px solid #c9dad2;padding:6px 14px 6px 0;margin-right:4px;color:inherit;text-decoration:none}.species-home:hover{text-decoration:underline}@media(max-width:700px){.plate:not(.detail) .hero{gap:8px}.subject{flex-basis:100%;font-size:1rem}}
+</style></head>
+<body data-plate="phage">
+<header><div class="wrap top">
+ <a class="brand" href="../index.html#library" title="教材一覧に戻る"><img width="43" height="43" alt="" src="./cell-atlas/mark.svg">見える生物学</a>
+ <nav aria-label="教材メニュー"><button data-pop="more"><i data-icon="grid"></i>関連教材</button><span class="divider"></span><button data-pop="guide"><i data-icon="help"></i>使い方</button><span class="divider"></span><button data-pop="about"><i data-icon="book"></i>参考資料</button></nav>
+</div></header>
+<main class="wrap">
+ <div id="heading"></div>
+ <section class="board" id="board" aria-label="観察画面">
+  <div class="bar">
+   <h2 id="mode"></h2>
+   <div class="tools">
+    <button id="toggle" role="switch" aria-checked="true">ラベル表示<span class="switch"></span></button><span class="divider"></span>
+    <button id="fullscreen" class="only" aria-label="全画面で観察" title="全画面で観察"><i data-icon="expand"></i></button>
+   </div>
+  </div>
+  <div class="space">
+   <div id="canvas">
+    <div id="art"></div>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="marks" aria-hidden="true"></div>
+   </div>
+   <div id="labels" role="group" aria-label="観察できる部位"></div>
+  </div>
+  <div class="bottom">
+   <p class="instruction"><i data-icon="click"></i><span id="hint"></span></p>
+   <div class="zoom">
+    <button id="out" aria-label="縮小" title="縮小" class="only"><i data-icon="minus"></i></button>
+    <output id="percent" aria-label="表示倍率">100%</output>
+    <button id="in" aria-label="拡大" title="拡大" class="only"><i data-icon="plus"></i></button>
+    <span class="divider"></span>
+    <button id="reset" aria-label="倍率と位置をリセット" title="倍率と位置をリセット" class="only"><i data-icon="reset"></i></button>
+   </div>
+  </div>
+  <div id="reading" aria-live="polite" aria-atomic="true" hidden></div>
+ </section>
+ <a id="scaleLink" hidden>← 見える細胞の大きさ</a><p id="note"></p><div id="other" hidden></div>
+ <div id="external" hidden></div>
+</main>
+<dialog id="more" aria-labelledby="moreTitle">
+ <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
+ <h2 id="moreTitle">関連教材</h2>
+ <h3>ほかの教材を開く</h3>
+ <div class="choices">
+
+  <a href="cell.html?v=split1">細胞図鑑</a>
+  <a href="cell-size.html?v=split1#phage">見える細胞の大きさ</a>
+  <a href="protists.html?v=split1">見える原生生物</a>
+ </div>
+ <a href="../index.html#library">見える生物学の教材一覧</a>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
+ <h2 id="guideTitle">使い方</h2>
+<h3>T4ファージを観察する</h3><p>T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。 図中の番号や部位名を選ぶと、拡大図と解説が表示されます。「全体に戻る」で元の図に戻れます。</p>
+ <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
+ <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>
+</dialog>
+<dialog id="about" aria-labelledby="refTitle">
+ <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
+ <h2 id="refTitle">参考資料</h2>
+<p>構造を見分けやすいように、色や比率を調整した模式図です。</p>
+ <h3>T4ファージ</h3>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9958956/">T4ファージの頭部構造</a>
+</dialog>
+<noscript>見えるウイルスを操作するには、ブラウザでJavaScriptを有効にしてください。</noscript>
+</body>
+</html>

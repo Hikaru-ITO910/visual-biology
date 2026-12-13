@@ -59,6 +59,16 @@ function choose(key){
 }
 function build(back=false){
  let [a,b,c]=location.hash.slice(1).split('/')
+ const page=document.body.dataset.plate
+ const destinations={para:'protist-observe.html',phage:'viruses.html'}
+ if(Object.hasOwn(destinations,a)&&a!==page){
+  location.replace(destinations[a]+location.hash)
+  return
+ }
+ if(page&&a!==page){
+  a=page;b=c=undefined
+ }
+ const title=a==='para'?'見える原生生物':'見えるウイルス'
  // Keep bookmarks for additional species and specialist views.
  if(['arch','yeast'].includes(a) ||
     (a==='plant' && b==='pd')){
@@ -66,11 +76,11 @@ function build(back=false){
   return
  }
  const isPlate=Object.hasOwn(plates,a)
- const catalog=isPlate?plates:cells
+ const catalog=isPlate?{[a]:plates[a]}:cells
  type=Object.hasOwn(catalog,a)?a:'animal'
  body.classList.toggle('plate',isPlate)
  $('scaleLink').hidden=!isPlate
- $('scaleLink').href='cell-size.html?v=atlas16#'+type
+ $('scaleLink').href='cell-size.html?v=split1#'+type
  $('other').hidden=isPlate
  if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){
@@ -96,11 +106,12 @@ function build(back=false){
  zoom=st?.zoom||1;dx=st?.dx||0;dy=st?.dy||0;drag=null;focus=''
  labels=st?.labels??true
  if(!id){
- $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-pressed="'+(type===key)+'">'+icon(key)+el.name+'</button>').join('')+'</div></div>'
  if(isPlate){
-  $('heading').querySelector('h1').textContent='微生物とウイルス'
-  $('heading').querySelector('.en').textContent='Micro Atlas'
-  $('heading').querySelector('.tabs').setAttribute('aria-label','観察する対象')
+  const home=type==='para'?'<a class="species-home" href="protists.html?v=split1#para">← 原生生物一覧</a>':''
+  const en=type==='para'?'Protist Atlas':'Virus Atlas'
+  $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>'+title+'</h1><span class="en" lang="en">'+en+'</span></div><div class="subject">'+home+icon(type)+cell.name+'</div></div>'
+ }else{
+ $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-pressed="'+(type===key)+'">'+icon(key)+el.name+'</button>').join('')+'</div></div>'
  }
  all('[data-cell]').forEach(b=>b.onclick=()=>{if(type!==b.dataset.cell){const next=b.dataset.cell,byKey=b.matches(':focus-visible');route(next);if(byKey)document.querySelector('[data-cell="'+next+'"]').focus()}})
  }else{
@@ -113,7 +124,7 @@ function build(back=false){
  build()}
  }
 
- document.title=(item||cell).name+(isPlate?'｜微生物とウイルス':'｜細胞図鑑')+'｜見える生物学'
+ document.title=(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
  $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):drawing(type,id)

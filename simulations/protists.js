@@ -28,7 +28,7 @@ function render(rebuildNav=true){
  if(o.stages.length>1){o.stages.forEach((s,n)=>{const b=button(s.name,()=>navigate(id,n),n===stageNo);b.dataset.stage=n;$('stages').append(b)});if(id==='dic'||id==='sap'){const lastAsexual=id==='sap'?o.stages.length-2:o.stages.length-1;const next=button(stageNo>=lastAsexual?'単細胞・栄養体へ戻る →':'次の段階 →',()=>navigate(id,stageNo>=lastAsexual?0:stageNo+1));$('stages').append(next)}}
  $('tools').append(button('−',()=>setZoom(zoom-.25)),button('＋',()=>setZoom(zoom+.25)),button('全体表示',()=>setZoom(1)));const z=document.createElement('span');z.id='zoomValue';$('tools').append(z,button(names?'名称を隠す':'名称を表示',()=>{names=!names;render(false)},!names));
  if(id==='para'){
-  const open=document.createElement('a');open.href='cell.html?v=atlas16#para';open.textContent='自由観察・拡大図へ →';$('tools').append(open)
+  const open=document.createElement('a');open.href='protist-observe.html#para';open.textContent='自由観察・拡大図へ →';$('tools').append(open)
  }
  const a=document.createElement('a');a.href='new-art/'+st.asset+'.svg?v=atlas16';a.download=st.asset+'.svg';a.textContent='原図を保存';$('tools').append(a);
  const info=$('partInfo');
