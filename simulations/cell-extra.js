@@ -23,19 +23,20 @@ WHOLE_MARKS.arch={archLayer:[309,123],archMem:[153,492],cyto:[490,450],archDNA:[
 WHOLE_MARKS.yeast={yeastWall:[291,126],mem:[152,377],cyto:[446,309],nuc:[310,276],mito:[213,446],vac:[375,440],yeastER:[229,214],yeastGol:[450,352],rib:[192,304],bud:[570,247]};
 const p=(name,en,x,y,d)=>[name,en,x/7.24,y/7.24,d];
 DETAIL_PARTS.archMem=[
- p('エーテル結合','Ether linkage',157,163,ETHER_TEXT),
- p('エステル結合','Ester linkage',572,163,'一般的な細菌・真核生物の膜脂質では、グリセロールと脂肪酸がエステル結合（R–O–C(=O)–R′）で結ばれる。エーテル結合（R–O–R′）と異なりカルボニル基がある。'),
+ p('エーテル結合','Ether linkage',195,163,ETHER_TEXT),
+ p('エステル結合','Ester linkage',554,163,'一般的な細菌・真核生物の膜脂質では、グリセロールと脂肪酸がエステル結合（R–O–C(=O)–R′）で結ばれる。エーテル結合（R–O–R′）と異なりカルボニル基がある。'),
  p('イソプレノイド鎖','Isoprenoid chain',144,419,'枝分かれした疎水性炭化水素鎖。膜の透過性や流動性にも影響する。結合形式だけで耐熱性は決まらない。'),
  p('二分子膜','Diether bilayer',180,471,'H. volcanii の代表的な膜。ジエーテル脂質の2つの層が向かい合う。'),
  p('一分子膜','Tetraether monolayer',544,471,'一部の別のアーキアでは長いテトラエーテル脂質が膜を貫く。一分子膜の形成は膜の安定性に寄与する。H. volcanii の全体図の膜ではない。')
 ];
 DETAIL_PARTS.archLayer=[p('S層','S-layer',267,178,'糖タンパク質の規則的な格子。細胞表面を保護し、形を維持する。'),p('膜への固定','Membrane attachment',427,275,'H. volcanii のS層タンパク質は膜と結び付く。図は接続の模式例。'),p('細胞膜','Cytoplasmic membrane',507,382,'エーテル脂質の膜。イオン勾配や選択的な物質輸送の場となる。')];
-DETAIL_PARTS.archDNA=[p('染色体DNA','Chromosomal DNA',350,350,'主染色体などのDNA。遺伝情報の保存・複製・転写に関わる。折りたたみは模式的で、コピー数を表さない。'),p('核様体','Nucleoid',493,416,'DNAの存在する領域。核膜をもたず細胞質と連続する。'),p('リボソーム','Ribosome',545,525,'古細菌の細胞質リボソームは70S。タンパク質を合成する。')];
+DETAIL_PARTS.archDNA=[p('染色体DNA','Chromosomal DNA',350,350,'主染色体などのDNA。遺伝情報の保存・複製・転写に関わる。折りたたみは模式的で、コピー数を表さない。'),p('核様体','Nucleoid',493,416,'DNAの存在する領域。核膜をもたず細胞質と連続する。'),p('リボソーム','Ribosome',545,525,'古細菌の細胞質リボソームは70S。タンパク質を合成する。'),p('細胞質基質','Cytosol',220,230,'DNA領域やリボソームの周囲にある水性の部分。代謝反応が行われる。')];
 DETAIL_PARTS.yeastWall=[p('マンノタンパク質','Mannoproteins',255,144,'壁の外側に多い糖タンパク質。表面の性質や細胞間の相互作用に関わる。'),p('β-グルカン','Beta-glucan',384,330,'多糖の網目を形成し、壁の機械的な強さを担う。'),p('キチン','Chitin',314,410,'細胞壁の少量成分。特に出芽痕や隔壁に多い。図は内側に分布する代表例。'),p('細胞膜','Plasma membrane',469,455,'壁の内側に位置し、選択的な物質輸送を担う。')];
 DETAIL_PARTS.yeastMem=[p('親水性頭部','Hydrophilic head',211,242,'水に接する極性部分。二重層の表面をつくる。'),p('疎水性尾部','Hydrophobic tails',250,330,'脂肪酸由来の尾部は膜内部に向く。'),p('膜タンパク質','Membrane protein',354,357,'膜を介する選択的な輸送を担う。'),['エルゴステロール','Ergosterol',null,null,'真菌の膜に多いステロール。膜の物理的性質に関わる。この図では分子を省略している。']];
 DETAIL_PARTS.yeastGol=[p('分散したシス槽','Dispersed cisterna',220,208,'出芽酵母ではシス槽は典型的な積層を作らず分散する。内部でタンパク質などが加工される。'),p('別のシス槽','Another cisterna',467,364,'シス槽は成熟に伴って分子組成が変化する。'),p('輸送小胞','Transport vesicle',416,239,'膜で囲まれた輸送区画。小胞体からゴルジ体、さらに輸送先へ物質を運ぶ。')];
 DETAIL_PARTS.yeastER=[p('小胞体膜','ER membrane',307,153,'膜タンパク質や脂質の合成に関わる膜。核膜と連続する。'),p('核膜との関係','Nuclear envelope',218,350,'外核膜は小胞体膜と連続する。核周囲の小胞体を模式化。'),p('付着リボソーム','Bound ribosome',281,160,'細胞質側で分泌タンパク質などの合成を担う。'),p('管状領域','Tubular ER',565,285,'小胞体の管状領域。脂質合成や物質移動に関わる。')];
 DETAIL_PARTS.yeastVac=[p('液胞膜','Vacuole membrane',362,153,'一重膜で囲まれ、イオンや代謝産物の輸送を調節する。'),p('液胞内腔','Vacuolar lumen',370,360,'酸性の内腔で物質の分解、貯蔵、イオン恒常性の維持が行われる。')];
 DETAIL_PARTS.bud=[p('母細胞','Mother cell',135,245,'分裂前の細胞。栄養条件が適すると芽を形成する。'),p('芽','Bud',418,202,'母細胞からの突出部が成長し、核分裂の際に娘側へ核が移る。'),p('娘細胞','Daughter cell',650,170,'隔壁形成・細胞分離によって独立した細胞となる。'),p('隔壁','Septum',362,520,'母細胞と芽の間のくびれで隔壁が形成される。細胞壁が再構成され、細胞が分離する。')];
-function newDetailAsset(id,cell){if(cell==='arch'&&id==='cyto')return 'archDNA';if(cell==='yeast'){if(id==='mem')return 'yeastMem';if(id==='vac')return 'yeastVac'}return null}
+DETAIL_PARTS.yeast=[p('細胞質基質','Cytosol',445,307,'細胞内の水性部分で、解糖系やアルコール発酵が進む。'),p('リボソーム','Ribosome',192,304,'細胞質中のリボソームは80Sでタンパク質を合成する。'),p('ミトコンドリア','Mitochondrion',216,445,'呼吸の主要な場。酸素を利用するATP合成に関わる。')];
+function newDetailAsset(id,cell){if(cell==='arch'&&id==='cyto')return 'archDNA';if(cell==='yeast'){if(id==='mem')return 'yeastMem';if(id==='cyto')return 'yeast';if(id==='vac')return 'yeastVac'}return null}
 AI_QUIZ.push(['arch','アーキアの代表的な膜脂質の結合は？',['エーテル結合','ペプチド結合','グリコシド結合'],0,'グリセロールとイソプレノイド鎖は一般にエーテル結合で結ばれる。'],['yeast','出芽酵母はどのグループに属する？',['細菌','真菌類（真核生物）','古細菌'],1,'核と膜で囲まれた細胞小器官をもち、真菌類に属する。']);
