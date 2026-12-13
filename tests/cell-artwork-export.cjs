@@ -5,14 +5,14 @@ const mkdir=p=>fs.mkdirSync(p,{recursive:true});mkdir(out);mkdir(art);
 const browser=await chromium.launch({headless:true}),page=await browser.newPage({viewport:{width:1440,height:1100},deviceScaleFactor:1});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 for(const version of ['before','after']){
- await page.goto(base+'/'+version+'/simulations/cell.html');await page.locator('#figure svg').waitFor();
+ await page.goto(base+'/'+version+'/simulations/cell.html?art=svg');await page.locator('#figure svg').waitFor();
  for(const [t,name] of [['animal','動物細胞'],['plant','植物細胞'],['bacteria','原核細胞（細菌）']]){
   await page.locator('#cells').getByRole('button',{name,exact:true}).click();
   await page.locator('#figure svg').screenshot({path:out+'/'+version+'-'+t+'-figure.png'});
   await page.screenshot({path:out+'/'+version+'-'+t+'-page.png',fullPage:true});
  }
 }
-await page.goto(base+'/after/simulations/cell.html');await page.locator('#figure svg').waitFor();
+await page.goto(base+'/after/simulations/cell.html?art=svg');await page.locator('#figure svg').waitFor();
 for(const [name,id] of [['動物細胞','nuc'],['動物細胞','mito'],['動物細胞','rer'],['動物細胞','gol'],['植物細胞','chl'],['植物細胞','pd'],['原核細胞（細菌）','om'],['原核細胞（細菌）','pg'],['原核細胞（細菌）','peri'],['原核細胞（細菌）','flag']]){
  await page.locator('#cells').getByRole('button',{name,exact:true}).click();
  await page.locator('#legend-'+id).click();
@@ -37,7 +37,7 @@ assert.equal(await page.locator('#figure [data-structure="rer"]').getAttribute('
 await page.getByRole('button',{name:'最初から',exact:true}).click();assert.equal(await page.locator('#figure [data-structure="nuc"]').getAttribute('data-stage-hidden'),'true');
 await page.getByRole('button',{name:'段階的提示を終了',exact:true}).click();
 const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});mobile.on('pageerror',e=>errors.push(e.message));
-await mobile.goto(base+'/after/simulations/cell.html');await mobile.locator('#figure svg').waitFor();
+await mobile.goto(base+'/after/simulations/cell.html?art=svg');await mobile.locator('#figure svg').waitFor();
 await mobile.locator('#cells').getByRole('button',{name:'植物細胞',exact:true}).tap();await mobile.locator('#legend-chl').tap();await mobile.locator('#detailControls button').tap();
 assert.ok(await mobile.locator('.detail-list li').count()>6);assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
 await mobile.screenshot({path:out+'/mobile-chloroplast.png',fullPage:true});
