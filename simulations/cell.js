@@ -55,6 +55,7 @@ function atlasDetail(asset,items){
  // Keep narrow portrait crops from dominating the screen. The viewBox always
  // uses source-image coordinates and does not change when labels are toggled.
  let out='<svg class="diagram ai-diagram atlas-detail" style="--aspect:'+((W+2*pad)/(H+2*pad))+'" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(H+2*pad)+'" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+esc(labels?label(selected)+'の詳細図':'構造の詳細図')+'"><image href="'+aiImage(asset)+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none" pointer-events="none"/>';
+ if(labels&&NEW_CELL_CAPTIONS[asset])out+='<g class="art-captions" pointer-events="none">'+NEW_CELL_CAPTIONS[asset].map(([x,y,t,s])=>'<text x="'+x*W/724+'" y="'+y*H/724+'" font-size="'+s*W/724+'" text-anchor="middle" fill="#36413b" stroke="none">'+esc(t)+'</text>').join('')+'</g>';
  const placed=[],targets=items.map(([, ,x,y])=>x===null||y===null?null:[x*W/100,y*H/100]);
  items.forEach(([name,en,x,y],i)=>{
   if(x===null||y===null)return;

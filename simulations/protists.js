@@ -8,6 +8,7 @@ function navigate(next,n=0){id=next;stageNo=n;selected=-1;zoom=1;history.pushSta
 window.addEventListener('popstate',()=>{route();render()});
 function diagram(stage){
  let out='<svg class="diagram" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+esc(stage.name)+'の観察図"><image href="new-art/'+stage.asset+'.svg" width="724" height="724" pointer-events="none"/>';
+ if(names&&stage.asset==='volCell')out+='<g pointer-events="none"><text x="202" y="633" font-size="22" text-anchor="middle" fill="#36413b">体細胞（模式）</text><text x="510" y="633" font-size="22" text-anchor="middle" fill="#36413b">生殖細胞（模式）</text></g>';
  const used=[];
  stage.parts.forEach((p,i)=>{const directions=[[-1,-1],[1,-1],[-1,1],[1,1],[1,-1],[-1,1]];let chosen=null;
  for(const radius of [37,53,70,92]){for(let j=0;j<8;j++){const a=(i+j)*Math.PI/4,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;if(bx<24||bx>700||by<24||by>700||used.some(([x,y])=>Math.hypot(bx-x,by-y)<44)||stage.parts.some((q,k)=>k!==i&&Math.hypot(bx-q.x,by-q.y)<22))continue;chosen=[bx,by];break}if(chosen)break}
