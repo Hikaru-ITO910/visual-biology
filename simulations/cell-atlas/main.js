@@ -1,5 +1,5 @@
-import {cells,organs} from './data.js?v=atlas3'
-import {drawing,point} from './art.js?v=atlas3'
+import {cells,organs,plates} from './data.js?v=micro1'
+import {drawing,point} from './art.js?v=micro1'
 const icons={
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>',
@@ -12,6 +12,8 @@ const icons={
  close:'<path d="M6 6l12 12M6 18 18 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/>',
  animal:'<path d="M3 10Q4 4 11 3c6-1 11 4 10 10s-6 9-12 8q-8-2-6-11Z"/><circle cx="10" cy="11" r="3.6"/><path d="M16 8h.1m-1 8q2 0 2-3M9 17h.1"/>',
  bacteria:'<rect x="2" y="7" width="16" height="10" rx="5" transform="rotate(-30 10 12)"/><path d="M16 8c4-2 0-6 6-5M7 13l2-1 1 1 3-3"/>',
+ para:'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(35 12 12)"/><circle cx="10" cy="10" r="2"/><path d="M15 12l2 3m-3-1 4-1"/>',
+ phage:'<path d="M6 4l6-3 6 3v6l-6 3-6-3zM12 13v6m-2-4h4m-4 2h4m-2 2-6 2v2m6-4 6 2v2m-6-4v4"/>',
  plant:'<path d="M3 7 8 3h10l3 4v10l-5 4H6l-3-4Z"/><path d="M6 9q1-4 5-3h5l2 3v6l-3 3H9q-4-1-3-6Z"/><circle cx="10" cy="10" r="2"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/>',
  down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>'
@@ -48,7 +50,7 @@ function choose(key){
    const r=$('reading').getBoundingClientRect()
    if(r.bottom>window.innerHeight-2)$('reading').scrollIntoView({block:'end',behavior:'instant'})
   }
- }else if(cells[type].pins.some(p=>p[0]===key)){
+ }else if((plates[type]||cells[type]).pins.some(p=>p[0]===key)){
   const el=organs[key]
   history.replaceState({...history.state,zoom,dx,dy,labels,focusKey:key,offset:scrollY},'')
   route(type+'/'+(el.target?el.target+'/'+el.part:key),true)
@@ -62,7 +64,13 @@ function build(back=false){
   location.replace('cell-lab.html'+location.hash)
   return
  }
- type=Object.hasOwn(cells,a)?a:'animal'
+ const isPlate=Object.hasOwn(plates,a)
+ const catalog=isPlate?plates:cells
+ type=Object.hasOwn(catalog,a)?a:'animal'
+ body.classList.toggle('plate',isPlate)
+ $('scaleLink').hidden=!isPlate
+ $('scaleLink').href='cell-size.html?v=micro1#'+type
+ $('other').hidden=isPlate
  if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){
   if(['om','peri','bactEnvelope'].includes(b)){c=b;b='pg'}
@@ -73,9 +81,13 @@ function build(back=false){
   c='core'
   history.replaceState(history.state,'','#'+type+'/nuc/core')
  }
- const cell=cells[type]
+ const cell=catalog[type]
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
  let item=organs[id]
+ if(isPlate&&id){
+  const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面'}
+  if(titles[id])item={...item,name:titles[id]}
+ }
  if(type==='bacteria'&&id==='mem')item={...item,intro:'細胞質を囲む膜です。大腸菌では呼吸の電子伝達系がここにあります。図の上は細胞壁の側、下は細胞質の側です。',parts:item.parts.filter(p=>p[0]!=='protein')}
  $('external').hidden=type!=='plant'||!!id
  body.classList.toggle('detail',!!id)
@@ -83,17 +95,24 @@ function build(back=false){
  zoom=st?.zoom||1;dx=st?.dx||0;dy=st?.dy||0;drag=null;focus=''
  labels=st?.labels??true
  if(!id){
- $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(cells).map(([key,el])=>'<button data-cell="'+key+'" aria-pressed="'+(type===key)+'">'+icon(key)+el.name+'</button>').join('')+'</div></div>'
+ $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-pressed="'+(type===key)+'">'+icon(key)+el.name+'</button>').join('')+'</div></div>'
+ if(isPlate){
+  $('heading').querySelector('h1').textContent='微生物とウイルス'
+  $('heading').querySelector('.en').textContent='Micro Atlas'
+  $('heading').querySelector('.tabs').setAttribute('aria-label','観察する対象')
+ }
  all('[data-cell]').forEach(b=>b.onclick=()=>{if(type!==b.dataset.cell){const next=b.dataset.cell,byKey=b.matches(':focus-visible');route(next);if(byKey)document.querySelector('[data-cell="'+next+'"]').focus()}})
  }else{
  $('heading').innerHTML='<div class="hero"><div class="way"><button id="back">'+icon('grid')+'細胞全体に戻る</button><span> /　'+cell.name+'</span></div><div class="title-line"><h1>'+item.name+'</h1><span class="en" lang="en">'+item.en+'</span></div><label class="drawer"><select aria-label="観察する構造を切り替える"><option value="">他の構造を見る</option>'+cell.pins.filter(([k])=>k!==id).map(([k])=>'<option value="'+k+'">'+organs[k].name+'</option>').join('')+'</select>'+icon('down')+'</label><p class="intro">'+item.intro+'</p></div>'
+ if(isPlate)$('back').lastChild.textContent='全体に戻る'
  $('back').onclick=goBack
  document.querySelector('select').onchange=e=>{const k=e.target.value;if(!k)return
  let el=organs[k]
  history.replaceState(history.state,'','#'+type+'/'+(el.target?el.target+'/'+el.part:k))
  build()}
  }
- document.title=(item||cell).name+'｜細胞図鑑｜見える生物学'
+
+ document.title=(item||cell).name+(isPlate?'｜微生物とウイルス':'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
  $('art').innerHTML=drawing(type,id)
@@ -104,6 +123,9 @@ function build(back=false){
  pins=data.map(([key,x,y,label,desc],i)=>{
   let [px,py]=point(id,x,y)
   let right=i>=Math.ceil(data.length/2)
+  if(!id&&type==='para')right=i>=4
+  if(id==='groove')right=i===2
+  if(id==='sheath')right=i===2
   if(id==='flag')right=i===2
   if(id==='cent')right=i===2
   if(id==='mem')right=i>=2

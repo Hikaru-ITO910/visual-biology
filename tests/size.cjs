@@ -45,6 +45,32 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.goto(new URL('cell-size.html?check=atp#atp',atlas).href)
   await page.locator('#bond').waitFor()
   assert.equal(await page.locator('#title').innerText(),'ATP分子')
+  for(const [key,n] of [['phage',6],['para',8]]){
+   await page.selectOption('#target',key==='phage'?'4':'10')
+   await page.locator('#observe').click()
+   await page.locator('[data-cell="'+key+'"][aria-pressed=true]').waitFor()
+   assert.equal(await page.locator('#labels button').count(),n)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   await page.screenshot({path:'screenshots/'+prefix+key+'-free-'+width+'.png',fullPage:true})
+   const keys=await page.locator('#labels button').evaluateAll(bs=>bs.map(b=>b.dataset.key))
+   for(const k of keys){
+    const hit=page.locator((width<600?'#marks ':'#labels ')+'[data-key="'+k+'"]')
+    if(width<600)await hit.tap();else await hit.click()
+    await page.locator('#reading h3').waitFor()
+    assert.ok((await page.locator('#reading p').innerText()).length>10)
+    if(k==='capsid'){
+     await page.locator('#labels [data-key="genome"]').click()
+     assert.equal(await page.locator('#reading h3').innerText(),'二本鎖DNA')
+     await page.screenshot({path:'screenshots/'+prefix+'head-'+width+'.png',fullPage:true})
+    }
+    await page.locator('#back').click()
+    await page.locator('[data-cell="'+key+'"]').waitFor()
+   }
+   await page.locator('#scaleLink').click()
+   await page.locator('#observe').waitFor()
+   assert.equal(await page.locator('#title').innerText(),key==='phage'?'T4ファージ':'ゾウリムシ')
+  }
+  assert.deepEqual(errors,[])
   await page.close()
  }
  console.log('PASS SIZE: 13 objects, 320/390/1280px, common scale, compare, playback, navigation')

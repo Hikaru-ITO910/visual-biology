@@ -7,8 +7,8 @@
 <meta name="description" content="高校生物の細胞図鑑。動物細胞・植物細胞・原核細胞（細菌）を切り替え、核・ミトコンドリア・葉緑体などを拡大して、内部のつくりとはたらきを観察できます。">
 <title>細胞図鑑｜見える生物学</title>
 <link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
-<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas4">
-<script type="module" src="./cell-atlas/main.js?v=atlas4"></script>
+<link rel="stylesheet" href="./cell-atlas/style.css?v=micro1">
+<script type="module" src="./cell-atlas/main.js?v=micro1"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -45,7 +45,7 @@
   </div>
   <div id="reading" aria-live="polite" aria-atomic="true" hidden></div>
  </section>
- <p id="note"></p><div style="display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 4px 24px;font-size:.9rem;color:#14644e"><strong>ほかの生物の観察</strong><a href="cell-lab.html?v=atlas4#arch">古細菌</a><a href="cell-lab.html?v=atlas4#yeast">酵母</a><a href="protists.html?v=atlas4">原生生物7種類</a></div>
+ <a id="scaleLink" hidden>← 大きさの比較に戻る</a><p id="note"></p><div id="other" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 4px 24px;font-size:.9rem;color:#14644e"><strong>ほかの生物の観察</strong><a href="cell-lab.html?v=atlas4#arch">古細菌</a><a href="cell-lab.html?v=atlas4#yeast">酵母</a><a href="protists.html?v=atlas4">原生生物7種類</a></div>
  <div id="external" hidden>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/ja-JP/lab/plant-cell-3d">3Dで観察する ― Astra AI（外部サイト）</a>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/terms-conditions">外部サービスの利用規約</a>
@@ -59,6 +59,8 @@
 
   <a href="cell-lab.html#arch">古細菌（アーキア）</a>
   <a href="cell-lab.html#yeast">酵母</a>
+  <a href="cell.html?v=micro1#para" onclick="this.closest('dialog').close()">ゾウリムシの自由観察</a>
+  <a href="cell.html?v=micro1#phage" onclick="this.closest('dialog').close()">T4ファージの自由観察</a>
   <a href="protists.html">見える原生生物</a>
  </div>
  <a href="../index.html#library">見える生物学の教材一覧</a>
@@ -75,6 +77,9 @@
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="refTitle">参考資料</h2>
  <p>高校「生物基礎」「生物」で扱う内容を中心に、形とはたらきの関係がわかるよう、細胞の断面や膜の構造を模式化しました。色は識別のために付けています。構造の数・大きさ・配置は、実際の細胞や各図の間で異なります。</p>
+ <h3>ゾウリムシとT4ファージ</h3>
+ <a href="https://cfb.unh.edu/phycokey/Choices/Amoebae_Flagellates_Ciliates/PARAMECIUM/Paramecium_key.html">ニューハンプシャー大学｜ゾウリムシ</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9958956/">T4ファージの頭部構造</a>
  <h3>高校生物の学習範囲</h3>
  <a href="https://service.zkai.co.jp/ad/mihonK122019/QBT5A1Z1J1.pdf" target="_blank" rel="noopener noreferrer">Ｚ会　高校コース「生物」要点学習（PDF）</a>
  <h3>原核細胞の構造</h3><a href="https://www.ncbi.nlm.nih.gov/books/NBK8477/" target="_blank" rel="noopener noreferrer">Medical Microbiology, Ch. 2 — Structure</a>

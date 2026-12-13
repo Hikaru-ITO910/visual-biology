@@ -234,3 +234,8 @@ dialog form{position:absolute;right:19px;top:20px}
  .tabs .icon{width:17px;height:17px}
 }
 @media(max-width:390px){.tabs .icon{display:none}}
+
+#other[hidden]{display:none!important}
+#scaleLink:not([hidden]){display:inline-block;margin:16px 4px 0;color:#15664f;font-weight:650}
+@media(max-width:960px){.plate .tabs button:last-child{flex-grow:1}}
+@media(max-width:480px){.plate .hero .en{display:none}}

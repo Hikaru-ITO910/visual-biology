@@ -72,3 +72,6 @@ dialog::backdrop{background:#153e3566}form{float:right}
  #bond:not([hidden]){display:block;margin:8px auto 0}
  #molecule{padding:15px 10px;font-size:14px}
 }
+
+#observe:not([hidden]){display:block;flex:none;width:fit-content;margin-left:auto;background:#14664f;color:white;text-decoration:none;font-weight:650;padding:9px 15px;border-radius:11px}
+@media(max-width:680px){#observe:not([hidden]){margin:8px auto 0}}

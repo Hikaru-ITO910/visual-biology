@@ -104,3 +104,44 @@ export const organs={
  ]}
 }
 
+
+// Additional plates are separate from the three cell tabs.
+export const plates={
+ para:{name:'ゾウリムシ',note:'体長約200 µmの単細胞生物の一例です。左が前端です。',pins:[
+ ['cilia',249,126],['waterV',174,273],['foodV',258,376],['groove',315,410],
+ ['mito',505,200],['macro',347,235],['micro',383,298],['mouth',446,339]]},
+ phage:{name:'T4ファージ',note:'細菌に感染するウイルスです。頭部から尾部まで約220 nmで、細胞構造をもちません。頭部を選ぶと内部のDNAも観察できます。',pins:[
+ ['penton',143,168],['capsid',208,284],['portal',422,307],
+ ['longFiber',541,142],['sheath',559,300],['baseplate',710,343]]}
+}
+Object.assign(organs,{
+ cilia:{name:'繊毛',en:'Cilia',color:'#318c89',intro:'体表を覆う多数の短い毛です。隣り合う繊毛が少しずつタイミングをずらして動きます。',parts:[
+ ['cilia','繊毛',249,126,'水をかいて泳ぎます。口溝の周りでは、餌を含む水を細胞口の方へ送ります。'],
+ ['pellicle','細胞表層',260,151,'細胞膜とその直下にある構造が体の形を支えます。繊毛は表層から外へ伸びています。']]},
+ waterV:{name:'収縮胞',en:'Contractile vacuole',color:'#499dcc',intro:'淡水中で浸透によって入ってくる余分な水を体外に排出し、細胞内の水分量を調節します。',parts:[
+ ['waterV','収縮胞',174,273,'水がたまると膨らみ、周期的に水を排出します。この図のゾウリムシには前後に1つずつあります。'],
+ ['canal','放射状の管',209,273,'収縮胞から放射状に伸びる管です。細胞内の余分な水を集めて中心の収縮胞へ送ります。']]},
+ macro:{name:'大核',en:'Macronucleus',color:'#9c77c7',intro:'ゾウリムシには役割の違う大核と小核があります。',parts:[
+ ['macro','大核',340,235,'遺伝子の情報が盛んに読み取られ、成長や代謝など日常の生命活動を調節します。'],
+ ['micro','小核',383,298,'接合のときに減数分裂し、相手との遺伝情報の交換に関わります。']]},
+ micro:{name:'小核',color:'#7651a8',target:'macro',part:'micro'},
+ groove:{name:'口溝',en:'Oral groove',color:'#389abc',intro:'細菌などの餌は、口溝を通って取り込まれ、食胞の中で消化されます。',parts:[
+ ['foodV','食胞',258,376,'餌を包む膜の袋です。消化酵素の働きで餌が分解され、栄養分が細胞質に移ります。'],
+ ['groove','口溝',312,411,'体の表面にあるくぼみです。繊毛の運動で、餌を含む水が奥へ運ばれます。'],
+ ['mouth','細胞口',446,339,'口溝の奥で餌を取り込む入り口です。ここから細胞咽頭へ進んだ餌は食胞に包まれます。']]},
+ foodV:{name:'食胞',color:'#edac42',target:'groove',part:'foodV'},
+ mouth:{name:'細胞口',color:'#285590',target:'groove',part:'mouth'},
+ capsid:{name:'頭部',en:'T4 head',color:'#9473ca',intro:'頭部は長さ約120 nm、幅約86 nmの細長い二十面体です。殻の一部を開いて、中のDNAを示しています。',parts:[
+ ['penton','五量体',143,168,'12頂点のうち11か所では、5個のタンパク質が集まって頂点をつくります。図では金色で示しています。'],
+ ['capsid','カプシド',98,310,'DNAを保護するタンパク質の殻です。面の大部分には6個のタンパク質からなる六量体が並びます。図の粒の数と配列は模式的です。'],
+ ['genome','二本鎖DNA',247,300,'T4ファージの遺伝情報をもつ1本の長い二本鎖DNAが密に折りたたまれて入っています。図の線はその一部を表します。'],
+ ['portal','ポータル',419,300,'尾部につながる特別な頂点にある、タンパク質のリングです。DNAが通る穴を囲んでいます。']]},
+ penton:{name:'頭部の頂点',color:'#e9aa46',target:'capsid',part:'penton'},
+ portal:{name:'ポータル',color:'#398f8f',target:'capsid',part:'portal'},
+ sheath:{name:'尾部',en:'T4 tail',color:'#459eca',intro:'頭部の下には筒状の尾部があります。先端の基盤には6本の長い尾繊維がついています。',parts:[
+ ['longFiber','長尾繊維',541,142,'細菌の表面を認識する繊維です。関節のように曲がった部分があります。'],
+ ['sheath','尾鞘',559,300,'尾管を取り巻くタンパク質のさやです。収縮すると内側の尾管が突き出します。'],
+ ['baseplate','基盤',711,337,'尾部の先にあり、尾繊維を支えます。細菌への付着に伴って形が変化し、尾鞘の収縮につながります。']]},
+ longFiber:{name:'長尾繊維',color:'#2a7892',target:'sheath',part:'longFiber'},
+ baseplate:{name:'基盤',color:'#7862b0',target:'sheath',part:'baseplate'}
+})

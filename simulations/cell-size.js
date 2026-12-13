@@ -1,11 +1,11 @@
-import {scaleArt} from './cell-atlas/art.js?v=atp1'
+import {scaleArt} from './cell-atlas/art.js?v=micro1'
 const $=id=>document.getElementById(id)
 const items=[
  ['atom','原子',.1,'原子の大きさは元素や測り方によって変わります。ここでは長さの基準として示しています。'],
  ['water','水分子',.3,'酸素原子1個と水素原子2個からなる分子です。細胞の中には大量の水があります。'],
  ['atp','ATP分子',2.5,'アデニン（青）とリボース（紫）が結合し、リボースの5′側にリン酸基（黄）が3つ連なっています。'],
  ['rib','リボソーム',25,'RNAとタンパク質でできた、タンパク質合成の場です。ATP分子の長さの約10倍です。'],
- ['phage','ファージ',150,'細菌に感染するウイルスの一例です。頭部から尾部の先までの長さを示しています。'],
+ ['phage','T4ファージ',220,'細菌に感染するウイルスです。頭部と尾部の長さの合計を示し、長尾繊維は除いています。'],
  ['mito','ミトコンドリア',2000,'呼吸に関わる細胞小器官です。形や長さは変化します。ここでは長径を2 µmとしました。'],
  ['chl','葉緑体',5000,'光合成を行う細胞小器官です。ヒトの赤血球と同じくらいの大きさです。'],
  ['red','ヒトの赤血球',7000,'直径は約7 µm。ミトコンドリアの長径の約3.5倍です。中央がくぼんだ円盤の形をしています。'],
@@ -17,7 +17,7 @@ const items=[
 ].map(([key,name,n,desc])=>({key,name,n,desc,z:Math.log10(n)}))
 const end=items.length-1, field=$('field'),range=$('range'),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 function unit(n){return n>=1e7?n/1e7+' cm':n>=1e6?n/1e6+' mm':n>=1e3?n/1e3+' µm':n+' nm'}
-let z=items[location.hash==='#atp'?2:7].z,index=-1,anim=0,playing=false,drag=null
+let z=(items.find(d=>d.key===location.hash.slice(1))||items[7]).z,index=-1,anim=0,playing=false,drag=null
 range.max=items[end].z
 for(let i=0;i<=end;i++){
  const d=items[i],prev=items[i-1],svg=scaleArt(d.key)
@@ -53,6 +53,8 @@ function draw(value){
   $('title').textContent=d.name
   $('measure').textContent='約 '+unit(d.n)
   $('description').textContent=d.desc
+  $('observe').hidden=!['phage','para'].includes(d.key)
+  if(!$('observe').hidden)$('observe').href='cell.html?v=micro1#'+d.key
   $('bond').hidden=d.key!=='atp'
   $('method').textContent=d.n<.2?'原子の尺度':d.n<200?'電子顕微鏡':d.n<1e5?'光学顕微鏡':'肉眼の目安'
   $('prev').disabled=index===0;$('next').disabled=index===end
