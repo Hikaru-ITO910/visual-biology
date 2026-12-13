@@ -78,7 +78,7 @@ function aiDetailPanel(id,cell,labels){
  // Original artwork stays untouched. Labels are only in the separate structural
  // diagram and explanatory panel, avoiding ambiguous marker placement on the raster.
  const note=a==='mem'?'動物細胞膜の模式図。コレステロールの縮合環・向きは略記しています。実際は6員環3個と5員環1個からなる構造です。':a==='chl'?'グラナとストロマラメラは包膜と独立した膜系です。生成図の一部の接続表現は下の構造確認用SVGで補ってください。':a==='mito'?'ATP合成酵素の触媒部はマトリックス側。クリステ内腔は膜間腔と連続します。':a==='envelope'?'グラム陰性菌の外被。外膜・ペプチドグリカン層・細胞膜の順序を下の構造確認用SVGでも確認してください。':'AIのイラストは形態の観察用です。詳細な膜構造・区画・名称は下の構造確認用SVGを参照してください。';
- return '<div class="ai-detail-art"><img class="ai-detail-img" src="'+aiImage(a)+'" alt="'+(labels?D[id]?.[0]||'細菌外被':'構造の原画')+'" /><p class="muted ai-status">'+status+(labels?'｜'+note:'')+'</p></div>';
+ return '<div class="ai-detail-art '+(AI_APPROVED.has(a)?'':'ai-preview-crop')+'"><img class="ai-detail-img" src="'+aiImage(a)+'" alt="'+(labels?D[id]?.[0]||'細菌外被':'構造の原画')+'" /><p class="muted ai-status">'+status+(labels?'｜'+note:'')+'</p></div>';
 }
 const AI_QUIZ=[
  ['animal','核膜に連続する膜系はどれですか？',['粗面小胞体','ゴルジ体','ミトコンドリア'],0,'外核膜は小胞体膜と連続します。'],
