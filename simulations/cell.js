@@ -49,7 +49,7 @@ function atlasWhole(){
  for(const id of ids){if(!marks[id])continue;const [x,y]=marks[id],n=TYPES[type].ids.indexOf(id)+1;out+=pin(x,y,n,labels?label(id):'構造 '+n,'data-part="'+id+'" aria-hidden="true"',13)}
  return out+'</svg>';
 }
-const RATIOS={mito:833/1250,chl:833/1250,mem:625/1250,nuc:403/459,envelope:399/379,rer:80/121,ser:91/120,gol:91/116,lys:99/97,vac:100/94,wall:185/79,cent:80/111,cytoSk:79/116,rib:61/97,per:64/69,ves:53/61,nucleolus:111/110,pd:60/83,dna:185/262,plasmid:79/93,pili:111/160,flag:295/228,cyto:68/41};
+const RATIOS={mito:833/1250,chl:833/1250,mem:625/1250,nuc:403/459,envelope:399/379,rer:80/121,ser:91/120,gol:91/116,lys:99/97,vac:100/94,wall:185/79,cent:80/111,cytoSk:79/116,rib:1,per:64/69,ves:53/61,nucleolus:111/110,pd:60/83,dna:185/262,plasmid:79/93,pili:111/160,flag:295/228,cyto:68/41};
 function atlasDetail(asset,items){
  const H=1000*(RATIOS[asset]||1),W=1000,pad=35;
  // Keep narrow portrait crops from dominating the screen. The viewBox always
@@ -113,7 +113,7 @@ function renderDetail(){
  const id=selected,asset=aiDetailId(id,type),items=DETAIL_PARTS[asset]||[],i=TYPES[type].ids.indexOf(id),hasName=labels;
  const title=hasName?label(id):'構造の詳細';
  const mainText=hasName?(id==='archMem'?ETHER_TEXT+' 膜の安定性には炭化水素鎖や膜全体の構成も関わる。H. volcanii の二分子膜と、別のアーキアの一分子膜を区別して観察しよう。':[D[id][3],Number($('level').value)>0?D[id][3+Number($('level').value)]:null].filter(Boolean).join(' ')):'形態から名称と機能を考え、名称表示で答えを確認しましょう。';
- const context=asset==='yeast'?'AI生成の全体原画（細胞質の位置観察用・専用詳細図ではない）':NEW_CELL_ART.has(asset)?'独自の科学模式図':AI_APPROVED.has(asset)?'採用原画':AI_CONTEXT.has(asset)?'全体図の部分拡大':'AI生成素材';
+ const context=asset==='yeast'?'独自の全体模式図（細胞質の位置観察用）':NEW_CELL_ART.has(asset)?'独自の科学模式図':AI_APPROVED.has(asset)?'採用原画':AI_CONTEXT.has(asset)?'全体図の部分拡大':'AI生成素材';
  work.innerHTML='<div class="row detail-nav" id="detailNav"></div><div class="atlas-heading"><div><span class="eyebrow">'+TYPES[type].label+' / 詳細観察 '+(i+1)+' / '+TYPES[type].ids.length+'</span><h2 id="detailTitle" tabindex="-1">'+esc(title)+'</h2></div><p>'+esc(mainText)+'</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div id="tools" class="row atlas-tools"></div><div id="figure" tabindex="0" aria-label="詳細図。番号を選ぶと該当位置が強調されます。">'+atlasDetail(asset,items)+'</div><p class="muted figcaption">'+context+'・模式図（縮尺不同）。番号と引き出し線は原画と別に表示しています。'+(asset==='chl'?' チラコイド膜系は包膜と独立しています。':asset==='mem'?' 原画は動物細胞膜の例です。コレステロールは6員環3個・5員環1個の縮合環をもちます。植物細胞では主に植物ステロールが含まれます。':'')+'</p></div><aside class="panel atlas-side"><div class="eyebrow">DETAILS</div><h2>内部の部位</h2><div id="partInfo" class="part-info" aria-live="polite"></div><div class="atlas-list" id="partList"></div></aside></div>';
  const nav=$('detailNav'),back=btn(fromCompare?'← 比較に戻る':'← 細胞全体に戻る',backToCell);back.id='backToCell';back.className='primary';const prev=btn('‹ 前の構造',()=>stepStructure(-1));prev.disabled=i===0;const next=btn('次の構造 ›',()=>stepStructure(1));next.disabled=i===TYPES[type].ids.length-1;nav.append(back,prev,next);
  controlBar($('tools'),true);
@@ -172,3 +172,4 @@ function photos(){if(EXT_MICROSCOPY[type]){extensionPhoto(EXT_MICROSCOPY[type]);
 $('level').onchange=()=>{if(mode<2)keepRender();else record()};
 $('english').onchange=()=>{if(mode<3)keepRender();else record()};
 if(history.state?.atlas){restore(history.state)}else{parseRoute();render();record()}
+

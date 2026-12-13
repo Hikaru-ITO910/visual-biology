@@ -55,7 +55,7 @@ const AI_REGIONS={
 const AI_DETAIL_IDS=new Set(['mito','chl','mem','nuc','rer','ser','gol','lys','vac','wall','cent','cytoSk','rib','per','ves','nucleolus','pd','dna','plasmid','pili','flag','cyto','envelope']);
 const AI_APPROVED=new Set(['mito','chl','mem']);
 const AI_CONTEXT=new Set(['nucleolus','pd','per','ves','wall','dna','plasmid','pili','flag','cyto']);
-function aiImage(id){return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg':'ai-images/'+id+'.webp'}
+function aiImage(id){if(id==='rib')return 'new-art/ribAtlas.svg';if(id==='yeast')return 'new-art/yeastAtlas.svg';return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg':'ai-images/'+id+'.webp'}
 function aiDetailId(id,cell){const custom=typeof newDetailAsset==='function'?newDetailAsset(id,cell):null;if(custom)return custom;return (['om','pg','peri','bactEnvelope'].includes(id)||(id==='mem'&&cell==='bacteria'))?'envelope':id}
 function aiWhole(t,opt={}){
  const regions=AI_REGIONS[t], interactive=opt.interactive!==false, selected=opt.selected;
@@ -94,3 +94,4 @@ function aiQuiz(){
  const [t,q,answers,correct,reason]=AI_QUIZ[aiQuizIndex];work.innerHTML='<div class="layout"><div class="panel">'+(artMode==='ai'?aiWhole(t,{interactive:false}):cellArt(t,{interactive:false}))+'</div><div class="panel"><small>問題 '+(aiQuizIndex+1)+' / '+AI_QUIZ.length+'</small><h2>'+q+'</h2><div id="aiAnswers" class="answers"></div><p id="aiQuizFeedback" aria-live="polite"></p><div id="aiQuizNext"></div></div></div>';
  aiQuizAnswered=false;answers.forEach((s,i)=>$('aiAnswers').append(btn(s,()=>{if(aiQuizAnswered)return;aiQuizAnswered=true;if(i===correct)aiQuizScore++;$('aiQuizFeedback').textContent=(i===correct?'正解。':'正答：'+answers[correct]+'。')+reason;$('aiAnswers').querySelectorAll('button').forEach(b=>b.disabled=true);$('aiQuizNext').append(btn('次へ',()=>{aiQuizIndex++;aiQuiz()}));})));
 }
+

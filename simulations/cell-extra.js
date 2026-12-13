@@ -1,5 +1,5 @@
 'use strict';
-const NEW_CELL_ART=new Set(['arch','archMem','archLayer','archDNA','bud','yeastWall','yeastMem','yeastGol','yeastVac','yeastER']);
+const NEW_CELL_ART=new Set(['rib','bacteria','yeast','arch','archMem','archLayer','archDNA','bud','yeastWall','yeastMem','yeastGol','yeastVac','yeastER']);
 const ETHER_TEXT='アーキアの膜脂質では、一般にグリセロールとイソプレノイド鎖がエーテル結合で結ばれている。エーテル結合はエステル結合より加水分解されにくく、こうした脂質の構造は、高温などの厳しい条件下で細胞膜を安定に保つことに寄与すると考えられている。';
 Object.assign(D,{
  archMem:['細胞膜（アーキア）','Archaeal membrane','#5d9a8e','細胞内外を隔てる膜。',ETHER_TEXT,'膜の安定性は結合だけでなく、分岐した炭化水素鎖や膜全体の組成にも依存する。H. volcanii は主にジエーテル脂質の二分子膜をもつ。別の種にはテトラエーテル脂質が膜を貫く一分子膜がある。','エーテル結合|エステル結合|二分子膜|一分子膜',''],
@@ -61,3 +61,11 @@ const NEW_CELL_CAPTIONS={
  yeastWall:[[362,81,'細胞外',20],[362,555,'細胞質',20]],
  yeastMem:[[362,94,'細胞外',20],[362,621,'細胞質',20]]
 };
+
+
+DETAIL_PARTS.rib=[
+ ['大サブユニット','Large subunit',35,45,'rRNAとタンパク質からなる。ペプチド結合を形成する反応を担う。'],
+ ['小サブユニット','Small subunit',41,77,'mRNAの読み取りに関与する。細菌・古細菌の細胞質では70S、真核生物の細胞質では80Sリボソームが代表的。'],
+ ['mRNA','Messenger RNA',82,65,'塩基配列のコドンがアミノ酸配列を指定する。'],
+ ['ポリペプチド鎖','Polypeptide chain',48,26,'翻訳によってアミノ酸が連結され、伸びていく。']
+];
