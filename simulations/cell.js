@@ -10,7 +10,7 @@ const btn=(s,fn,p)=>{let b=document.createElement('button');b.type='button';b.te
 const change=m=>{mode=m;zoom=1;if(m===5){aiQuizIndex=aiQuizScore=0;aiQuizAnswered=false;}if(m!==0)staged=false;if(m===1&&!selected)selected=type==='bacteria'?'dna':'nuc';render()};
 const choose=t=>{type=t;stage=0;selected=mode===1?(t==='bacteria'?'dna':'nuc'):null;zoom=1;render()};
 function select(id){if(!visibleIds().includes(id))return;selected=id;zoom=1;render('legend-'+id)}
-function setZoom(n){zoom=Math.max(1,Math.min(3,n));const figure=$('figure');if(figure){figure.firstElementChild.style.width=(zoom*100)+'%';figure.firstElementChild.style.maxWidth='none';if(zoom===1){figure.scrollLeft=0;figure.scrollTop=0}}if($('zoomValue'))$('zoomValue').textContent=Math.round(zoom*100)+'%'}
+function setZoom(n){zoom=Math.max(1,Math.min(3,n));const figure=$('figure');if(figure){figure.classList.toggle('is-zoomed',zoom>1);figure.firstElementChild.style.width=(zoom*100)+'%';figure.firstElementChild.style.maxWidth='none';if(zoom===1){figure.scrollLeft=0;figure.scrollTop=0}}if($('zoomValue'))$('zoomValue').textContent=Math.round(zoom*100)+'%'}
 function render(focus){
 $('cells').replaceChildren(...Object.keys(TYPES).map(t=>btn(TYPES[t].label,()=>choose(t),type===t)));
 $('modes').replaceChildren(...MODES.map((m,i)=>btn(m,()=>change(i),mode===i)));
