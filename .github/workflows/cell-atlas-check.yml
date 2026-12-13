@@ -1,7 +1,7 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [feature/cell-atlas, feature/cell-illustration-v3, feature/ai-cell-atlas, main]
+    branches: [main, feature/atlas-direct-observation]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,69 +12,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install test browser
+      - name: Install browser
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Prepare current and previous site
+      - name: Test current observation flow
         run: |
-          mkdir -p /tmp/atlas/after /tmp/atlas/before
+          mkdir -p /tmp/atlas/after
           git archive HEAD | tar -x -C /tmp/atlas/after
-          git archive 7dc556b7bf48fe227b73e4ecbeda0839f8287529 | tar -x -C /tmp/atlas/before
           python -m http.server 8765 --directory /tmp/atlas > /tmp/atlas-server.log 2>&1 &
-          node tests/cell-atlas.cjs
-          node tests/cell-artwork-export.cjs
-          node tests/cell-ai-check.cjs
-          cp -r simulations/ai-images artwork/
-          cp simulations/cell-art*.js simulations/cell-data.js simulations/cell.js artwork/
-          cp simulations/cell-sources.html artwork/
-      - name: Verify published GitHub Pages atlas
+          node tests/cell-direct-check.cjs
+      - name: Inspect reference page when accessible
+        continue-on-error: true
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{let b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:1000}});try{
+            const r=await p.goto('https://app.astra-ai.co/ja-JP/lab/plant-cell-3d',{waitUntil:'domcontentloaded',timeout:20000});
+            console.log('REFERENCE HTTP',r?.status());await p.waitForTimeout(2500);
+            console.log('REFERENCE TITLE',await p.title());console.log('REFERENCE BODY',(await p.locator('body').innerText()).slice(0,1500));
+            await p.screenshot({path:'screenshots/reference-before.png'});
+            const target=p.getByText(/^(葉緑体|核|液胞|Chloroplast|Nucleus|Vacuole)$/).first();
+            if(await target.isVisible()){await target.click({timeout:5000});await p.screenshot({path:'screenshots/reference-after.png'});console.log('REFERENCE CLICKED visible organelle label:',await target.textContent().catch(()=>''))}
+            else console.log('REFERENCE: no accessible organelle label; interaction not verified');
+          }catch(e){console.log('REFERENCE unavailable:',e.message)}finally{await b.close()}})()
+          NODE
+      - name: Verify deployed atlas
         if: github.ref == 'refs/heads/main'
         run: |
           node <<'NODE'
-          const { chromium } = require('playwright');
-          const assert = require('node:assert/strict');
-          const fs = require('node:fs');
-          (async () => {
-            const browser = await chromium.launch();
-            const page = await browser.newPage({viewport:{width:1440,height:1000}});
-            const url = 'https://hikaru-ito910.github.io/visual-biology/simulations/cell.html';
-            const expected = fs.readFileSync('simulations/cell-ai.js','utf8');
-            let ready = false;
-            for(let i=0;i<18;i++){
-              try {
-                const r=await page.request.get(new URL('cell-ai.js?check='+Date.now(),url).href,{timeout:10000});
-                if(r.ok() && (await r.text()).trim()===expected.trim()){ready=true;break;}
-              } catch(e) { console.log(e.message); }
-              await new Promise(r=>setTimeout(r,10000));
-            }
-            assert.ok(ready,'Published artwork is not current');
-            const response=await page.goto(url+'?check='+Date.now());
-            assert.equal(response.status(),200);
-            await page.locator('#figure svg').waitFor();
-            assert.equal(await page.locator('#modes button').count(),6);
-            assert.equal(await page.locator('#figure .ai-diagram image').count(),1);
-            await page.locator('#legend-mito').click();
-            await page.locator('#detailControls button').click();
-            await page.locator('#figure svg').waitFor();
-            await page.locator('img.ai-detail-img').evaluate(i=>i.decode());
-            await page.screenshot({path:'screenshots/10-published-mito.png',fullPage:true});
-            console.log('PASS: published page HTTP 200, current AI artwork, six modes and mitochondrion detail');
-            await browser.close();
-          })().catch(e=>{console.error(e);process.exit(1)});
+          const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
+          (async()=>{const b=await chromium.launch(),p=await b.newPage(),expected=fs.readFileSync('simulations/cell.js','utf8');let ok=false;for(let i=0;i<18;i++){try{let r=await p.request.get('https://hikaru-ito910.github.io/visual-biology/simulations/cell.js?verify='+Date.now(),{timeout:10000});if(r.ok()&&(await r.text()).trim()===expected.trim()){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
           NODE
-      - name: Verify published AI controls
-        if: github.ref == 'refs/heads/main'
-        run: ATLAS_URL=https://hikaru-ito910.github.io/visual-biology/simulations/cell.html node tests/cell-ai-check.cjs
+          ATLAS_URL=https://hikaru-ito910.github.io/visual-biology/simulations/cell.html node tests/cell-direct-check.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cell-atlas-before-after
-          path: |
-            screenshots/
-            artwork/
+          name: cell-atlas-direct-observation
+          path: screenshots/
