@@ -249,6 +249,25 @@ export function drawing(type,id){
 
 
 // Tight, horizontal view boxes for measurements in the size simulator.
+// Ribofuranose in Haworth orientation. N9 and C5′ are on the same face.
+function atp(detail){
+ const blue='#154e80',purple='#603d92',ink='#233e48'
+ const label=(x,y,t,c=ink,s=21)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="'+c+'" font-family="Arial, sans-serif" font-size="'+s+'" font-weight="bold">'+t+'</text>'
+ const vertex=(x,y,t,c)=>dot(x,y,13,'#ffffff')+label(x,y,t,c)
+ const weight=detail?4:8
+ const base=path('M440 97L398 111L372 75L398 39L440 53L478 31L516 53V97L478 119Z',detail?'#d4ebff':'@blue',blue,weight)+line('M440 53V97',blue,weight)
+ const sugar=path('M369 168L345 216H278L254 168L312 144Z',detail?'#e7ddfa':'@unit',purple,weight)+line('M278 216H345',purple,weight+3)
+ const link=line('M398 111L369 168',detail?'#b43f22':ink,detail?6:9)
+ const chain=line('M254 168L232 108H27',ink,weight)+run(3,i=>sphere(27+58*i,108,23,'@gold','#ae6216',detail?2:4))
+ if(!detail)return base+sugar+link+chain+dot(398,111,8,blue)+dot(369,168,8,purple)
+ return base+sugar+link+chain+
+ line('M432 59V91M398 54L383 75M478 31V14M478 41L502 55M507 92L486 104',blue,3)+
+ vertex(398,111,'N',blue)+label(411,120,'9',blue,17)+vertex(398,39,'N',blue)+vertex(516,53,'N',blue)+vertex(478,119,'N',blue)+label(478,3,'NH₂',blue)+
+ vertex(312,144,'O',purple)+capsule(209,94,47,28,'#fff','none')+label(232,108,'CH₂',purple)+vertex(183,108,'O',purple)+
+ line('M278 216V244M345 216V244',purple,4)+label(278,260,'OH',purple)+label(345,260,'OH',purple)+
+ label(390,171,'1′',purple)+label(364,217,'2′',purple,18)+label(258,217,'3′',purple,18)+label(233,172,'4′',purple,18)+label(232,82,'5′',purple)+
+ run(3,i=>label(27+58*i,108,'P','#783d04',24))
+}
 export function scaleArt(key){
  seed=91;deep=false
  const paintDefs=defs()+gradient('red','fbb393 f79c7e e86852 cd392f f46c5b fd9680 da493b 972728').replace('cx=".37" cy=".27" r=".77"','cx=".5" cy=".5" r=".5"')+
@@ -260,8 +279,8 @@ export function scaleArt(key){
  if(key==='chl')return wrap('-114 -58 228 124',chl())
  if(key==='atom')return wrap('-100 -100 200 200',dot(0,0,99,'@nuc','#9678bb',2)+gloss(0,0,90))
  if(key==='water')return wrap('-100 -70 200 140',sphere(0,-14,55,'@pink','#bf5344',1.5)+[-1,1].map(s=>sphere(65*s,35,34,'@plasma','#69afa7',1.5)).join(''))
- if(key==='atp')return wrap('0 0 300 120',line('M50 62H283','#4e6d80',9)+path('M2 48L29 30L59 45V79L29 95L2 79Z','@blue','#356d9b',3)+path('M59 45L89 36L106 62L89 89L59 79Z','@blue','#356d9b',3)+path('M104 62L127 33L163 46L162 82L126 91Z','@unit','#70459f',3)+run(3,i=>sphere(192+44*i,62,19,'@gold','#ba7224',2)))
- if(key==='rib')return wrap('-133 -142 277 275',ribosome(true))
+ if(key==='atp')return wrap('-2 17 524 212',atp(false))
+ if(key==='atpDetail')return wrap('-4 -15 544 300',atp(true))
  if(key==='phage')return wrap('0 0 300 176',run(3,i=>at(202,89,1,0,line('M0 0L47 '+(30+i*25)+'L95 '+(11+i*24),'#4a5391',5)+line('M0 0L47 -'+(30+i*25)+'L95 -'+(11+i*24),'#4a5391',5)))+run(13,i=>oval(102+i*8,89,7,14,'@hydr','#336780',2))+capsule(199,64,12,50,'@blue','#2a5a90')+path('M2 60L53 30L105 60V117L53 147L2 117Z','@unit','#59498d',3)+line('M2 60L53 91L105 60M53 91V147M53 91V30M2 117L53 91L105 117','#f1eeff',2,.8))
  if(key==='red')return wrap('-101 -101 202 202',dot(0,0,99,'@red','#b83a30',2)+oval(0,0,96,96,'none','#ffc0a8',2,.65)+line('M-80-35Q-46-102 27-86','#fff',5,.48)+scatter(0,0,93,93,440,1.2,['#fff0e0','#97251f'],.32))
  if(key==='para'){

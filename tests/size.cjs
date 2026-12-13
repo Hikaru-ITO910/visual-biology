@@ -18,6 +18,14 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.equal(await page.locator('#title').innerText(),'葉緑体')
   for(let i=0;i<13;i++){
    await page.selectOption('#target',String(i))
+   if(i===2){
+    await page.locator('#bond').click()
+    await page.locator('#structure').evaluate(img=>img.decode())
+    assert.match(await page.locator('#molecule').innerText(),/1′炭素/)
+    assert.ok(await page.locator('#molecule').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+    await page.screenshot({path:'screenshots/'+prefix+'atp-'+width+'.png'})
+    await page.locator('#molecule button').click()
+   }else assert.ok(await page.locator('#bond').isHidden())
    assert.equal(await page.locator('.spec[aria-current=true]:visible').count(),1)
    assert.ok(await page.evaluate(()=>{
     const tags=Array.from(document.querySelectorAll('.spec:not([hidden]) .caption:not([hidden])'),e=>e.getBoundingClientRect())
@@ -34,6 +42,9 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.selectOption('#a','0');await page.selectOption('#b','12')
   assert.match(await page.locator('#result').innerText(),/300,000,000/)
   assert.deepEqual(errors,[])
+  await page.goto(new URL('cell-size.html?check=atp#atp',atlas).href)
+  await page.locator('#bond').waitFor()
+  assert.equal(await page.locator('#title').innerText(),'ATP分子')
   await page.close()
  }
  console.log('PASS SIZE: 13 objects, 320/390/1280px, common scale, compare, playback, navigation')

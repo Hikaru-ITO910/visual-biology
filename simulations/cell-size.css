@@ -63,3 +63,12 @@ dialog::backdrop{background:#153e3566}form{float:right}
  #ticks{height:28px}.bands{font-size:11px}.read{font-size:13px;display:block}.read b{display:block}
  .pick{gap:5px}.pick select{font-size:12px;padding:3px}#result{font-size:15px}
 }
+
+#bond{flex:none;margin-left:auto}
+#molecule{width:min(94%,720px);max-width:none;max-height:90svh;overflow:auto}
+#structure{display:block;clear:both;width:100%;padding:14px 0 0}
+#molecule b{color:#b43f22}
+@media(max-width:680px){
+ #bond:not([hidden]){display:block;margin:8px auto 0}
+ #molecule{padding:15px 10px;font-size:14px}
+}

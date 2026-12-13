@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>見える細胞の大きさ｜見える生物学</title>
 <meta name="description" content="原子の0.1 nmからニワトリの卵黄の3 cmまで。動かせる目盛りと同じ縮尺の図で、細胞・細胞小器官の大きさを比較する高校生物教材。">
-<link rel="icon" href="cell-atlas/mark.svg"><link rel="stylesheet" href="cell-size.css">
-<script type="module" src="cell-size.js?v=2"></script></head>
+<link rel="icon" href="cell-atlas/mark.svg"><link rel="stylesheet" href="cell-size.css?v=atp1">
+<script type="module" src="cell-size.js?v=atp1"></script></head>
 <body><header><nav><a class="brand" href="../index.html"><img src="cell-atlas/mark.svg" alt="" width="35">見える生物学</a><a href="cell.html?v=atlas4">細胞図鑑</a><a href="../index.html#library">教材一覧</a></nav></header>
 <main>
 <div class="intro"><h1>見える細胞の大きさ</h1><button id="help">使い方</button></div>
@@ -18,7 +18,7 @@
 <div class="control">
 <div class="step"><button id="prev">‹　小さい方へ</button><select aria-label="観察する対象" id="target"></select><button id="next">大きい方へ　›</button></div>
 <div class="scale"><input id="range" type="range" min="-1" max="7.47712125472" step="any" aria-label="大きさの対数目盛り"><div id="ticks"></div><div class="bands"><span>電子顕微鏡</span><span>光学顕微鏡</span><span>肉眼</span></div></div>
-<div class="read"><b id="method"></b><span id="description"></span></div>
+<div class="read"><b id="method"></b><span id="description"></span><button id="bond" hidden>ATPの結合を見る</button></div>
 </div></section>
 <section class="pair"><h2>横に何個並ぶ？</h2>
 <div class="pick"><select id="a" aria-label="比べる対象1"></select><span>と</span><select id="b" aria-label="比べる対象2"></select></div>
@@ -36,4 +36,12 @@
 <p>図を左右にドラッグするか、目盛りを動かしてみましょう。中心に近い対象の名前と大きさが表示されます。図を押すと、その対象に移動します。</p>
 <p>「自動再生」で卵黄から原子まで順に拡大します。途中で止めたら、横の対象がどれだけ小さくなったか見てみましょう。</p>
 <p>下の「横に何個並ぶ？」では、2つの対象を自由に選べます。比べるのは長さです。面積や体積の比とは異なります。</p></dialog>
+<dialog id="molecule" aria-labelledby="molTitle">
+<form method="dialog"><button>閉じる</button></form>
+<h2 id="molTitle">ATPの結合</h2>
+<img id="structure" alt="右上のアデニンのN9と中央のリボースの1′炭素を赤い線で結び、5′炭素から酸素を介して左のリン酸基につながる図">
+<p><b>赤い線</b>は、アデニン（青）の9位の窒素とリボース（紫）の1′炭素をつなぐ結合です。これをβ-N-グリコシド結合といいます。</p>
+<p>リボースの5′炭素には、酸素を介して3つ連なったリン酸基が結合しています。黄色の丸はリン酸基を簡略化した記号です。</p>
+<a href="https://pubchem.ncbi.nlm.nih.gov/compound/5957" target="_blank" rel="noopener">PubChemでATPの構造式を見る</a>
+</dialog>
 </body></html>
