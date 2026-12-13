@@ -55,8 +55,8 @@ const AI_REGIONS={
 const AI_DETAIL_IDS=new Set(['mito','chl','mem','nuc','rer','ser','gol','lys','vac','wall','cent','cytoSk','rib','per','ves','nucleolus','pd','dna','plasmid','pili','flag','cyto','envelope']);
 const AI_APPROVED=new Set(['mito','chl','mem']);
 const AI_CONTEXT=new Set(['nucleolus','pd','per','ves','wall','dna','plasmid','pili','flag','cyto']);
-function aiImage(id){return 'ai-images/'+id+'.webp'}
-function aiDetailId(id,cell){return (['om','pg','peri','bactEnvelope'].includes(id)||(id==='mem'&&cell==='bacteria'))?'envelope':id}
+function aiImage(id){return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg':'ai-images/'+id+'.webp'}
+function aiDetailId(id,cell){const custom=typeof newDetailAsset==='function'?newDetailAsset(id,cell):null;if(custom)return custom;return (['om','pg','peri','bactEnvelope'].includes(id)||(id==='mem'&&cell==='bacteria'))?'envelope':id}
 function aiWhole(t,opt={}){
  const regions=AI_REGIONS[t], interactive=opt.interactive!==false, selected=opt.selected;
  let a='<svg class="diagram ai-diagram" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+TYPES[t].label+'のAI模式図"><image href="'+aiImage(t)+'" x="0" y="0" width="724" height="724" pointer-events="none"/>';
