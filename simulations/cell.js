@@ -43,12 +43,22 @@ function atlasDetail(asset,items){
  // Keep narrow portrait crops from dominating the screen. The viewBox always
  // uses source-image coordinates and does not change when labels are toggled.
  let out='<svg class="diagram ai-diagram atlas-detail" style="--aspect:'+((W+2*pad)/(H+2*pad))+'" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(H+2*pad)+'" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+esc(labels?label(selected)+'の詳細図':'構造の詳細図')+'"><image href="'+aiImage(asset)+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none" pointer-events="none"/>';
+ const placed=[],targets=items.map(([, ,x,y])=>x===null||y===null?null:[x*W/100,y*H/100]);
  items.forEach(([name,en,x,y],i)=>{
   if(x===null||y===null)return;
-  const ax=x*W/100,ay=y*H/100;
+  const [ax,ay]=targets[i];
   const dirs=[[-1,-1],[1,-1],[-1,1],[1,1],[1,-1],[-1,1],[1,1],[-1,-1]];
   let [dx,dy]=dirs[i%dirs.length];if(x<12)dx=1;if(x>88)dx=-1;if(y<10)dy=1;if(y>90)dy=-1;
-  const bx=ax+dx*32,by=ay+dy*30,on=part===i;
+  const angle=Math.atan2(dy,dx),candidates=[];
+  for(const radius of [44,65,88,112,140,174,210])for(const turn of [0,1,-1,2,-2,3,-3,4]){
+   const a=angle+turn*Math.PI/4,bx=ax+radius*Math.cos(a),by=ay+radius*Math.sin(a);
+   if(bx<0||bx>W||by<0||by>H)continue;
+   const clearance=Math.min(...placed.map(([px,py])=>Math.hypot(px-bx,py-by)),Infinity);
+   const targetClearance=Math.min(...targets.filter((t,j)=>t&&j!==i).map(([px,py])=>Math.hypot(px-bx,py-by)),Infinity);
+   candidates.push({bx,by,clearance,targetClearance,score:Math.min(clearance,62)+Math.min(targetClearance,34)-radius*.1});
+  }
+  const chosen=candidates.find(c=>c.clearance>=62&&c.targetClearance>=34)||candidates.sort((a,b)=>b.score-a.score)[0]||{bx:ax,by:ay};
+  const {bx,by}=chosen;placed.push([bx,by]);dx=bx>=ax?1:-1;dy=by>=ay?1:-1;const on=part===i;
   out+='<g class="detail-anchor '+(on?'current':'')+'" data-subpart="'+i+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+esc(labels?name:'部位 '+(i+1))+'"><title>'+esc(labels?name:'部位 '+(i+1))+'</title><circle class="detail-halo" cx="'+ax+'" cy="'+ay+'" r="25"/><path class="leader" d="M'+ax+' '+ay+' L'+bx+' '+by+'"/><circle class="target-dot" cx="'+ax+'" cy="'+ay+'" r="4"/>'+pin(bx,by,i+1,labels?name:'部位 '+(i+1),'',17);
   if(on&&labels){const width=Math.min(390,Math.max(100,name.length*24+28)),tx=Math.max(6,Math.min(W-width-6,bx+dx*24-(dx<0?width:0))),ty=Math.max(6,Math.min(H-40,by-44));out+='<g class="selected-caption" pointer-events="none"><rect x="'+tx+'" y="'+ty+'" width="'+width+'" height="37" rx="9"/><text x="'+(tx+width/2)+'" y="'+(ty+25)+'" text-anchor="middle" font-size="23">'+esc(name)+'</text></g>'}
   out+='</g>';
