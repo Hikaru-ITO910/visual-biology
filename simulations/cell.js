@@ -93,6 +93,18 @@ function render(){
  const ids=visibleIds(),marks=WHOLE_MARKS[type];
  work.innerHTML='<div class="atlas-heading"><div><span class="eyebrow">CELL ATLAS / 自由観察</span><h2>'+TYPES[type].label+'</h2></div><p>図の番号または構造名を選ぶと、詳細を観察できます。</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div class="row atlas-tools" id="tools"></div><div id="stageControls"></div><div id="figure" tabindex="0" aria-label="細胞全体の観察図。拡大時はスクロールで移動できます。">'+atlasWhole()+'</div><p class="muted figcaption">'+(NEW_CELL_ART.has(type)?'学習用模式図':'学習用AI模式図')+'・縮尺不同。'+TYPES[type].note+'</p></div><aside class="panel atlas-side"><div class="eyebrow">STRUCTURES</div><h2>構造を選択</h2><p class="muted">気になる部位を選んで、形と働きの関係を学びましょう。</p><div id="legend" class="atlas-list"></div></aside></div>';
  controlBar($('tools'),false);
+// External reference only; no third-party content is embedded or copied.
+// Terms checked 2026-12-13 (updated 2026-10-28), sections 3, 9, 17:
+// https://app.astra-ai.co/terms-conditions
+// The public Lab catalogue describes Cell 3D. Individual permission was not obtained.
+ if(type==='plant'){
+  const card=document.createElement('div');card.className='part-info';
+  const a=document.createElement('a');a.href='https://app.astra-ai.co/ja-JP/lab/plant-cell-3d';a.target='_blank';a.rel='noopener noreferrer';a.textContent='3Dで観察する ― Astra AI（外部サイト）';a.style.cssText='display:inline-block;padding:10px 12px;background:#315e49;color:white;border-radius:8px;font-weight:700;text-decoration:none';
+  const p=document.createElement('p');p.textContent='立体的な配置を、外部の3D教材で観察できます。提供：Astra AI／細胞3D。利用条件はリンク先でご確認ください。';
+  const terms=document.createElement('a');terms.href='https://app.astra-ai.co/terms-conditions';terms.target='_blank';terms.rel='noopener noreferrer';terms.textContent='外部サービスの利用規約';terms.style.fontSize='12px';
+  card.append(a,p,terms);$('legend').after(card);
+ }
+
  if(staged){const row=$('stageControls');row.className='row study-control';const prev=btn('前へ',()=>{stage--;keepRender()});prev.disabled=stage===0;const next=btn('次へ',()=>{stage++;keepRender()});next.disabled=stage>=STAGES[type].length-1;row.append(prev,next,btn('最初から',()=>{stage=0;keepRender()}));const status=document.createElement('span');status.className='stage-status';status.textContent=(stage+1)+' / '+STAGES[type].length+'　未提示部位は薄く表示';row.append(status)}
  for(const id of ids){const n=TYPES[type].ids.indexOf(id)+1;const b=btn('',()=>select(id));b.id='legend-'+id;b.innerHTML='<span class="atlas-num">'+n+'</span><span>'+esc(labels?label(id):'構造 '+n)+(marks[id]?'':'<small>全体図では不明瞭</small>')+'</span><span class="arrow">›</span>';b.setAttribute('aria-label',labels?label(id):'構造 '+n);$('legend').append(b)}
  work.querySelectorAll('[data-part]').forEach(g=>keyAction(g,()=>select(g.dataset.part)));for(const id of ids)linkPreview($('legend-'+id),'[data-part="'+id+'"]');setZoom(zoom,false)
