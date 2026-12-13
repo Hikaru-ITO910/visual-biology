@@ -55,7 +55,7 @@ const AI_REGIONS={
 const AI_DETAIL_IDS=new Set(['mito','chl','mem','nuc','rer','ser','gol','lys','vac','wall','cent','cytoSk','rib','per','ves','nucleolus','pd','dna','plasmid','pili','flag','cyto','envelope']);
 const AI_APPROVED=new Set(['mito','chl','mem']);
 const AI_CONTEXT=new Set(['nucleolus','pd','per','ves','wall','dna','plasmid','pili','flag','cyto']);
-function aiImage(id){if(id==='rib')return 'new-art/ribAtlas.svg';if(id==='yeast')return 'new-art/yeastAtlas.svg';return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg':'ai-images/'+id+'.webp'}
+function aiImage(id){const rev='?v=20261214-2';if(id==='rib')return 'new-art/ribAtlas.svg'+rev;if(id==='yeast')return 'new-art/yeastAtlas.svg'+rev;return typeof NEW_CELL_ART!=='undefined'&&NEW_CELL_ART.has(id)?'new-art/'+id+'.svg'+rev:'ai-images/'+id+'.webp'}
 function aiDetailId(id,cell){const custom=typeof newDetailAsset==='function'?newDetailAsset(id,cell):null;if(custom)return custom;return (['om','pg','peri','bactEnvelope'].includes(id)||(id==='mem'&&cell==='bacteria'))?'envelope':id}
 function aiWhole(t,opt={}){
  const regions=AI_REGIONS[t], interactive=opt.interactive!==false, selected=opt.selected;
