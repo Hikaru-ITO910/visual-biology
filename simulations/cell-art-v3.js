@@ -97,15 +97,15 @@ function vCell(t,opt={}){
  if(t==='animal'){
   const d='M73 320C61 234 102 160 171 109C253 49 374 40 488 62C609 51 727 96 793 171C861 249 845 378 773 462C696 553 589 571 475 560C349 585 204 549 127 478C77 431 61 376 73 320Z';
   add('cyto',P(d,bg),116,375);
-  const fil=['M494 292C540 228 658 139 763 183','M494 292Q620 267 799 335','M494 292Q573 451 699 509','M494 292Q426 450 296 532','M494 292Q268 397 137 407','M494 292Q464 144 391 78','M494 292Q389 172 230 100','M494 292Q562 133 629 104'];
+  const fil=['M460 340C540 228 658 139 763 183','M460 340Q620 267 799 335','M460 340Q573 451 699 509','M460 340Q426 450 296 532','M460 340Q268 397 137 407','M460 340Q464 144 391 78','M460 340Q389 172 230 100','M460 340Q562 133 629 104'];
   add('cytoSk',fil.map(z=>P(z,'none','stroke="#8494A7" stroke-width="1.9"')).join('')+P('M88 310Q104 421 198 475M152 140Q249 73 360 72M591 82Q747 106 803 238M783 416Q716 509 602 535','none','stroke="#a5b2be" stroke-width="2.7" stroke-dasharray="8 4"'),720,465);
   add('mem',P(d,'none','stroke="#303840" stroke-width="5"')+P(d,'none','stroke="'+C('mem')+'" stroke-width="2.6"'),799,409);
-  vNucSystem(342,277,1.42,add);
-  add('cent',G(495,292,.92,vCent()),495,292);
-  add('gol',G(620,350,1.18,vGol(),-26),627,350);
-  add('ves',vVes(557,304,.82)+vVes(586,277,.62)+vVes(672,403,.8)+vVes(706,408,.65)+vVes(691,449,.85),706,408);
-  add('mito',vM(159,300,.67,-63,1)+vM(194,447,.85,27)+vM(414,473,.88,-11,1)+vM(721,238,.84,64)+vM(749,385,.56,-55,1),414,473);
-  add('lys',at('lys',582,480,1.02)+at('lys',748,319,.72),582,480);
+  vNucSystem(340,280,1.28,add);
+  add('cent',G(460,340,.86,vCent()),460,340);
+  add('gol',G(646,408,.96,vGol(),-22),646,408);
+  add('ves',vVes(582,352,.67)+vVes(606,334,.62)+vVes(683,465,.8)+vVes(718,456,.65)+vVes(670,491,.75),718,456);
+  add('mito',vM(159,300,.67,-63,1)+vM(194,447,.85,27)+vM(414,473,.88,-11,1)+vM(721,238,.84,64)+vM(768,350,.47,-55,1),414,473);
+  add('lys',at('lys',548,486,.9)+at('lys',748,319,.72),548,486);
   add('per',at('per',500,410,.9)+at('per',225,361,.77),500,410);
   let rib=[];for(let i=0;i<62;i++){let a=i*2.39996,rx=310*Math.sqrt((i+.5)/62),ry=220*Math.sqrt((i+.5)/62),x=450+Math.cos(a)*rx,y=320+Math.sin(a)*ry;if((x>250&&x<615&&y<370)||(x>110&&x<236&&y>250&&y<500)||(x>360&&x<505&&y>425)||(x>560&&y>265&&y<490)||(x>680&&y<275))continue;rib.push(vRib(x,y,.55,i*37))}
   add('rib',rib.join(''),565,118);
@@ -119,8 +119,8 @@ function vCell(t,opt={}){
   add('vac',P(vac,C('vac')),503,320);
   add('cytoSk',P('M117 161Q154 110 235 102M292 113Q474 96 651 116M752 172Q773 254 768 350M758 457Q722 505 644 523M316 524Q217 525 164 506','none','stroke="#8494A7" stroke-width="1.8"'),523,106);
   vNucSystem(171,308,.57,add);
-  add('chl',vCh(153,126,.62,-26)+vCh(318,103,.68,2)+vCh(524,106,.70,2)+vCh(708,131,.59,27)+vCh(767,265,.55,86)+vCh(768,397,.58,83)+vCh(663,525,.58,-12)+vCh(421,530,.66,-3)+vCh(188,504,.66,13)+vCh(118,414,.54,-83),524,106);
-  add('mito',vM(235,157,.43,-22,1)+vM(739,204,.46,69)+vM(735,465,.45,-38,1)+vM(534,524,.42,10)+vM(117,217,.36,-80),235,157);
+  add('chl',vCh(153,126,.62,-26)+vCh(318,101,.55,2)+vCh(524,104,.55,2)+vCh(708,131,.59,27)+vCh(755,265,.46,86)+vCh(756,397,.46,83)+vCh(650,516,.44,-12)+vCh(421,524,.50,-3)+vCh(188,500,.56,13)+vCh(118,414,.54,-83),524,106);
+  add('mito',vM(235,157,.43,-22,1)+vM(739,204,.46,69)+vM(742,462,.40,-38,1)+vM(534,524,.42,10)+vM(117,217,.36,-80),235,157);
   add('gol',G(175,423,.59,vGol(),22),175,423);
   add('ves',vVes(210,450,.65)+vVes(138,445,.5)+vVes(227,425,.45),210,450);
   add('per',at('per',311,526,.60)+at('per',752,340,.55),752,340);
@@ -135,17 +135,18 @@ function vCell(t,opt={}){
    pili+=G(x,y,1,P('M0 0Q20 -3 35 2','none','stroke="#65788a" stroke-width="2.2"'),a)}
   add('pili',pili,519,116);
   let flags=P('M216 170C184 114 152 100 114 110S64 117 42 73','none','stroke="#687d90" stroke-width="3.7"')+P('M589 152C607 110 635 92 672 95S724 95 748 46S812 17 858 46','none','stroke="#687d90" stroke-width="3.7"')+P('M669 397C716 430 758 395 774 445S817 514 869 477','none','stroke="#687d90" stroke-width="3.7"')+P('M271 440C260 483 221 495 191 480S128 489 111 534','none','stroke="#687d90" stroke-width="3.7"');
-  add('flag',flags,776,445);
+  
   add('peri',capsule(145,145,556,300),426,153);
   add('om',R(145,145,556,300,150,'none','stroke="#303840" stroke-width="7"')+R(145,145,556,300,150,'none','stroke="'+V3.om+'" stroke-width="4"'),425,145);
   add('pg',R(156,156,534,278,139,'none','stroke="'+V3.pg+'" stroke-width="3.2" stroke-dasharray="4 2"'),423,156);
   add('cyto',R(173,173,500,244,122,bg,'stroke="none"'),217,292);
   add('mem',R(173,173,500,244,122,'none','stroke="#303840" stroke-width="5"')+R(173,173,500,244,122,'none','stroke="'+C('mem')+'" stroke-width="2.8"'),426,173);
-  add('dna',G(424,292,1.55,vDna())+G(424,292,1.5,P('M-93 -17Q-70 -54 -38 -10T20 2T81 -30M-88 24Q-45 48 -20 9T46 -5T92 18','none','stroke="#a38ab8" stroke-width="1.4"')),427,286);
-  add('plasmid',G(247,239,1.2,E(0,0,13,8,'none','stroke="#8064A2" stroke-width="2.5"'),-18)+G(592,353,1,E(0,0,11,8,'none','stroke="#8064A2" stroke-width="2.5"'),35),247,239);
-  let rb=[];for(let i=0;i<100;i++){let a=i*2.39996,rr=Math.sqrt((i+.5)/100),x=423+Math.cos(a)*222*rr,y=295+Math.sin(a)*104*rr;if(Math.abs(x-423)<150&&Math.abs(y-295)<67)continue;rb.push(vRib(x,y,.65,i*37))}add('rib',rb.join(''),605,253);
+  add('flag',flags+P('M216 170L235 196M589 152L579 176M669 397L646 376M271 440L278 415','none','stroke="#687d90" stroke-width="3"')+E(235,196,4,3,'#8494A7')+E(579,176,4,3,'#8494A7')+E(646,376,4,3,'#8494A7')+E(278,415,4,3,'#8494A7'),776,445);
+  add('dna',G(424,292,1.42,vDna()),427,286);
+  add('plasmid',G(233,315,1.05,E(0,0,13,8,'none','stroke="#8064A2" stroke-width="2.5"'),-18)+G(605,362,1,E(0,0,11,8,'none','stroke="#8064A2" stroke-width="2.5"'),35),233,315);
+  let rb=[];for(let i=0;i<160;i++){let a=i*2.39996,rr=Math.sqrt((i+.5)/160),x=423+Math.cos(a)*222*rr,y=295+Math.sin(a)*104*rr;if(Math.abs(x-423)<150&&Math.abs(y-295)<67)continue;rb.push(vRib(x,y,.65,i*37))}add('rib',rb.join(''),605,253);
  }
- let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','nuc','rer','ser','om','pg'].includes(o.id);const hidden=opt.visible&&!opt.visible.includes(o.id);const interactive=opt.interactive!==false&&!hidden;
+ let body=items.map(o=>{const dim=opt.selected&&opt.selected!==o.id&&!['cyto','mem','wall','peri','om','pg','nuc','rer','ser'].includes(o.id);const hidden=opt.visible&&!opt.visible.includes(o.id);const interactive=opt.interactive!==false&&!hidden;
  return '<g class="part '+(dim?'dim ':'')+(opt.selected===o.id?'selected':'')+'" data-structure="'+o.id+'" '+(hidden?'data-stage-hidden="true" style="visibility:hidden"':'')+' '+(interactive?'data-part="'+o.id+'" tabindex="0" role="button" aria-label="'+D[o.id][0]+'"':'')+'>'+o.v+'</g>'}).join('');
  if(opt.selected&&opt.label!==false){const a=items.find(o=>o.id===opt.selected);if(a){let top=a.y<310,tx=a.x<450?22:878,ty=top?25:601,anchor=a.x<450?'start':'end';body+=P('M'+a.x+' '+a.y+'L'+a.x+' '+(top?35:580)+'H'+tx,'none','stroke-width="1.1" pointer-events="none"')+E(a.x,a.y,3,3,'white','pointer-events="none"')+T(tx,ty,(opt.name?opt.name(a.id):D[a.id][0]),'font-size="17" text-anchor="'+anchor+'" style="paint-order:stroke;stroke:white;stroke-width:5px" pointer-events="none"')}}
  return S(body,900,620).replace('stroke-width="1.7"','stroke-width="1.65"');
@@ -178,9 +179,9 @@ function vDetail(id,show=true){
   add('cis側（受け取り側）',301,188,26,-28);add('扁平な袋（シス槽）',301,289,32,5);add('trans側（送り出し側）',301,419,27,20);add('小胞体由来の輸送小胞',157,104,-27,-6);add('送り出される輸送小胞',470,448,26,16);
  }else if(['om','pg','peri','bactEnvelope'].includes(id)){
   // Molecular cutaway: exterior at top, cytosol below. Both membranes are bilayers.
-  v=R(45,75,520,90,0,'#fff','stroke="none"')+R(45,164,520,190,0,V3.peri,'stroke="none"')+R(45,410,520,110,0,V3.cyto,'stroke="none"');
+  v=R(45,75,520,90,0,'#fff','stroke="none"')+R(45,173,520,198,0,V3.peri,'stroke="none"')+R(45,399,520,121,0,V3.cyto,'stroke="none"');
   for(let i=0;i<19;i++){let x=60+i*27;v+=E(x,145,6,6,V3.om)+E(x,173,6,6,V3.om)+P('M'+(x-2)+' 151v8m4 -8v8M'+(x-2)+' 167v-8m4 8v-8','none','stroke-width="1"')+E(x,371,6,6,C('mem'))+E(x,399,6,6,C('mem'))+P('M'+(x-2)+' 377v8m4 -8v8M'+(x-2)+' 393v-8m4 8v-8','none','stroke-width="1"');if(i%2===0)v+=P('M'+x+' 139v-14q-5 -4 0 -8t0 -8t0 -8','none','stroke="#687c97" stroke-width="2"')+E(x,99,3,3,'#8c9db5')}
-  for(let i=0;i<17;i++){let x=65+i*30;v+=R(x,246,25,11,3,'#b1c4a4')+R(x,274,25,11,3,'#b1c4a4')+P('M'+(x+12)+' 257v17','none','stroke="#63805A" stroke-width="2"')}
+  for(let i=0;i<17;i++){let x=65+i*30;v+=R(x,246,25,11,3,i%2?'#b1c4a4':'#d3dfcc')+R(x,274,25,11,3,i%2?'#d3dfcc':'#b1c4a4')+(i<16?P('M'+(x+25)+' 251.5h5M'+(x+25)+' 279.5h5','none','stroke="#63805A" stroke-width="1.7"'):'')+(i%2===0?P('M'+(x+12)+' 257l8 17','none','stroke="#63805A" stroke-width="2"'):'')}
   v+=R(206,132,36,55,12,'#9b8bb5')+P('M224 136V183','none','stroke="white" stroke-width="7"')+R(386,360,34,49,11,'#9b8bb5')+P('M403 364V405','none','stroke="white" stroke-width="6"')+P('M310 180V246','none','stroke="#8c9db5" stroke-width="4"');
   add('細胞外',95,63);add('LPS（外膜外葉）',114,112,-12,-18);add('外膜（脂質二重層）',505,159,36,-21);add('ポリン',224,160,-21,-36);add('ペリプラズム',149,220,-27,-12);add('ペプチドグリカン層（薄い）',349,260,28,-23);add('細胞膜（脂質二重層）',500,385,33,22);add('細胞質基質',240,466);
  }else if(id==='pd'){
@@ -193,9 +194,29 @@ function vDetail(id,show=true){
   v=R(100,70,395,430,0,V3.peri,'stroke="none"')+R(100,70,18,430,0,V3.om)+R(135,70,5,430,0,V3.pg)+R(185,70,12,430,0,C('mem'))+R(197,70,298,430,0,V3.cyto,'stroke="none"');
   if(id==='pili'){v+=P('M103 290Q56 268 21 281','none','stroke="#687d90" stroke-width="5"')+R(105,278,22,24,4,'#8c9db5');add('線毛（接着などに関与）',55,279);add('外膜の基部',113,288);add('細胞膜',190,350)}
   else{v+=R(166,275,59,32,10,'#8c9db5')+R(102,283,80,16,6,'#8494A7')+E(135,291,7,18,'#8494A7')+E(109,291,7,18,'#8494A7')+P('M102 291Q65 291 68 255Q69 225 38 220Q15 214 26 175','none','stroke="#687d90" stroke-width="7"');add('基部（膜を貫く）',199,291,25,-19);add('フック',68,270,-20,8);add('鞭毛繊維',34,218,-12,-15);add('外膜',109,140);add('ペプチドグリカン層',137,190);add('細胞膜',190,350)}
+ }else if(id==='mem'){
+  v=R(38,80,524,170,0,'#f4f7f9','stroke="none"')+R(38,332,524,155,0,V3.cyto,'stroke="none"');
+  for(let i=0;i<19;i++){let x=54+i*27;v+=E(x,235,7,7,C('mem'))+E(x,325,7,7,C('mem'))+P('M'+(x-3)+' 242v30m6 -30q4 10 0 20t0 10M'+(x-3)+' 318v-30m6 30q-4 -10 0 -20t0 -10','none','stroke="#4c696a" stroke-width="1.3"')}
+  v+=R(175,213,54,135,18,'#b9aad0')+P('M202 220V341','none','stroke="white" stroke-width="10"')+P('M342 238Q365 217 380 242T372 286T392 327H342Q319 302 336 282T342 238Z','#b9aad0')+E(420,346,24,11,'#b9aad0')+P('M449 226Q445 211 453 198L445 185M453 198L466 184','none','stroke="#8494A7" stroke-width="2"')+E(445,185,4,4,'#DB96AB')+E(466,184,4,4,'#DB96AB');
+  add('細胞外',93,125);add('親水性頭部',81,235,-15,-27);add('疎水性の尾部',107,272,-24,-17);add('脂質二重層（膜1枚）',530,279,24,5);add('チャネルタンパク質',202,279,-28,-19);add('膜貫通タンパク質',360,289,23,20);add('表在性タンパク質',420,346,24,23);add('糖鎖（真核細胞膜の例）',453,198,24,-23);add('細胞質基質',110,440);
+ }else if(id==='cent'){
+  v=G(207,225,3.05,vCent())+E(451,260,93,93,'#f9f4de');for(let i=0;i<9;i++){let ang=i*40-90;const [u,w]=circlePoint(65,ang);v+=G(451+u,260+w,1,E(-7,0,5.2,5.2,'#e6cb73')+E(3,0,5.2,5.2,'#e6cb73')+E(13,0,5.2,5.2,'#e6cb73'),ang+90)}
+  add('一対の中心小体',216,217,-25,27);add('中心小体の縦断模式',142,248,-31,30);add('中心小体の横断模式',451,260);add('9組の三連微小管',451,195,35,-27);
+ }else if(id==='rib'){
+  v=G(304,255,11,organ('rib'))+P('M84 268H526','none','stroke="#8064A2" stroke-width="4"')+P('M310 133Q316 109 329 100T351 76','none','stroke="#DB96AB" stroke-width="3"')+dots([[310,133],[315,114],[329,100],[341,88],[351,76]],6,'#DB96AB');
+  add('大サブユニット',304,159,-35,-8);add('小サブユニット',304,324,33,18);add('mRNA',471,268,24,-24);add('伸長中のポリペプチド（模式）',341,88,22,-18);
+ }else if(id==='vac'){
+  v=R(53,69,497,447,45,'#b1c4a4')+R(73,89,457,407,32,V3.cyto)+R(78,94,447,397,28,'none','stroke="'+C('mem')+'" stroke-width="2.3"')+P('M161 141Q180 122 214 122H452Q495 122 495 162V421Q495 462 450 462H211Q161 462 161 411V141Z',C('vac'))+G(117,306,.51,vNuc())+G(121,310,.40,vNucleolus());
+  add('細胞壁',64,180,-24,-11);add('細胞膜',78,240,-26,-14);add('液胞膜（膜1枚）',161,190,-24,-20);add('細胞液',328,280);add('周辺の細胞質',117,391,-27,22);add('核（周辺に位置する例）',121,310,-28,-13);
+ }else if(id==='cytoSk'){
+  // Cross-section examples; different fibers are not drawn to identical scales.
+  v=P('M90 110Q237 80 460 110','none','stroke="#8494A7" stroke-width="17"')+P('M90 110Q237 80 460 110','none','stroke="#edf1f5" stroke-width="10"')+E(460,110,9,9,'#8494A7')+E(460,110,4.6,4.6,'white');
+  for(let i=0;i<19;i++){let x=94+i*20;v+=E(x,256+Math.sin(i*.8)*5,7,7,'#9aabc0')+E(x+8,268-Math.sin(i*.8)*5,7,7,'#b6c3d0')}
+  v+=P('M95 413Q120 384 145 413T195 413T245 413T295 413T345 413T395 413T445 413M95 413Q120 442 145 413T195 413T245 413T295 413T345 413T395 413T445 413','none','stroke="#8494A7" stroke-width="5"');
+  add('微小管（中空の管）',460,110,27,20);add('アクチンフィラメント（2本の鎖）',246,258,25,-25);add('中間径フィラメント（動物細胞の例）',246,413,23,-27);
  }else if(id==='dna'){
   v=g(296,295,2.25,vDna());add('染色体DNAの折りたたみ',290,250,30,-22);add('核膜のない領域（核様体）',210,410); 
- }else return show?detailArtPrevious(id):detailArtPrevious(id).replace(/<text\b[^>]*>[\s\S]*?<\/text>/g,'');
+ }else return show?detailArtPrevious(id):detailArtPrevious(id).replace(/<ellipse\b[^>]*fill="white"[^>]*stroke-width="1\.3"[^>]*\/>/g,'').replace(/<ellipse\b[^>]*fill="#edf3eb"[^>]*\/>/g,'').replace(/<text\b[^>]*>[\s\S]*?<\/text>/g,'');
  if(show){
   v+='<g class="detail-markers">'+L.map(([n,x,y,dx,dy],i)=>{let cx=x+dx,cy=y+dy;return (dx||dy?P('M'+x+' '+y+'L'+cx+' '+cy,'none','stroke-width="1.15"')+E(x,y,2,2,'white'):'')+E(cx,cy,9,9,'white','stroke-width="1.2"')+T(cx,cy+4,String(i+1),'text-anchor="middle" font-size="11" font-weight="700" fill="#303840" stroke="none"')}).join('')+'</g>';
   v+='<g class="detail-key">'+L.map(([n],i)=>{let yy=47+i*Math.min(46,494/Math.max(1,L.length-1));return E(624,yy,10,10,'#edf3eb','stroke-width="1"')+T(624,yy+4,String(i+1),'text-anchor="middle" font-size="11" stroke="none"')+T(642,yy+4,n,'font-size="13" class="detail-name" fill="#303840" stroke="none"')}).join('')+'</g>';
