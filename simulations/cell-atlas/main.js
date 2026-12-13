@@ -1,5 +1,6 @@
-import {cells,organs,plates} from './data.js?v=micro1'
-import {drawing,point} from './art.js?v=micro1'
+import {cells,organs,plates} from './data.js?v=atlas16'
+import {drawing,point} from './art.js?v=atlas16'
+import {observation,position} from './approved.js?v=atlas16'
 const icons={
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>',
@@ -69,7 +70,7 @@ function build(back=false){
  type=Object.hasOwn(catalog,a)?a:'animal'
  body.classList.toggle('plate',isPlate)
  $('scaleLink').hidden=!isPlate
- $('scaleLink').href='cell-size.html?v=micro1#'+type
+ $('scaleLink').href='cell-size.html?v=atlas16#'+type
  $('other').hidden=isPlate
  if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){
@@ -85,7 +86,7 @@ function build(back=false){
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
  let item=organs[id]
  if(isPlate&&id){
-  const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面'}
+  const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}
   if(titles[id])item={...item,name:titles[id]}
  }
  if(type==='bacteria'&&id==='mem')item={...item,intro:'細胞質を囲む膜です。大腸菌では呼吸の電子伝達系がここにあります。図の上は細胞壁の側、下は細胞質の側です。',parts:item.parts.filter(p=>p[0]!=='protein')}
@@ -115,17 +116,18 @@ function build(back=false){
  document.title=(item||cell).name+(isPlate?'｜微生物とウイルス':'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
- $('art').innerHTML=drawing(type,id)
+ $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):drawing(type,id)
  $('canvas').setAttribute('aria-label',(item||cell).name+'の模式図')
  $('reading').hidden=!id
  $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':cell.note+' 図は模式図で、各構造の縮尺は統一していません。')
  const data=item?item.parts.map(([k,label,x,y,desc])=>[k,x,y,label,desc]):cell.pins
  pins=data.map(([key,x,y,label,desc],i)=>{
-  let [px,py]=point(id,x,y)
+  let [px,py]=isPlate?position(id||type,x,y):point(id,x,y)
   let right=i>=Math.ceil(data.length/2)
-  if(!id&&type==='para')right=i>=4
-  if(id==='groove')right=i===2
-  if(id==='sheath')right=i===2
+  if(isPlate)right=px>400
+  if(!id&&type==='phage')right=['genome','portal','longFiber','spike'].includes(key)
+  if(id==='groove')right=key!=='foodV'
+  if(id==='sheath')right=['longFiber','spike'].includes(key)
   if(id==='flag')right=i===2
   if(id==='cent')right=i===2
   if(id==='mem')right=i>=2
@@ -148,6 +150,7 @@ function build(back=false){
  })
  for(let right of [false,true]){
   let list=pins.filter(p=>p.right===right)
+  if(isPlate)list.sort((a,b)=>a.y-b.y)
   list.forEach((p,i)=>{p.index=i;p.count=list.length})
  }
  toggleLabels()
@@ -180,6 +183,7 @@ function toggleLabels(){
  body.classList.toggle('nolabel',!labels)
 }
 function layout(){
+ const isPlate=Object.hasOwn(plates,type)
  if(!pins)return
  const w=canvas.clientWidth,h=canvas.clientHeight,mobile=small.matches
  if(!w||!h)return
@@ -208,6 +212,10 @@ function layout(){
    let [rx,ry]=id?(shifts[p.key]||[p.right?1:-1,p.y>300?.66:-.66]):[0,0]
    if(id==='wall'&&p.key==='matrix'){rx=.57;ry=1}
    let px=clamp(x+rx*31,15,w-15),py=clamp(y+ry*31,15,h-15)
+   if(isPlate&&!id){
+    px=clamp(x+(p.right?1:-1)*36,15,w-15)
+    py=clamp(y,15,h-15)
+   }
    if(!off){
     for(let c=0;c<10;c++){
      const near=spots.find(q=>Math.hypot(px-q[0],py-q[1])<26)
@@ -217,7 +225,7 @@ function layout(){
     }
     spots.push([px,py])
    }
-   p.line.style.visibility=(off||!id)?'hidden':'visible'
+   p.line.style.visibility=(off||(!isPlate&&!id))?'hidden':'visible'
    p.line.firstElementChild.setAttribute('d','M'+px+' '+py+'L'+x+' '+y)
    for(let c of p.line.querySelectorAll('circle')){c.setAttribute('cx',x);c.setAttribute('cy',y)}
    p.mark.style.cssText='left:'+px+'px;top:'+py+'px;'+(off?'display:none':'')

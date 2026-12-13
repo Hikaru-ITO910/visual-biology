@@ -1,4 +1,5 @@
-import {scaleArt} from './cell-atlas/art.js?v=micro1'
+import {scaleArt} from './cell-atlas/art.js?v=atlas16'
+import {sizeImage} from './cell-atlas/approved.js?v=atlas16'
 const $=id=>document.getElementById(id)
 const items=[
  ['atom','原子',.1,'原子の大きさは元素や測り方によって変わります。ここでは長さの基準として示しています。'],
@@ -7,22 +8,30 @@ const items=[
  ['rib','リボソーム',25,'RNAとタンパク質でできた、タンパク質合成の場です。ATP分子の長さの約10倍です。'],
  ['phage','T4ファージ',220,'細菌に感染するウイルスです。頭部と尾部の長さの合計を示し、長尾繊維は除いています。'],
  ['mito','ミトコンドリア',2000,'呼吸に関わる細胞小器官です。形や長さは変化します。ここでは長径を2 µmとしました。'],
+ ['ecoli','大腸菌',2000,'菌体の長さは約2 µm。周囲の波打つ鞭毛は長さに含めません。ミトコンドリアの例と同じ長さです。'],
+ ['platelet','血小板',2500,'血小板は巨核球からできる細胞の断片です。図は活性化して突起を伸ばした姿で、本体の直径を約2.5 µmとした模式図です。'],
  ['chl','葉緑体',5000,'光合成を行う細胞小器官です。ヒトの赤血球と同じくらいの大きさです。'],
  ['red','ヒトの赤血球',7000,'直径は約7 µm。ミトコンドリアの長径の約3.5倍です。中央がくぼんだ円盤の形をしています。'],
+ ['neutrophil','白血球（好中球）',12000,'白血球の一種、好中球の例です。移動するときには仮足を伸ばして形を変えます。ここでは横幅を約12 µmとしています。'],
  ['animal','動物細胞の例',20000,'核のある動物細胞の一例です。細胞内の小器官は見やすいように大きさを調整しています。'],
  ['egg','ヒトの卵細胞',100000,'直径約0.1 mm。肉眼で見分けられるかどうかの境目に近い大きさです。'],
  ['para','ゾウリムシ',200000,'体長は約0.2 mm。ヒトの赤血球を約29個並べた長さです。全体が1つの細胞です。'],
  ['frog','ヒキガエルの卵',3000000,'ゼリー状の部分を除いた卵の直径の例です。ゾウリムシの長さの約15倍です。'],
  ['yolk','ニワトリの卵黄',30000000,'直径約3 cm。卵黄の直径に沿ってヒキガエルの卵を約10個並べられます。']
 ].map(([key,name,n,desc])=>({key,name,n,desc,z:Math.log10(n)}))
+const pos=key=>items.findIndex(d=>d.key===key)
+const initial=pos('red')
+// Allow a short pan between equally sized specimens at fixed magnification.
+items[pos('ecoli')].z+=.048
 const end=items.length-1, field=$('field'),range=$('range'),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 function unit(n){return n>=1e7?n/1e7+' cm':n>=1e6?n/1e6+' mm':n>=1e3?n/1e3+' µm':n+' nm'}
-let z=(items.find(d=>d.key===location.hash.slice(1))||items[7]).z,index=-1,anim=0,playing=false,drag=null
+let z=(items.find(d=>d.key===location.hash.slice(1))||items[initial]).z,index=-1,anim=0,playing=false,drag=null
 range.max=items[end].z
 for(let i=0;i<=end;i++){
- const d=items[i],prev=items[i-1],svg=scaleArt(d.key)
+ const d=items[i],prev=items[i-1],svg=sizeImage(d.key)||scaleArt(d.key)
  d.height=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number).slice(2).reduce((w,h)=>h/w)
- d.x=prev?prev.x+.65*(prev.n+d.n):0
+ d.span=d.n*({ecoli:1470/600,platelet:560/320,neutrophil:640/588,para:840/746,phage:750/580}[d.key]||1)
+ d.x=prev?prev.x+.56*(prev.span+d.span)+.09*(prev.n+d.n):0
  d.el=document.createElement('button');d.el.className='spec';d.el.dataset.id=d.key
  d.el.setAttribute('aria-label',d.name+' 約'+unit(d.n))
  d.el.innerHTML='<img alt="" draggable="false"><span class="caption">'+d.name+'<small>'+unit(d.n)+'</small></span>'
@@ -40,10 +49,12 @@ for(let i=-1;i<=7;i++){
 function draw(value){
  z=clamp(value,-1,items[end].z)
  range.value=z
- const n=10**z,w=field.clientWidth,h=field.clientHeight,base=Math.min(w*.306,(h-132)*.93),scale=base/n
- const origin=Math.max(w*.5,base*2.07)
+ const same=items[pos('mito')],coli=items[pos('ecoli')],platelet=items[pos('platelet')]
+ const n=z<same.z||z>=platelet.z?10**z:z<=coli.z?same.n:same.n*(platelet.n/same.n)**((z-coli.z)/(platelet.z-coli.z))
+ const w=field.clientWidth,h=field.clientHeight,base=Math.min(w*.27,(h-102)/1.9),scale=base/n
+ const origin=w*.5
  const j=items.findLastIndex(d=>d.z<=z),left=items[j],right=items[j+1]||left
- const t=left===right?0:(n-left.n)/(right.n-left.n)
+ const t=left===right?0:left.n===right.n?(z-left.z)/(right.z-left.z):(n-left.n)/(right.n-left.n)
  const cx=left.x+(right.x-left.x)*t
  const chosen=z-left.z<=right.z-z?j:j+1
  if(chosen!==index){
@@ -54,7 +65,7 @@ function draw(value){
   $('measure').textContent='約 '+unit(d.n)
   $('description').textContent=d.desc
   $('observe').hidden=!['phage','para'].includes(d.key)
-  if(!$('observe').hidden)$('observe').href='cell.html?v=micro1#'+d.key
+  if(!$('observe').hidden)$('observe').href='cell.html?v=atlas16#'+d.key
   $('bond').hidden=d.key!=='atp'
   $('method').textContent=d.n<.2?'原子の尺度':d.n<200?'電子顕微鏡':d.n<1e5?'光学顕微鏡':'肉眼の目安'
   $('prev').disabled=index===0;$('next').disabled=index===end
@@ -68,7 +79,7 @@ function draw(value){
  $('grid').style.backgroundSize=length*scale/2+'px '+length*scale/2+'px'
  const tags=[]
  for(let i=0;i<=end;i++){
-  const d=items[i],width=d.n*scale,x=origin+(d.x-cx)*scale,y=h-74
+  const d=items[i],width=d.span*scale,x=origin+(d.x-cx)*scale,y=h-74
   const show=x+width/2>0&&x-width/2<w&&width>=.7&&width<6*w
   d.el.hidden=!show
   if(!show)d.el.removeAttribute('aria-current')
@@ -126,7 +137,7 @@ $('play').onclick=()=>{
  if(z>items[index].z+.001)glide(items[index].z,650,()=>tour(index))
  else tour(index)
 }
-$('reset').onclick=()=>{paused=false;go(7)}
+$('reset').onclick=()=>{paused=false;go(initial)}
 $('target').onchange=e=>go(+e.target.value)
 $('prev').onclick=()=>go(index-1)
 $('next').onclick=()=>go(index+1)
@@ -154,7 +165,7 @@ field.addEventListener('wheel',e=>{
  e.preventDefault();stop();draw(z+(e.deltaX||e.deltaY)*.002)
 },{passive:false})
 new ResizeObserver(()=>draw(z)).observe(field)
-$('a').value=7;$('b').value=5
+$('a').value=initial;$('b').value=pos('mito')
 function pair(){
  const [big,small]=[items[$('a').value],items[$('b').value]].sort((a,b)=>b.n-a.n)
  const r=big.n/small.n
