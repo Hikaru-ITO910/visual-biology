@@ -1,5 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-const url=process.env.ATLAS_URL||'http://127.0.0.1:8765/after/simulations/cell.html';
+const primaryURL=process.env.ATLAS_URL||'http://127.0.0.1:8765/after/simulations/cell.html';
+const url=new URL('cell-lab.html',primaryURL).href;
 const prefix=process.env.ATLAS_URL?'public-':'review-';
 (async()=>{
 fs.mkdirSync('screenshots',{recursive:true});const browser=await chromium.launch({headless:true}),p=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
@@ -11,6 +12,7 @@ const title=async id=>{await p.locator('#detailTitle').waitFor();assert.equal(aw
 const noOld=async()=>{assert.equal(await p.locator('#modes button').count(),5);assert.equal(await p.getByRole('button',{name:'拡大観察',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'SVGで観察',exact:true}).count(),0);assert.ok(!(await p.locator('#work').innerText()).includes('構造確認用SVG'))};
 const point=async(page,x,y)=>{const pt=await page.locator('#figure svg').evaluate((s,[x,y])=>{const q=new DOMPoint(x,y).matrixTransform(s.getScreenCTM());return{x:q.x,y:q.y}},[x,y]);await page.mouse.click(pt.x,pt.y)};
 const back=async()=>{await p.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).click();await p.locator('.atlas-whole').waitFor()};
+await require('./interactive-cell.cjs')(browser,primaryURL,prefix);
 await p.goto(url);await ready(p);await noOld();await p.locator('#legend-mito').hover();assert.ok(await p.locator('[data-part="mito"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')));await p.locator('#modes').hover();await shot('animal-whole');
 await point(p,433,109);await title('mito');await ready(p);assert.match(await p.locator('.atlas-heading p').innerText(),/ATP/);await p.locator('#part-5').hover();assert.ok(await p.locator('[data-subpart="5"]').evaluate(e=>e.classList.contains('linked-preview')));await p.locator('#detailTitle').hover();await shot('mito-detail');
 await p.locator('[data-subpart="5"] .pin-disc').click();assert.match(await p.locator('#partInfo').innerText(),/ATP合成酵素/);assert.equal(await p.locator('[data-subpart="5"]').getAttribute('aria-pressed'),'true');await shot('mito-selected');
