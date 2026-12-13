@@ -1,7 +1,7 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [feature/cell-atlas, feature/cell-illustration-v3, main]
+    branches: [feature/cell-atlas, feature/cell-illustration-v3, feature/ai-cell-atlas, main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,10 +25,12 @@ jobs:
         run: |
           mkdir -p /tmp/atlas/after /tmp/atlas/before
           git archive HEAD | tar -x -C /tmp/atlas/after
-          git archive 528390d90973616fa6caff55689c2b065bd2b807 | tar -x -C /tmp/atlas/before
+          git archive 7dc556b7bf48fe227b73e4ecbeda0839f8287529 | tar -x -C /tmp/atlas/before
           python -m http.server 8765 --directory /tmp/atlas > /tmp/atlas-server.log 2>&1 &
           node tests/cell-atlas.cjs
           node tests/cell-artwork-export.cjs
+          node tests/cell-ai-check.cjs
+          cp -r simulations/ai-images artwork/
           cp simulations/cell-art*.js simulations/cell-data.js simulations/cell.js artwork/
           cp simulations/cell-sources.html artwork/
       - name: Verify published GitHub Pages atlas
@@ -42,11 +44,11 @@ jobs:
             const browser = await chromium.launch();
             const page = await browser.newPage({viewport:{width:1440,height:1000}});
             const url = 'https://hikaru-ito910.github.io/visual-biology/simulations/cell.html';
-            const expected = fs.readFileSync('simulations/cell-art-v3.js','utf8');
+            const expected = fs.readFileSync('simulations/cell-ai.js','utf8');
             let ready = false;
             for(let i=0;i<18;i++){
               try {
-                const r=await page.request.get(new URL('cell-art-v3.js?check='+Date.now(),url).href,{timeout:10000});
+                const r=await page.request.get(new URL('cell-ai.js?check='+Date.now(),url).href,{timeout:10000});
                 if(r.ok() && (await r.text()).trim()===expected.trim()){ready=true;break;}
               } catch(e) { console.log(e.message); }
               await new Promise(r=>setTimeout(r,10000));
@@ -55,15 +57,20 @@ jobs:
             const response=await page.goto(url+'?check='+Date.now());
             assert.equal(response.status(),200);
             await page.locator('#figure svg').waitFor();
-            assert.equal(await page.locator('#modes button').count(),5);
+            assert.equal(await page.locator('#modes button').count(),6);
+            assert.equal(await page.locator('#figure .ai-diagram image').count(),1);
             await page.locator('#legend-mito').click();
             await page.locator('#detailControls button').click();
             await page.locator('#figure svg').waitFor();
+            await page.locator('img.ai-detail-img').evaluate(i=>i.decode());
             await page.screenshot({path:'screenshots/10-published-mito.png',fullPage:true});
-            console.log('PASS: published page HTTP 200, current artwork, five modes and mitochondrion detail');
+            console.log('PASS: published page HTTP 200, current AI artwork, six modes and mitochondrion detail');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Verify published AI controls
+        if: github.ref == 'refs/heads/main'
+        run: ATLAS_URL=https://hikaru-ito910.github.io/visual-biology/simulations/cell.html node tests/cell-ai-check.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
