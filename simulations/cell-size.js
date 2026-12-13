@@ -1,4 +1,4 @@
-import {scaleArt} from './cell-atlas/art.js?v=atlas16'
+import {scaleArt} from './cell-atlas/art.js?v=rib3'
 import {sizeImage} from './cell-atlas/approved.js?v=atlas16'
 const $=id=>document.getElementById(id)
 const items=[

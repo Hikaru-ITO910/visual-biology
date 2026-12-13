@@ -1,5 +1,5 @@
-import {cells,organs,plates} from './data.js?v=atlas16'
-import {drawing,point} from './art.js?v=atlas16'
+import {cells,organs,plates} from './data.js?v=rib3'
+import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 const icons={
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
@@ -80,7 +80,7 @@ function build(back=false){
  type=Object.hasOwn(catalog,a)?a:'animal'
  body.classList.toggle('plate',isPlate)
  $('scaleLink').hidden=!isPlate
- $('scaleLink').href='cell-size.html?v=split1#'+type
+ $('scaleLink').href='cell-size.html?v=rib3#'+type
  $('other').hidden=isPlate
  if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){

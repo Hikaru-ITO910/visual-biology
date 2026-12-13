@@ -120,10 +120,28 @@ function membrane(bacterial=false){
  (bacterial?'':part('protein',at(-89,0,1,0,path('M-53-57Q-53-90-18-88C31-100 52-75 40-40C17-5 43 16 39 50Q32 92-12 81C-38 83-60 58-43 21Q-31-19-53-57Z','@nmem','#6756ad',2.5)+line('M-15-87Q-16-109-26-128L-51-140M-21-116L6-144','#48864c',5)+[[6,-144],[-51,-140],[-21,-116]].map(([x,y])=>sphere(x,y,10,'@top','#47894a',1.5)).join(''))))
 }
 function ribosome(isolated=false){
- return part('large',path('M-112 12Q-144-16-112-59Q-123-98-67-110C-53-146 24-146 42-109Q86-119 101-78C148-63 153-6 112 17Q74 40 16 24Q-52 19-112 12Z','@hydro','#2e5e96',3))+
- (isolated?'':part('chain',line('M-2-49C5-89 13-103-7-135S-37-172-34-207','#cd603c',4)+run(10,i=>sphere(-2+15*Math.sin(i*.57)-i*2,-54-i*16,8.4,'@pink','#b65135',1.4))))+
- part('small',path('M-97 50C-49 19-19 35 42 35C106 35 134 83 87 113Q51 143 4 119C-60 144-139 114-97 50Z','@ribo','#274775',3))+
- (isolated?'':part('rna',line('M-191-1C-83 44 64 3 191 48','#238686',10)+run(22,i=>line('M'+(-181+i*17)+' '+round(3+20*Math.sin(i/20*Math.PI/1.8)+20*(i/22)**6)+'v-11',['#48b493','#f09d51','#e68570','#8a76c3'][i%4],7))))
+ const colors=gradient('lsu','e2f5ff a2d6fb 659edf 3969b5 264886')+gradient('ssu','d1fcf7 89e2dc 42b7bd 1e8798 155d76')+gradient('peptide','ffeed0 ffaf74 ef7049 c54930')
+ const top='M-134 -22C-134 -54 -119 -77 -91 -87C-65 -96 -62 -110 -33 -111C-16 -112 -14 -131 9 -131C40 -131 38 -105 56 -99C77 -93 80 -71 92 -70C103 -69 114 -84 126 -68C137 -54 139 -29 135 -13C130 12 107 20 81 16C53 12 44 1 21 7C-10 15 -22 4 -45 10C-70 16 -84 8 -100 8C-121 8 -134 -3 -134 -22Z'
+ const bottom='M-119 53C-117 29 -91 18 -65 19C-43 21 -26 15 -5 25C12 33 27 16 51 17C87 18 116 36 116 64C116 91 89 104 64 105C38 106 30 120 -6 118C-42 116 -57 102 -77 94C-100 86 -121 76 -119 53Z'
+ function surface(outline,fill,border,gleam){
+  const area=fill+'Surface'
+  return '<defs><clipPath id="'+area+'">'+path(outline,'white')+'</clipPath></defs>'+path(outline,'@'+fill,border,3.2)+group(line(outline,'#fff',9,.22)+gleam,'clip-path="url(#'+area+')"')+line(outline,border,2.7)
+ }
+ const upper=surface(top,'lsu','#244b86',
+  line('M-116 -45Q-108 -69 -84 -76Q-76 -79 -68 -85M-59 -91Q-53 -96 -44 -98','#fff',5,.68)+
+  line('M-7 -111Q6 -125 19 -116','#fff',4.5,.72))
+ const lower=surface(bottom,'ssu','#155b70',
+  line('M-103 46Q-93 30 -67 30M-56 30L-48 30M32 31Q48 24 68 31','#fff',4.3,.68))
+ if(isolated)return '<defs>'+colors+'</defs>'+part('small',at(0,-8,1,0,lower))+part('large',upper)
+ const chain=[[-41,-92],[-39,-105],[-34,-117],[-25,-127],[-14,-135],[-9,-148],[-12,-161],[-21,-171],[-34,-175],[-45,-183],[-48,-196],[-44,-209]]
+ const pep=line('M'+chain.map(p=>p.join(' ')).join('L'),'#ad472d',5)+chain.map(([x,y])=>sphere(x,y,6.9,'@peptide','#b3422d',1.2)).join('')
+ const y=x=>16+23*Math.sin(x/108)**7
+ const z='M'+run(105,i=>{const x=-208+i*4;return x+' '+round(y(x))+' '})
+ const rna=line(z,'#9d5d1e',8)+line(z,'#ffc654',5)+run(35,i=>{
+  const x=i*12-204
+  return at(x,round(y(x)),1,0,line('M0 -2V-10','#935521',6)+line('M0 -2V-10',['#f69953','#ffe185','#f9be50','#f28d56'][i%4],4))
+ })
+ return '<defs>'+colors+'</defs>'+part('small',lower)+part('rna',rna)+part('large',upper+oval(-41,-91,11,6,'#233766','#8ec8fb',1.7))+part('chain',pep)
 }
 function wall(){
  const face=(x,y,w,h,f,s)=>path('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z',f,s,2)
@@ -350,9 +368,11 @@ export function scaleArt(key){
  if(key==='atp')return wrap('-2 17 524 212',atp(false))
  if(key==='atpDetail')return wrap('-4 -15 544 300',atp(true))
  if(key==='phage')return wrap('20 86 738 428',phageT4())
+ if(key==='rib')return wrap('-142 -137 284 254',ribosome(true))
  if(key==='red')return wrap('-101 -101 202 202',dot(0,0,99,'@red','#b83a30',2)+oval(0,0,96,96,'none','#ffc0a8',2,.65)+line('M-80-35Q-46-102 27-86','#fff',5,.48)+scatter(0,0,93,93,440,1.2,['#fff0e0','#97251f'],.32))
  if(key==='para')return wrap('24 108 775 392',paramecium())
  if(key==='egg')return wrap('-100 -100 200 200',dot(0,0,98,'@plasma','#539e9a',2)+dot(0,0,84,'@mat','#d9a266',3)+scatter(0,0,79,79,360,2,['#dfa765','#fff','#bf8362'],.65)+sphere(-18,14,23,'@nuc','#8967b5',2)+sphere(-22,17,7,'@nbody','#735294',1))
  if(key==='frog')return wrap('-100 -100 200 200',dot(0,0,99,'@mat','#806f55',2)+path('M-99 0A99 99 0 0 1 99 0Q6 55-99 0Z','@toad','#43342d',1)+scatter(0,0,95,95,700,1.5,['#fae8bf','#745232'],.35)+gloss(-12,-12,86))
- return wrap('-100 -100 200 200',dot(0,0,99,'@yolk','#c77e23',2)+scatter(0,0,93,93,780,1,['#f47913','#fff8ae'],.38)+line('M-90-21Q-77-74-23-90','#fff8ce',6,.6)+oval(-10,-10,10,7,'#fff5bc','#ffda6a',2)+oval(-10,-10,4,3,'#fffef5'))
+ if(key==='yolk')return wrap('-100 -100 200 200',dot(0,0,99,'@yolk','#c77e23',2)+scatter(0,0,93,93,780,1,['#f47913','#fff8ae'],.38)+line('M-90-21Q-77-74-23-90','#fff8ce',6,.6)+oval(-10,-10,10,7,'#fff5bc','#ffda6a',2)+oval(-10,-10,4,3,'#fffef5'))
+ throw new Error('Unknown scale illustration: '+key)
 }
