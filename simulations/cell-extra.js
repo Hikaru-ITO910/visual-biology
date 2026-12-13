@@ -1,5 +1,5 @@
 'use strict';
-const NEW_CELL_ART=new Set(['arch','yeast','archMem','archLayer','archDNA','bud','yeastWall','yeastMem','yeastGol','yeastVac','yeastER']);
+const NEW_CELL_ART=new Set(['arch','archMem','archLayer','archDNA','bud','yeastWall','yeastMem','yeastGol','yeastVac','yeastER']);
 const ETHER_TEXT='アーキアの膜脂質では、一般にグリセロールとイソプレノイド鎖がエーテル結合で結ばれている。エーテル結合はエステル結合より加水分解されにくく、こうした脂質の構造は、高温などの厳しい条件下で細胞膜を安定に保つことに寄与すると考えられている。';
 Object.assign(D,{
  archMem:['細胞膜（アーキア）','Archaeal membrane','#5d9a8e','細胞内外を隔てる膜。',ETHER_TEXT,'膜の安定性は結合だけでなく、分岐した炭化水素鎖や膜全体の組成にも依存する。H. volcanii は主にジエーテル脂質の二分子膜をもつ。別の種にはテトラエーテル脂質が膜を貫く一分子膜がある。','エーテル結合|エステル結合|二分子膜|一分子膜',''],
@@ -12,15 +12,28 @@ Object.assign(D,{
 });
 TYPES.bacteria.label='細菌細胞';
 TYPES.arch={label:'古細菌（アーキア）細胞',note:'代表モデル：Haloferax volcanii（好塩性アーキア）。円盤状の細胞を断面化した模式図。約1〜3 × 2〜3 µmの報告例。核膜・ペプチドグリカンをもたず、S層とジエーテル脂質の膜をもつ。アーキアすべてが極限環境生物ではない。',ids:['archLayer','archMem','cyto','archDNA','rib']};
-TYPES.yeast={label:'酵母細胞',note:'代表モデル：Saccharomyces cerevisiae（出芽酵母）。真菌類に属する真核生物。母細胞の直径は約5 µmの例。出芽後期を模式化。呼吸とアルコール発酵でATPを得る。葉緑体をもたない。',ids:['yeastWall','mem','cyto','nuc','mito','vac','yeastER','yeastGol','rib','bud']};
+TYPES.yeast={label:'酵母細胞',note:'代表モデル：Saccharomyces cerevisiae（出芽酵母）。真菌類に属する真核生物。母細胞の直径は約5 µmの例。核分裂前の芽が付いた状態を模式化。金色は細胞壁、青緑色は細胞膜、紫色は核、淡青色は液胞、橙色はミトコンドリア、青色は小胞体、桃色は分散したゴルジシス槽。図の細胞壁や核小体の形、リボソームの数は模式的であり、分子形状や実測値を表さない。呼吸とアルコール発酵でATPを得る。葉緑体をもたない。',ids:['yeastWall','mem','cyto','nuc','mito','vac','yeastER','yeastGol','rib','bud']};
 const archShape='M113 240C129 134 257 89 380 108C492 120 579 159 604 251C631 355 590 467 488 536C380 609 219 594 136 504C61 424 81 325 113 240Z';
 const archInner='M126 250C143 154 261 110 377 126C482 140 560 175 584 259C607 354 568 451 477 517C377 585 233 574 153 492C84 420 98 328 126 250Z';
-const yeastOuter='M126 340C127 210 220 113 350 124C419 129 475 159 508 210C535 183 572 178 606 198C650 225 657 283 626 319C598 352 556 349 531 332C546 425 500 528 417 573C308 631 179 575 141 469C126 427 122 380 126 340Z';
-const yeastInner='M145 340C146 225 230 132 349 142C421 147 472 179 505 235C540 202 572 196 595 215C629 237 637 277 612 305C585 335 548 324 511 305C533 419 490 510 408 557C309 610 194 559 158 464C143 423 142 377 145 340Z';
+// Traced observation regions, 724 x 724 normalized coordinates, for the independent
+// 1254 x 1254 AI-generated yeast illustration (not a crop).
+const yeastOuter='M467 138C483 121 470 92 501 55C534 19 582 11 619 20C670 27 697 66 701 115C704 174 664 215 621 230C590 241 569 231 554 247C555 271 585 315 593 365C607 470 548 578 465 646C365 724 226 723 143 677C47 624 14 534 25 438C34 313 108 206 212 145C304 88 385 80 453 126Q463 135 467 138Z';
+const yeastInner='M469 164C508 177 509 128 516 98C527 53 567 36 608 39C654 43 680 80 676 126C673 169 643 191 608 202C580 210 545 193 533 215C522 242 551 289 560 341C585 446 534 550 459 615C377 685 254 689 165 649C83 611 49 539 54 442C58 348 114 249 199 188C297 114 385 109 469 164Z';
 AI_REGIONS.arch={cyto:aiPath(archInner),archLayer:aiStroke(archShape,22),archMem:aiStroke(archInner,13),archDNA:aiOval(352,350,156,82),rib:aiDots([[200,249],[254,201],[425,190],[504,280],[516,403],[254,478],[337,506]],12)};
-AI_REGIONS.yeast={cyto:aiPath(yeastInner),yeastWall:aiStroke(yeastOuter,23),mem:aiStroke(yeastInner,11),yeastER:aiStroke('M260 270Q233 214 286 196Q340 173 384 219M251 285Q212 246 223 221M255 295Q213 311 207 363M263 309Q216 354 248 385',25),nuc:aiOval(310,277,80,65),mito:aiOval(216,445,55,28,62)+aiOval(449,251,49,25,-35)+aiOval(442,532,37,19,-35)+aiOval(578,270,29,15,-18),vac:aiOval(377,441,100,79),yeastGol:aiOval(226,395,29,17)+aiOval(451,352,31,17)+aiOval(295,527,24,14),rib:aiDots([[182,314],[204,185],[410,312],[485,400],[277,476]],9),bud:aiOval(575,266,63,73)};
+AI_REGIONS.yeast={
+ cyto:aiPath(yeastInner),
+ bud:aiPath('M515 97Q537 41 600 38Q663 37 677 100Q693 167 635 194Q601 210 553 203L527 216L510 186Z'),
+ yeastWall:aiStroke(yeastOuter,30),
+ mem:aiStroke(yeastInner,9),
+ yeastER:aiStroke('M180 281Q213 210 303 208Q350 212 387 239M157 285Q117 333 142 391Q170 445 229 455M130 297Q91 350 113 402Q137 447 192 459M101 324Q77 371 100 415Q129 458 178 473M177 426Q239 463 285 445Q307 433 318 466M374 270Q442 257 473 280Q506 314 518 259Q517 209 541 187M490 267Q504 219 516 180Q520 137 540 118',21),
+ nuc:aiOval(278,337,98,90),
+ mito:aiOval(153,537,91,43,54)+aiOval(420,210,61,39,31)+aiOval(607,124,55,29,-49)+aiStroke('M517 182Q546 150 571 150',14),
+ vac:aiOval(408,506,146,93,-40),
+ yeastGol:aiOval(268,182,42,16,-16)+aiOval(478,346,47,16,-15)+aiOval(230,526,43,17,18),
+ rib:aiDots([[245,164],[313,151],[357,149],[354,173],[189,192],[186,211],[79,391],[76,430],[75,462],[269,508],[247,567],[248,606],[231,640],[321,649],[549,319],[542,348],[530,401],[553,96],[576,68],[651,144]],6)
+};
 WHOLE_MARKS.arch={archLayer:[309,123],archMem:[153,492],cyto:[490,450],archDNA:[350,350],rib:[490,198]};
-WHOLE_MARKS.yeast={yeastWall:[291,126],mem:[152,377],cyto:[446,309],nuc:[310,276],mito:[213,446],vac:[375,440],yeastER:[229,214],yeastGol:[450,352],rib:[192,304],bud:[570,247]};
+WHOLE_MARKS.yeast={yeastWall:[333,107],mem:[332,126],cyto:[424,365],nuc:[278,337],mito:[153,537],vac:[408,506],yeastER:[145,367],yeastGol:[478,346],rib:[248,606],bud:[599,64]};
 const p=(name,en,x,y,d)=>[name,en,x/7.24,y/7.24,d];
 DETAIL_PARTS.archMem=[
  p('エーテル結合','Ether linkage',195,163,ETHER_TEXT),
@@ -37,7 +50,7 @@ DETAIL_PARTS.yeastGol=[p('分散したシス槽','Dispersed cisterna',220,208,'�
 DETAIL_PARTS.yeastER=[p('小胞体膜','ER membrane',307,153,'膜タンパク質や脂質の合成に関わる膜。核膜と連続する。'),p('核膜との関係','Nuclear envelope',218,350,'外核膜は小胞体膜と連続する。核周囲の小胞体を模式化。'),p('付着リボソーム','Bound ribosome',281,160,'細胞質側で分泌タンパク質などの合成を担う。'),p('管状領域','Tubular ER',565,285,'小胞体の管状領域。脂質合成や物質移動に関わる。')];
 DETAIL_PARTS.yeastVac=[p('液胞膜','Vacuole membrane',362,153,'一重膜で囲まれ、イオンや代謝産物の輸送を調節する。'),p('液胞内腔','Vacuolar lumen',370,360,'酸性の内腔で物質の分解、貯蔵、イオン恒常性の維持が行われる。')];
 DETAIL_PARTS.bud=[p('母細胞','Mother cell',135,245,'分裂前の細胞。栄養条件が適すると芽を形成する。'),p('芽','Bud',418,202,'母細胞からの突出部が成長し、核分裂の際に娘側へ核が移る。'),p('娘細胞','Daughter cell',650,170,'隔壁形成・細胞分離によって独立した細胞となる。'),p('隔壁','Septum',362,520,'母細胞と芽の間のくびれで隔壁が形成される。細胞壁が再構成され、細胞が分離する。')];
-DETAIL_PARTS.yeast=[p('細胞質基質','Cytosol',445,307,'細胞内の水性部分で、解糖系やアルコール発酵が進む。'),p('リボソーム','Ribosome',192,304,'細胞質中のリボソームは80Sでタンパク質を合成する。'),p('ミトコンドリア','Mitochondrion',216,445,'呼吸の主要な場。酸素を利用するATP合成に関わる。')];
+DETAIL_PARTS.yeast=[p('細胞質基質','Cytosol',424,365,'小器官の間を満たす水性部分で、解糖系やアルコール発酵が進む。全体原画による位置の観察。'),p('リボソーム','Ribosome',248,606,'青色の粒は模式的なリボソーム。酵母の細胞質リボソームは80Sでタンパク質を合成する。'),p('ミトコンドリア','Mitochondrion',153,537,'橙色の小器官。呼吸の主要な場で、内膜のひだ（クリステ）がある。')];
 function newDetailAsset(id,cell){if(cell==='arch'&&id==='cyto')return 'archDNA';if(cell==='yeast'){if(id==='mem')return 'yeastMem';if(id==='cyto')return 'yeast';if(id==='vac')return 'yeastVac'}return null}
 AI_QUIZ.push(['arch','アーキアの代表的な膜脂質の結合は？',['エーテル結合','ペプチド結合','グリコシド結合'],0,'グリセロールとイソプレノイド鎖は一般にエーテル結合で結ばれる。'],['yeast','出芽酵母はどのグループに属する？',['細菌','真菌類（真核生物）','古細菌'],1,'核と膜で囲まれた細胞小器官をもち、真菌類に属する。']);
 
