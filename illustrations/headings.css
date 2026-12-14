@@ -1,0 +1,46 @@
+/* Each heading uses the same illustration as its lesson card. */
+[data-lesson="cell"]{--lesson-art:url("01-cell.svg")}
+[data-lesson="size"]{--lesson-art:url("02-size.svg")}
+[data-lesson="protists"]{--lesson-art:url("03-protists.svg")}
+[data-lesson="virus"]{--lesson-art:url("04-virus.svg")}
+[data-lesson="dna"]{--lesson-art:url("05-dna.svg")}
+[data-lesson="membrane"]{--lesson-art:url("06-membrane.svg")}
+[data-lesson="yeast-archaea"]{--lesson-art:url("13-yeast-archaea.svg")}
+[data-lesson="paramecium"]{--lesson-art:url("14-paramecium.svg")}
+[data-lesson="t4-cycle"]{--lesson-art:url("15-t4-cycle.svg")}
+[data-lesson="membrane-3d"]{--lesson-art:url("16-membrane-3d.svg")}
+[data-lesson="art-review"]{--lesson-art:url("18-art-review.svg")}
+[data-lesson="layers"]{--lesson-art:url("19-layers.svg")}
+[data-lesson="cell-sources"]{--lesson-art:url("20-cell-sources.svg")}
+[data-lesson="organism-sources"]{--lesson-art:url("21-organism-sources.svg")}
+
+/* The atlas rebuilds its title on navigation. Keep its text and detail views intact. */
+[data-lesson] body:not(.detail) h1:not(:empty){
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,1vw,14px);
+  text-wrap:balance;
+}
+[data-lesson] body:not(.detail) h1:not(:empty)::before{
+  content:"";
+  flex:none;
+  width:clamp(52px,5.5vw,72px);
+  aspect-ratio:6/5;
+  background:var(--lesson-art) center / contain no-repeat;
+}
+/* The supplemental atlas also handles a plant-only deep link. */
+[data-lesson="yeast-archaea"] body:has(#main-atlas[href$="#plant"]) #specimen::before{
+  content:none;
+}
+@media(max-width:700px){
+  [data-lesson] body:not(.detail) h1:not(:empty)::before{width:46px}
+  [data-lesson="size"] .intro{gap:6px}
+  [data-lesson="size"] .intro h1{font-size:clamp(17px,5.4vw,21px)}
+  [data-lesson="size"] .intro #help{flex:none}
+  [data-lesson$="sources"] h1,[data-lesson="art-review"] h1,[data-lesson="layers"] h1{
+    font-size:clamp(21px,5vw,28px);line-height:1.45
+  }
+}
+@media(max-width:370px){
+  [data-lesson] body:not(.detail) h1:not(:empty)::before{width:38px}
+}
