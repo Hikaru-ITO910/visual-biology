@@ -281,7 +281,9 @@
         const mol = await ensureLibrary();
         if (token !== loadToken || destroyed) return;
         if (!viewer) {
-          viewer = mol.createViewer(canvas, { backgroundColor: '#0b1d27', antialias: true });
+          // A one-panel grid uses an onscreen canvas. Unlike the library's
+          // shared OffscreenCanvas path, this tries WebGL 1 if WebGL 2 is absent.
+          viewer = mol.createViewerGrid(canvas, { rows: 1, cols: 1 }, { backgroundColor: '#0b1d27', antialias: true })[0][0];
           viewer.setProjection('orthographic');
           const element = canvas.querySelector('canvas');
           if (!element) throw new Error('この端末で3D表示を開始できませんでした。');
@@ -323,10 +325,11 @@
         container.dataset.modelAtoms = String(stats.allAtoms);
         await applyStyle(true);
       } catch (error) {
-        if (token !== loadToken || destroyed || error.name === 'AbortError') return;
+        if (token !== loadToken || destroyed || (error && error.name === 'AbortError')) return;
         container.dataset.ready = 'false';
         container.dataset.error = 'load-failed';
-        setStatus(error.message + ' 通信を確認してタンパク質名を押し直すか、PDBのリンクから構造をご覧ください。', false);
+        const message = error && typeof error.message === 'string' ? error.message : 'この端末では3D表示を開始できませんでした。';
+        setStatus(message + ' タンパク質名を押し直すか、PDBのリンクから構造をご覧ください。', false);
       }
     }
 
