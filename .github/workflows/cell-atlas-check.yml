@@ -1,7 +1,7 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [main, feature/cell-protist-extension, migration/mieru-biology-pages]
+    branches: [main, feature/cell-protist-extension, migration/mieru-biology-pages, feature/protein-atlas]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -29,6 +29,7 @@ jobs:
           python -m http.server 8766 --directory /tmp/atlas/after >/tmp/pages-root.log 2>&1 &
           sleep 1
           node tests/pages-migration.cjs http://127.0.0.1:8766/
+          node tests/protein-atlas.cjs http://127.0.0.1:8766/
       - name: Verify deployed atlas
         if: github.ref == 'refs/heads/main'
         run: |
@@ -50,6 +51,7 @@ jobs:
           node tests/organism-extension.cjs
           if [ "$SITE_URL" = 'https://mieru-biology.github.io/' ]; then
             node tests/pages-migration.cjs "$SITE_URL"
+            node tests/protein-atlas.cjs "$SITE_URL"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

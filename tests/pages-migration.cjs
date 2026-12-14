@@ -7,7 +7,7 @@ const base=new URL(process.argv[2]||'http://127.0.0.1:8766/')
 const canonicalRoot='https://mieru-biology.github.io/'
 // Google ownership files are served verbatim and are not sitemap pages.
 const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>p.endsWith('.html')&&!p.startsWith('tests/')&&!/^google[0-9a-f]+\.html$/i.test(p))
-const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt)$/i.test(p))
+const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
  const api=await request.newContext({timeout:20000})
  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']})

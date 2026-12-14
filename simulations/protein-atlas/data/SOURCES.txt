@@ -1,0 +1,61 @@
+Experimental structure data for 見えるタンパク質
+
+The original PDB coordinate files are stored unchanged from RCSB PDB.
+Retrieved 2026-12-14.
+
+1SMD — HUMAN SALIVARY AMYLASE
+Data: https://files.rcsb.org/download/1SMD.pdb
+Entry: https://www.rcsb.org/structure/1SMD
+PDB DOI: https://doi.org/10.2210/pdb1SMD/pdb
+Primary structure publication:
+Ramasubbu N., Paloth V., Luo Y., Brayer G.D., Levine M.J. (1996).
+Structure of human salivary alpha-amylase at 1.6 A resolution:
+implications for its role in the oral cavity.
+Acta Crystallogr. D Biol. Crystallogr. 52, 435–446.
+https://doi.org/10.1107/S0907444995014119
+SHA-256: 5d924f48ac0ff64e793fe391e6f6ad01a9daffb2c46afc24342de1f3914eedac
+
+Biological assembly is one chain with 496 residues; the first residue is
+modified PCA1 (pyroglutamic acid) and is recorded as HETATM in this PDB file.
+Rendering includes it in the polymer selection. Ca and Cl are shown when
+features are enabled. Catalytic residue labels refer to mature-chain PDB
+numbering (Asp197, Glu233, Asp300), not signal-peptide precursor numbering.
+Additional primary structural source for these residues:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2150953/
+
+4HHB — HUMAN DEOXYHAEMOGLOBIN
+Data: https://files.rcsb.org/download/4HHB.pdb
+Entry: https://www.rcsb.org/structure/4HHB
+PDB DOI: https://doi.org/10.2210/pdb4HHB/pdb
+Primary structure publication:
+Fermi G., Perutz M.F., Shaanan B., Fourme R. (1984).
+The crystal structure of human deoxyhaemoglobin at 1.74 A resolution.
+J. Mol. Biol. 175, 159–174.
+https://doi.org/10.1016/0022-2836(84)90472-8
+SHA-256: abf382e0fd84b53bd4c08b373d37c0d7fe9fbe1a9a9c3851b2f5f2fbbe627101
+
+Biological assembly is alpha2 beta2: alpha chains A/C (141 residues each),
+beta chains B/D (146 residues each). All four chains are present in the
+deposited asymmetric unit, so no symmetry copies are added. The structure
+contains four hemes with iron and no bound oxygen molecules. Water and
+phosphate are omitted from the educational rendering.
+
+For both entries, educational chain colors and visual styles are supplied
+by this site; they are not measured molecular colors. The cartoon is an
+abstract representation of the backbone. Surface rendering uses atomic
+van der Waals radii. Missing atoms (including most hydrogens) are not added.
+
+PDB archive data are made available under CC0 1.0:
+https://www.rcsb.org/pages/policies#usage
+https://www.wwpdb.org/about/usage-policies
+
+RCSB PDB reference:
+Berman H.M. et al. (2000). The Protein Data Bank.
+Nucleic Acids Research 28, 235–242.
+https://doi.org/10.1093/nar/28.1.235
+
+Molecular graphics: 3Dmol.js 3.0.0, BSD-3-Clause.
+Rego N., Koes D. (2015). 3Dmol.js: molecular visualization with WebGL.
+Bioinformatics 31, 1322–1324.
+https://doi.org/10.1093/bioinformatics/btu829
+See ../vendor/3Dmol-LICENSE.txt and package-source.json for provenance.

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja" data-lesson="protein">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>見えるタンパク質｜見える生物学</title>
+  <meta name="description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大して観察できる無料の高校生物教材。">
+  <link rel="canonical" href="https://mieru-biology.github.io/simulations/protein-atlas/">
+  <meta property="og:site_name" content="見える生物学">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="見えるタンパク質｜見える生物学">
+  <meta property="og:description" content="配列から立体構造へ。四つの階層をたどり、アミラーゼとヘモグロビンの分子を手で回して観察する。">
+  <meta property="og:url" content="https://mieru-biology.github.io/simulations/protein-atlas/">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="../../illustrations/headings.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="viewer.js"></script>
+  <script defer src="hierarchy.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <a class="back-link" href="../../#library">← 教材一覧</a>
+    <a class="site-name" href="../../">見える生物学</a>
+  </header>
+  <main>
+    <div class="page-intro">
+      <p class="eyebrow">MOLECULAR BIOLOGY</p>
+      <h1>見えるタンパク質</h1>
+      <p class="lead">配列から、立体構造へ。</p>
+      <p class="intro-copy">四つの階層をたどり、実際の分子を手で回して観察しましょう。</p>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="タンパク質の学び方">
+      <button id="mode-hierarchy" role="tab" aria-controls="panel-hierarchy" aria-selected="true" data-mode="hierarchy">構造の階層</button>
+      <button id="mode-molecules" role="tab" aria-controls="panel-molecules" aria-selected="false" tabindex="-1" data-mode="molecules">実際の分子</button>
+    </div>
+
+    <section id="panel-hierarchy" class="mode-panel" role="tabpanel" aria-labelledby="mode-hierarchy">
+      <div class="stage-picker" role="group" aria-label="観察する構造の階層">
+        <button data-stage="1" aria-pressed="true"><span class="stage-number">01</span><span>一次構造<small>並ぶ順序</small></span></button>
+        <button data-stage="2" aria-pressed="false"><span class="stage-number">02</span><span>二次構造<small>部分の形</small></span></button>
+        <button data-stage="3" aria-pressed="false"><span class="stage-number">03</span><span>三次構造<small>1本の鎖の全体</small></span></button>
+        <button data-stage="4" aria-pressed="false"><span class="stage-number">04</span><span>四次構造<small>複数の鎖の集合</small></span></button>
+      </div>
+
+      <div class="structure-layout">
+        <figure class="structure-figure">
+          <div class="figure-topline"><span>構造の階層を説明する模式図</span><span id="figure-index">01 / 04</span></div>
+          <div id="secondary-choices" class="secondary-choices" role="group" aria-label="二次構造の種類" hidden>
+            <button data-secondary="alpha" aria-pressed="true">αヘリックス</button>
+            <button data-secondary="beta" aria-pressed="false">βシート</button>
+          </div>
+          <div id="hierarchy-scene" class="hierarchy-scene"></div>
+          <figcaption id="figure-caption">丸はアミノ酸残基、線は主鎖のつながりを表します。</figcaption>
+        </figure>
+
+        <aside class="stage-copy">
+          <div class="stage-copy-live" aria-live="polite" aria-atomic="true">
+            <p class="section-kicker" id="stage-kicker">PRIMARY STRUCTURE</p>
+            <h2 id="stage-title">一次構造</h2>
+            <p class="stage-headline" id="stage-headline">アミノ酸が並ぶ順序</p>
+            <p class="stage-summary" id="stage-summary"></p>
+            <div class="key-concept"><span id="concept-label"></span><strong id="concept-value"></strong></div>
+            <p class="stage-note" id="stage-note"></p>
+          </div>
+          <button class="example-link" id="observe-example">実際の分子を観察 →</button>
+          <div class="stage-pager" aria-label="階層を移動">
+            <button id="stage-prev" disabled>← 前へ</button>
+            <span id="stage-count" aria-hidden="true">1 / 4</span>
+            <button id="stage-next">次へ →</button>
+          </div>
+        </aside>
+      </div>
+      <p class="hierarchy-note"><strong>四つの階層は、構造を捉えるための見方です。</strong> すべてのタンパク質が四次構造をもつわけではありません。</p>
+    </section>
+
+    <section id="panel-molecules" class="mode-panel" role="tabpanel" aria-labelledby="mode-molecules" hidden>
+      <div class="molecule-intro">
+        <div><p class="section-kicker">EXPLORE REAL STRUCTURES</p><h2>実際の分子を観察する</h2></div>
+        <p>研究で得られた原子の位置をもとにした立体モデルです。<br class="desktop-break">ドラッグで回転、ピンチやホイールで拡大できます。</p>
+      </div>
+      <div id="protein-explorer"><p class="viewer-preparing" role="status">分子の観察を準備しています…</p></div>
+    </section>
+
+    <details class="source-details">
+      <summary>表示の読み方・出典</summary>
+      <div class="source-content">
+        <p>「構造の階層」の図は、各階層の特徴を説明する模式図です。同じ分子が時間とともに折りたたまれる過程を再現したものではありません。丸・線・色や大きさは、見分けやすくするために簡略化しています。</p>
+        <p>「実際の分子」は、Protein Data Bank（PDB）で公開されているX線結晶構造解析の座標を使用しています。リボンは主鎖の形、原子表示は座標が記録された原子、表面表示は分子の外形を見やすくしたものです。分子の実際の色を示すものではありません。</p>
+        <ul>
+          <li><a href="https://www.rcsb.org/structure/1SMD" target="_blank" rel="noopener noreferrer">RCSB PDB 1SMD — ヒト唾液αアミラーゼ</a></li>
+          <li><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB — ヒトデオキシヘモグロビン</a></li>
+          <li><a href="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/protein-hierarchical-structure" target="_blank" rel="noopener noreferrer">PDB-101 — タンパク質の構造の階層</a></li>
+        </ul>
+        <p class="credit">分子表示：<a href="https://3dmol.org/" target="_blank" rel="noopener noreferrer">3Dmol.js</a>（<a href="vendor/3Dmol-LICENSE.txt">ライセンス</a>）。構造データ：<a href="https://www.wwpdb.org/about/usage-policies" target="_blank" rel="noopener noreferrer">wwPDB</a>。</p>
+      </div>
+    </details>
+  </main>
+  <footer class="page-footer"><a href="../../#library">教材一覧に戻る</a><span>見える生物学 · Visual Biology</span></footer>
+</body>
+</html>
