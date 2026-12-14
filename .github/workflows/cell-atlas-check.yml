@@ -1,7 +1,7 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [main, feature/cell-protist-extension, migration/mieru-biology-pages, feature/protein-atlas]
+    branches: [main, feature/cell-protist-extension, migration/mieru-biology-pages, feature/protein-atlas, feature/paramecium-motion]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -30,6 +30,7 @@ jobs:
           sleep 1
           node tests/pages-migration.cjs http://127.0.0.1:8766/
           node tests/protein-atlas.cjs http://127.0.0.1:8766/
+          node tests/paramecium-motion.cjs http://127.0.0.1:8766/
       - name: Verify deployed atlas
         if: github.ref == 'refs/heads/main'
         run: |
@@ -45,13 +46,14 @@ jobs:
           node <<'NODE'
           const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
           (async()=>{const b=await chromium.launch(),p=await b.newPage();let ok=false;
-          for(let i=0;i<18;i++){try{const files=['simulations/cell.js','simulations/protists.js','simulations/cell-extra.js','index.html','google2a3b4432d6f0cd34.html','simulations/protein-atlas/index.html','simulations/protein-atlas/viewer.js','simulations/protein-atlas/hierarchy.js','simulations/protein-atlas/secondary-geometry.js','simulations/protein-atlas/secondary-viewer.js','simulations/protein-atlas/secondary.css','simulations/protein-atlas/fold-geometry.js','simulations/protein-atlas/fold-viewer.js','simulations/protein-atlas/fold.css','simulations/protein-atlas/style.css'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get(process.env.SITE_URL+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
+          for(let i=0;i<18;i++){try{const files=['simulations/cell.js','simulations/protists.js','simulations/protists.html','simulations/para-motion.js','simulations/para-motion.css','simulations/new-art/para.svg','simulations/cell-extra.js','index.html','google2a3b4432d6f0cd34.html','simulations/protein-atlas/index.html','simulations/protein-atlas/viewer.js','simulations/protein-atlas/hierarchy.js','simulations/protein-atlas/secondary-geometry.js','simulations/protein-atlas/secondary-viewer.js','simulations/protein-atlas/secondary.css','simulations/protein-atlas/fold-geometry.js','simulations/protein-atlas/fold-viewer.js','simulations/protein-atlas/fold.css','simulations/protein-atlas/style.css'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get(process.env.SITE_URL+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
           NODE
           ATLAS_URL="${SITE_URL}simulations/cell.html" node tests/cell-direct-check.cjs
           node tests/organism-extension.cjs
           if [ "$SITE_URL" = 'https://mieru-biology.github.io/' ]; then
             node tests/pages-migration.cjs "$SITE_URL"
             node tests/protein-atlas.cjs "$SITE_URL"
+            node tests/paramecium-motion.cjs "$SITE_URL"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

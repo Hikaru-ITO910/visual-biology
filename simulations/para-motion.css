@@ -1,0 +1,7 @@
+.diagram .para-motion-art{pointer-events:none;filter:drop-shadow(0 7px 5px #03504412)}
+.tools #para-motion-toggle{min-height:44px;padding:8px 13px;font-size:14px;font-weight:700;border-color:#7ba58f;background:#edf6ee;color:#20523e;white-space:nowrap}
+.tools #para-motion-toggle.is-running{background:#17644e;border-color:#17644e;color:#fff}
+.tools #para-motion-toggle:hover:not(:disabled){background:#dceee0;color:#164d38}
+.tools #para-motion-toggle:disabled{cursor:default;opacity:.65}
+#para-motion-note{font-size:12px;line-height:1.65;color:#526c5e;margin:10px 0 4px;max-width:70em}
+@media(max-width:430px){.tools #para-motion-toggle{font-size:13px;padding:8px 11px}#para-motion-note{font-size:12px}}

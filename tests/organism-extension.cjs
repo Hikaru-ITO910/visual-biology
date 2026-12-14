@@ -4,7 +4,17 @@ const prefix=process.env.SITE_URL?'public-':'review-';
 (async()=>{fs.mkdirSync('screenshots',{recursive:true});const browser=await chromium.launch(),errors=[];
 const p=await browser.newPage({viewport:{width:1440,height:1040}}),m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 for(const page of [p,m])page.on('pageerror',e=>errors.push(e.message));
-const ready=async(page)=>{let image=page.locator('#figure svg image');await image.waitFor();const href=await image.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);assert.ok(res.ok(),href);if(href.startsWith('new-art/')){const name=href.split('?')[0];const path=require('node:path').join(__dirname,'../simulations',name);assert.equal((await res.text()).trim(),fs.readFileSync(path,'utf8').trim(),href+' actual SVG mismatch');}const loaded=await image.evaluate(async e=>{let im=new Image;im.src=e.href.baseVal;await im.decode();return im.naturalWidth});assert.ok(loaded>0)};
+const ready=async(page)=>{
+ const animated=await page.locator('#para-motion-toggle').count();
+ if(animated){
+  const art=page.locator('#figure .para-motion-art');await art.waitFor();
+  assert.equal(await art.getAttribute('viewBox'),'300 74 600 840');
+  const response=await page.request.get(new URL('new-art/para.svg?v=motion1',page.url()).href);
+  assert.ok(response.ok());assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations/new-art/para.svg'),'utf8').trim());
+  assert.ok(await art.locator('[data-para-reservoir]').count()===2);return;
+ }
+ const image=page.locator('#figure svg image');await image.waitFor();const href=await image.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);assert.ok(res.ok(),href);if(href.startsWith('new-art/')){const name=href.split('?')[0];const path=require('node:path').join(__dirname,'../simulations',name);assert.equal((await res.text()).trim(),fs.readFileSync(path,'utf8').trim(),href+' actual SVG mismatch');}const loaded=await image.evaluate(async e=>{let im=new Image;im.src=e.href.baseVal;await im.decode();return im.naturalWidth});assert.ok(loaded>0)
+};
 const shot=async(page,name)=>{await ready(page);await page.screenshot({path:'screenshots/'+prefix+name+'.png',fullPage:true})};
 await p.goto(root+'index.html');await p.getByRole('heading',{name:'見える原生生物',exact:true}).waitFor();assert.equal(await p.getByRole('heading',{name:'見える生物・構造描画問題集',exact:true}).count(),0);await p.locator('article').filter({has:p.getByRole('heading',{name:'見える原生生物',exact:true})}).getByRole('button').click();await p.waitForURL('**/protists.html*');
 let stageCount=0,partCount=0;
