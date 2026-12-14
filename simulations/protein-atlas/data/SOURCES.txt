@@ -59,3 +59,25 @@ Rego N., Koes D. (2015). 3Dmol.js: molecular visualization with WebGL.
 Bioinformatics 31, 1322–1324.
 https://doi.org/10.1093/bioinformatics/btu829
 See ../vendor/3Dmol-LICENSE.txt and package-source.json for provenance.
+
+
+Idealized interactive secondary-structure models (added 2026-12-14)
+
+The atom-level alpha helix and antiparallel beta sheet are original, idealized
+coordinate models constructed with peptide internal coordinates. They are
+not experimental PDB entries. R is a side-chain group marker, not an element.
+C=O is shown as a double bond; dotted O...H-N lines are hydrogen bonds.
+Fragments omit chemical terminal groups and connecting loops. Two beta
+strand identifiers do not imply two separate full polypeptide chains.
+
+Standard backbone bond lengths (Engh & Huber parameters, IUCr mmCIF):
+N-CA 1.458 A; CA-C 1.525 A; C-N(next) 1.329 A; C=O 1.231 A.
+https://it.iucr.org/Gb/ch4o11v0001/Cchem_link_bond.html
+
+Structural conventions and educational interpretation:
+EMBL-EBI, Foundations of protein structure, alpha helix and beta sheet:
+https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/secondary-structure-%CE%B1-helices-and-%CE%B2-sheets/%CE%B1-helix/
+https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/secondary-structure-%CE%B1-helices-and-%CE%B2-sheets/%CE%B2-sheet/
+The alpha helix shows main-chain C=O(i)...H-N(i+4) interactions.
+The beta sheet shows neighboring strand interactions and alternating side chains.
+The semi-transparent ribbon is a shape guide rather than a molecular surface.

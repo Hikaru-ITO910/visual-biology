@@ -14,9 +14,12 @@
   <meta property="og:locale" content="ja_JP">
   <meta name="robots" content="index, follow">
   <link rel="stylesheet" href="../../illustrations/headings.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="secondary.css?v=1">
   <script defer src="viewer.js?v=3"></script>
-  <script defer src="hierarchy.js"></script>
+  <script defer src="secondary-geometry.js?v=1"></script>
+  <script defer src="secondary-viewer.js?v=1"></script>
+  <script defer src="hierarchy.js?v=2"></script>
 </head>
 <body>
   <header class="page-header">
@@ -46,7 +49,7 @@
 
       <div class="structure-layout">
         <figure class="structure-figure">
-          <div class="figure-topline"><span>構造の階層を説明する模式図</span><span id="figure-index">01 / 04</span></div>
+          <div class="figure-topline"><span id="figure-type">構造の階層を説明する模式図</span><span id="figure-index">01 / 04</span></div>
           <div id="secondary-choices" class="secondary-choices" role="group" aria-label="二次構造の種類" hidden>
             <button data-secondary="alpha" aria-pressed="true">αヘリックス</button>
             <button data-secondary="beta" aria-pressed="false">βシート</button>
@@ -87,11 +90,14 @@
       <summary>表示の読み方・出典</summary>
       <div class="source-content">
         <p>「構造の階層」の図は、各階層の特徴を説明する模式図です。同じ分子が時間とともに折りたたまれる過程を再現したものではありません。丸・線・色や大きさは、見分けやすくするために簡略化しています。</p>
+        <p>二次構造の立体模型は、標準的な結合長・結合角と主鎖のねじれ角をもとに組み立てた理想化モデルです。C・N・O・Hは主鎖などの原子、Rは側鎖をまとめた記号です。C=Oは二重結合、金色の点線は水素結合、半透明のリボンは形を読み取るための補助表示です。αヘリックスでは同じ鎖の4残基先との水素結合を、βシートでは逆平行に並ぶ2本のストランドの間の水素結合を示します。ストランドは、同じポリペプチド鎖の異なる部分の場合も、別の鎖の場合もあります。模型は鎖の一部分を切り出したもので、端の先に続く原子やストランドをつなぐループは省略しています。</p>
         <p>「実際の分子」は、Protein Data Bank（PDB）で公開されているX線結晶構造解析の座標を使用しています。リボンは主鎖の形、原子表示は座標が記録された原子、表面表示は分子の外形を見やすくしたものです。簡易表示では、各アミノ酸残基のCα原子の位置を線で結び、主鎖の軌跡を示します。分子の実際の色を示すものではありません。</p>
         <ul>
           <li><a href="https://www.rcsb.org/structure/1SMD" target="_blank" rel="noopener noreferrer">RCSB PDB 1SMD — ヒト唾液αアミラーゼ</a></li>
           <li><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB — ヒトデオキシヘモグロビン</a></li>
           <li><a href="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/protein-hierarchical-structure" target="_blank" rel="noopener noreferrer">PDB-101 — タンパク質の構造の階層</a></li>
+          <li><a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/secondary-structure-%CE%B1-helices-and-%CE%B2-sheets/" target="_blank" rel="noopener noreferrer">EMBL-EBI — αヘリックスとβシート</a></li>
+          <li><a href="https://it.iucr.org/Gb/ch4o11v0001/Cchem_link_bond.html" target="_blank" rel="noopener noreferrer">IUCr — ペプチド主鎖の標準結合長</a></li>
         </ul>
         <p class="credit">分子表示：<a href="https://3dmol.org/" target="_blank" rel="noopener noreferrer">3Dmol.js</a>（<a href="vendor/3Dmol-LICENSE.txt">ライセンス</a>）。構造データ：<a href="https://www.wwpdb.org/about/usage-policies" target="_blank" rel="noopener noreferrer">wwPDB</a>。</p>
       </div>

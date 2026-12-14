@@ -4,6 +4,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const checkViewer=require('./protein-viewer-smoke.cjs')
 const checkCanvasFallback=require('./protein-canvas.cjs')
+const checkSecondary=require('./protein-secondary.cjs')
 const base=new URL(process.argv[2]||'http://127.0.0.1:8772/')
 const lesson=new URL('simulations/protein-atlas/',base).href
 const stageNames=['一次構造','二次構造','三次構造','四次構造']
@@ -105,6 +106,7 @@ async function run(){
     await canvas.screenshot({path:'screenshots/protein-amylase-mobile.png'})
     assert.deepEqual(phoneErrors,[])
     await phone.close()
+    await checkSecondary(browser,base)
     await checkCanvasFallback(base)
     console.log('PASS protein lesson: home link, 4 hierarchy levels, beta sheet, example links, 390/320px layouts, real touch rotation and pinch')
   }finally{await browser.close()}

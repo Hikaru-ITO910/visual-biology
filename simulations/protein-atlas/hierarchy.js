@@ -1,10 +1,11 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const stageButtons = [...document.querySelectorAll('[data-stage]')];
+  const stageButtons = [...document.querySelectorAll('.stage-picker [data-stage]')];
   const modeButtons = [...document.querySelectorAll('[data-mode]')];
   let stage = 0;
   let secondary = 'alpha';
+  let secondaryViewer = null;
   let explorer = null;
   let mounting = null;
   let mode = 'hierarchy';
@@ -21,8 +22,8 @@
       name:'二次構造', english:'SECONDARY STRUCTURE', headline:'鎖の一部分がつくる形',
       summary:'主鎖のC=OとN–Hの間にできる水素結合によって、αヘリックスやβシートなどの規則的な形が安定します。',
       conceptLabel:'主鎖の間で形を支える', concept:'水素結合',
-      note:'αヘリックスはらせん状、βシートは伸びた部分が並んだ形です。上のボタンで比べてみましょう。',
-      caption:'金色の点線は主鎖間の水素結合を模式的に示します。原子の位置は省略しています。', example:'amylase', action:'アミラーゼの形を観察 →'
+      note:'原子名を見ながら回転させ、C=OとN–Hの向きや、R（側鎖）が突き出す方向を確かめましょう。βシートは逆平行の例です。',
+      caption:'主鎖の原子と水素結合を示す理想化モデルです。Rは側鎖をまとめた記号です。', example:'amylase', action:'アミラーゼの形を観察 →'
     },
     {
       name:'三次構造', english:'TERTIARY STRUCTURE', headline:'1本の鎖がつくる立体構造',
@@ -54,45 +55,6 @@
     svg+=label(360,353,'配列を表す向き','diagram-small');
     svg+=`<path d="M283 253L283 160L365 160" class="callout-line"/>`+label(375,167,'ペプチド結合','diagram-small','start');
     svg+=label(360,416,'アミノ酸残基：鎖に組み込まれたアミノ酸の部分','diagram-small');
-    return svg+'</svg>';
-  }
-  function alphaDiagram() {
-    const p=[];
-    const residues=26;
-    for(let i=0;i<residues;i++){
-      const angle=i*2*Math.PI/3.6;
-      p.push([360+82*Math.cos(angle),90+i*11.8+20*Math.sin(angle),Math.sin(angle)]);
-    }
-    let svg=svgStart('二次構造のαヘリックス。一本の主鎖がらせんをつくり、らせんに沿う水素結合で安定する模式図。');
-    svg+=`<path d="M360 84V393" stroke="#d6e3d8" stroke-width="1.5" stroke-dasharray="5 8"/>`;
-    for(let i=0;i<residues-4;i+=2){
-      svg+=`<path d="M${p[i][0]} ${p[i][1]}L${p[i+4][0]} ${p[i+4][1]}" fill="none" stroke="#bf923f" stroke-width="2.5" stroke-dasharray="5 6" opacity=".82"/>`;
-    }
-    for(let i=0;i<p.length-1;i++){
-      svg+=`<path d="M${p[i][0]} ${p[i][1]}L${p[i+1][0]} ${p[i+1][1]}" fill="none" stroke="${p[i][2]>.0?'#318b75':'#9ec9b7'}" stroke-width="13" stroke-linecap="round"/>`;
-    }
-    svg+=`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="10" fill="#1b6958"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="10" fill="#1b6958"/>`;
-    svg+=label(157,180,'らせん状の主鎖','diagram-label')+`<path d="M231 185H264L296 207" class="callout-line"/>`;
-    svg+=label(555,300,'水素結合','diagram-label')+`<path d="M494 303H458L412 275" class="callout-line gold"/>`;
-    svg+=label(360,435,'αヘリックス','diagram-title');
-    return svg+'</svg>';
-  }
-  function betaDiagram() {
-    let svg=svgStart('二次構造のβシート。伸びた主鎖の部分が並び、その間に水素結合ができる模式図。');
-    const left=166,right=554,ys=[148,242,336];
-    svg+=`<path d="M${right-2} 148C636 148 636 242 ${right-2} 242M${left+2} 242C84 242 84 336 ${left+2} 336" fill="none" stroke="#527d72" stroke-width="8" stroke-linecap="round"/>`;
-    for(let row=0;row<2;row++)for(let x=215;x<535;x+=61)svg+=`<path d="M${x} ${ys[row]+22}V${ys[row+1]-22}" stroke="#bf923f" stroke-width="2.5" stroke-dasharray="5 6"/>`;
-    for(let i=0;i<ys.length;i++){
-      const y=ys[i];
-      const path=i===1?`M${right} ${y-18}H${left+38}V${y-32}L${left-12} ${y}L${left+38} ${y+32}V${y+18}H${right}Z`:`M${left} ${y-18}H${right-38}V${y-32}L${right+12} ${y}L${right-38} ${y+32}V${y+18}H${left}Z`;
-      svg+=`<path d="${path}" fill="${i===1?'#a9cec8':'#81b6ac'}" stroke="#457c71" stroke-width="2.5"/>`;
-      const points=[];for(let j=0;j<10;j++)points.push([194+j*35.5,y+(j%2?6:-6)]);
-      svg+=`<path d="${points.map((p,j)=>(j?'L':'M')+p.join(' ')).join(' ')}" fill="none" stroke="#397c6f" stroke-width="3" opacity=".7"/>`;
-    }
-    svg+=label(360,77,'伸びた主鎖の部分が、隣り合って並ぶ');
-    svg+=label(613,201,'水素結合','diagram-small')+`<path d="M574 209H551L520 195" class="callout-line gold"/>`;
-    svg+=label(360,414,'βシート','diagram-title');
-    svg+=label(360,445,'矢印は、主鎖の N末端 → C末端 の向き','diagram-small');
     return svg+'</svg>';
   }
   const foldPath='M170 320C110 318 111 237 163 226C205 218 222 270 191 285C161 300 145 253 179 239C232 218 271 278 241 307C215 333 190 300 211 279C244 246 278 229 253 198C225 165 192 199 218 219C248 242 295 205 286 171C276 134 243 157 266 183C307 231 345 220 355 174C364 126 327 119 327 153C327 205 398 186 405 148C413 106 372 111 384 147C400 194 455 187 460 237C466 284 412 298 399 266C383 225 450 213 471 257C495 306 449 351 412 327C379 305 422 277 446 301C468 322 437 361 396 357C349 353 358 303 378 290C413 266 400 219 364 224C327 230 337 273 366 270C394 266 373 320 334 313C294 306 323 273 299 252C273 231 254 270 280 285C314 305 300 356 339 372C390 393 423 375 477 359';
@@ -139,8 +101,23 @@
     $('#stage-next').disabled=stage===3;
     $('#observe-example').textContent=item.action;
     $('#secondary-choices').hidden=stage!==1;
-    $('#hierarchy-scene').innerHTML=stage===0?primaryDiagram():stage===1?(secondary==='alpha'?alphaDiagram():betaDiagram()):stage===2?tertiaryDiagram():quaternaryDiagram();
-    $('#hierarchy-scene').dataset.stage=String(stage+1);
+    $('.structure-layout').dataset.stage=String(stage+1);
+    $('#figure-type').textContent=stage===1?'回して観察する二次構造の立体模型':'構造の階層を説明する模式図';
+    const scene=$('#hierarchy-scene');
+    scene.dataset.stage=String(stage+1);
+    if(stage===1){
+      if(!secondaryViewer){
+        scene.replaceChildren();
+        secondaryViewer=window.ProteinSecondaryViewer.mount(scene,{kind:secondary});
+      }else if(secondaryViewer.getState().kind!==secondary){
+        secondaryViewer.setKind(secondary);
+      }
+      requestAnimationFrame(()=>secondaryViewer?.resize());
+    }else{
+      secondaryViewer?.destroy();
+      secondaryViewer=null;
+      scene.innerHTML=stage===0?primaryDiagram():stage===2?tertiaryDiagram():quaternaryDiagram();
+    }
     if(updateHash&&mode==='hierarchy')setHash(['primary','secondary','tertiary','quaternary'][stage]);
   }
   async function ensureExplorer(protein) {
@@ -177,7 +154,11 @@
         if(protein&&api.getState().protein!==protein)await api.selectProtein(protein);
         requestAnimationFrame(()=>api.resize?.());
       }
-    }else explorer?.pause?.();
+    }else {
+      explorer?.pause?.();
+      if(stage===1)requestAnimationFrame(()=>secondaryViewer?.resize());
+    }
+    if(mode!=='hierarchy')secondaryViewer?.pause?.();
   }
   stageButtons.forEach(button=>button.addEventListener('click',()=>selectStage(Number(button.dataset.stage)-1)));
   document.querySelectorAll('[data-secondary]').forEach(button=>button.addEventListener('click',()=>{
