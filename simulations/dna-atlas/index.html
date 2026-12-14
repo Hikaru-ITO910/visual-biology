@@ -21,16 +21,10 @@
 #dnaTools input{width:17px;height:17px;accent-color:#145e4e}#pairinfo{font:600 15px system-ui;margin:8px 0;color:#116850}
 #dnaTools small{display:block;font-size:13px;margin-top:10px}
 @media(max-width:850px){#field.atomic{height:clamp(380px,54svh,570px)}#legend{left:9px;gap:8px}#legend i{width:8px;height:8px}.atomic #spot{font-size:12px;padding:6px}#dnaTools button{padding:6px 14px}}
-.bar #home{width:auto;white-space:nowrap;flex:none;padding:4px 12px;font-size:15px;min-height:44px}@media(max-width:430px){.bar{gap:6px;padding-inline:8px}.bar input{width:0;flex:1 1 0}.bar #home{padding-inline:9px}}
-#track-pin{position:absolute;z-index:1;display:flex;align-items:center;gap:6px;transform:translate(-50%,-50%);pointer-events:none}
-#track-pin::before{content:"";width:18px;height:18px;border:2px solid #894500;background:#ffe08745;border-radius:50%;box-shadow:0 0 0 2px white}
-#track-pin span,#track-key{font-size:13px;font-weight:800;background:#ffeaad;color:#663600;border:1px solid #894500;border-radius:7px;padding:1px 7px}
-#track-pin span{position:absolute;left:100%;margin-left:5px}#track-row{background:#fff9e7;border-top:1px solid #e7d9b5;display:flex;align-items:baseline;gap:8px;padding:8px 12px;font-size:13px}#track-key{white-space:nowrap;flex:none}#track-copy{min-width:0;line-height:1.5}
-</style>
+.bar #home{width:auto;white-space:nowrap;flex:none;padding:4px 12px;font-size:15px;min-height:44px}@media(max-width:430px){.bar{gap:6px;padding-inline:8px}.bar input{width:0;flex:1 1 0}.bar #home{padding-inline:9px}}</style>
 <header><a href="../../#library" aria-label="見える生物学の教材一覧へ戻る"><b>← 教材一覧</b></a><a href="DNA-full.png?v=4" download>塩基対付きの図を保存 ↓</a></header>
 <h1>染色体からDNAへ</h1><nav aria-label="観察する構造"></nav>
-<div class="layout"><div><div id="field"><img id="map" src="chain.webp?v=4" alt="染色体の片方の染色分体から、クロマチン、ヌクレオソームを経てDNAの二重らせんまで連続した模式図"><img id="bp" hidden src="bases.svg" alt="5′-AGTC-3′と3′-TCAG-5′の糖・リン酸骨格と水素結合"><div id="molecule" hidden><canvas id="atoms" tabindex="0" aria-label="DNA原子模型。ドラッグまたは矢印キーで回転、ピンチで拡大"></canvas><div class="pdbid">1BNA　/　B-DNA</div><div id="tags"></div><div id="legend"></div><div id="nm"></div></div><button hidden id="spot">⑥ 塩基対の図へ</button><div id="track-pin" hidden aria-hidden="true"><span>A</span></div></div>
-<div id="track-row" aria-live="polite" hidden><span id="track-key">目印 A</span><span id="track-copy"></span></div>
+<div class="layout"><div><div id="field"><img id="map" src="chain.webp?v=4" alt="染色体の片方の染色分体から、クロマチン、ヌクレオソームを経てDNAの二重らせんまで連続した模式図"><img id="bp" hidden src="bases.svg" alt="5′-AGTC-3′と3′-TCAG-5′の糖・リン酸骨格と水素結合"><div id="molecule" hidden><canvas id="atoms" tabindex="0" aria-label="DNA原子模型。ドラッグまたは矢印キーで回転、ピンチで拡大"></canvas><div class="pdbid">1BNA　/　B-DNA</div><div id="tags"></div><div id="legend"></div><div id="nm"></div></div><button hidden id="spot">⑥ 塩基対の図へ</button></div>
 <div class="bar"><button id="minus" aria-label="縮小">−</button><input id="zoom" type="range" min="1" max="9" step=".05" value="1" aria-label="図の拡大"><button id="plus" aria-label="拡大">＋</button><button id="home">全体へ</button></div></div>
 <aside><div aria-live="polite"><div id="unit"></div><h2></h2><strong id="size"></strong><p id="desc"></p></div><div id="choices" hidden><button>4組の全体</button><button>A–T</button><button>G–C</button><button>T–A</button><button>C–G</button></div><section id="dnaTools" hidden>
 <div><button id="atomMode" aria-pressed="true">原子モデル</button> <button id="baseMode" aria-pressed="false">塩基を色分け</button></div>
@@ -54,15 +48,6 @@ const data=[
 ['塩基対',550,700,1,'DNAの塩基対','A–T は2本、G–C は3本','オレンジの点線は水素結合です。2本の鎖は互いに逆向きに並びます。下のボタンで塩基対を一組ずつ拡大できます。']
 ];
 let idx=0,x=800,y=545,z=1,seq=0,drag=null;const buttons=[],marks=[],pos=[[0,0],[156,377],[710,322],[1249,304],[1320,573],[335,874]];
-const traceCopy=[
- '',
- '右の染色分体の一部からスタート。次へ進むと、模式図の中でこの部分をさらに拡大します。',
- '染色体の一部を拡大すると、DNAとタンパク質からなるクロマチンが見えてきます。',
- 'クロマチンの一部を拡大。DNAがヒストンに巻き付いた粒の一つに注目します。',
- '同じ模式図の中で、ヒストンに巻き付くDNAに注目します。次はDNAそのものを3Dで観察します。',
- 'これまでたどったDNAと同じ種類の構造を、別の短いDNA断片（PDB 1BNA）で観察します。ここで二重らせんの2本の鎖を確かめましょう。',
- 'ここからは別の配列を使った模式図です。図の中の位置や塩基配列が前の3D模型と一致するわけではありません。'
-];
 const bp=$('#bp'),pairBtns=[...document.querySelectorAll('#choices button')];
 function fit(){return idx===6?Math.min(f.clientWidth/1100,f.clientHeight/1400):Math.min(f.clientWidth/1600,f.clientHeight/920)}
 function paint(){if(idx===5)return;
@@ -70,22 +55,12 @@ function paint(){if(idx===5)return;
  let w=f.clientWidth,h=f.clientHeight,b=Math.min(w/1600,h/920),k=b*z;
  pic.style.transform='translate('+(w/2-k*x)+'px,'+(h/2-k*y)+'px) scale('+k+')';
  marks.forEach((a,j)=>{a.style.left=w/2+(pos[j+1][0]-x)*k+'px';a.style.top=h/2+(pos[j+1][1]-y)*k+'px';a.hidden=idx!==0||z>1.01});
- const pin=$('#track-pin');
- if(idx>=1&&idx<=4){
-   const [px,py]=pos[idx], left=w/2+(px-x)*k, top=h/2+(py-y)*k;
-   pin.style.left=left+'px';pin.style.top=top+'px';
-   pin.hidden=left<14||left>w-34||top<14||top>h-14;
- }else{pin.hidden=true}
  slider.value=z;let d=data[idx],r=$('#ruler');r.hidden=!idx;
  if(idx){let nm=d[9];while(nm*d[7]/d[8]*k>$('#scale').clientWidth-8)nm/=2;r.style.width=nm*d[7]/d[8]*k+'px';$('#note').textContent=nm+' nm（選択した部位の目安）'}
  else $('#note').textContent='図の番号を押すと、その場所を拡大できます。'
 }
 function go(i){
  const wasBase=idx===6||idx===5;idx=i;let d=data[i];
- $('#track-pin').hidden=true;
- $('#track-row').hidden=i===0;
- $('#track-key').textContent=i<=4?'目印 A':i===5?'3Dで観察':'別の模式図';
- $('#track-copy').textContent=traceCopy[i];
  f.classList.toggle('atomic',i===5);$('#scale').hidden=i===5;f.classList.toggle('base',i===6);bp.hidden=i!==6;$('#spot').hidden=i!==5;$('#choices').hidden=i!==6;
  if(wasBase&&i!==6){x=292;y=875;z=3.15}
  buttons.forEach((a,j)=>a.setAttribute('aria-pressed',i===j));$('#unit').textContent=i?'0'+i+'  /  06':'全体図';$('h2').textContent=d[4];$('#size').textContent=d[5];$('#desc').textContent=d[6];$('#prev').disabled=!i;$('#next').textContent=i===6?'全体へ':i===5?'塩基対へ →':'次へ →';
@@ -101,7 +76,7 @@ function pair(j){
  $('#desc').textContent=j?names[key[0]]+'と'+names[key[2]]+'の対です。環が二つの塩基と一つの塩基が向かい合います。オレンジの点線を数えてみましょう。':data[6][6];paint()
 }
 pairBtns.forEach((v,j)=>v.onclick=()=>pair(j));$('#spot').onclick=()=>go(6);
-data.forEach((d,i)=>{let a=document.createElement('button');a.textContent=d[0];a.onclick=()=>go(i);$('nav').append(a);buttons.push(a);if(i&&i<6){let m=document.createElement('button');m.className='marker';m.textContent=i;m.setAttribute('aria-label',d[0]+'を拡大');m.onclick=()=>{go(i);if(document.activeElement===m)buttons[i].focus({preventScroll:true})};marks.push(m);f.append(m)}});
+data.forEach((d,i)=>{let a=document.createElement('button');a.textContent=d[0];a.onclick=()=>go(i);$('nav').append(a);buttons.push(a);if(i&&i<6){let m=document.createElement('button');m.className='marker';m.textContent=i;m.setAttribute('aria-label',d[0]+'を拡大');m.onclick=()=>go(i);marks.push(m);f.append(m)}});
 $('#prev').onclick=()=>go(Math.max(0,idx-1));$('#next').onclick=()=>go((idx+1)%7);$('#home').onclick=()=>go(0);
 function change(v){if(idx===5){dna3.zoom(v);return}seq++;z=Math.max(1,Math.min(9,v));if(z===1){go(idx===6?6:0);return}paint()}
 slider.oninput=()=>change(+slider.value);$('#minus').onclick=()=>change(+slider.value/1.35);$('#plus').onclick=()=>change(+slider.value*1.35);
