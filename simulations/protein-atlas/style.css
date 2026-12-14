@@ -48,15 +48,15 @@ h1{font-size:clamp(29px,3.3vw,43px);line-height:1.4;letter-spacing:.04em;margin:
 .secondary-choices button{font-size:13px;min-height:37px;padding:5px 18px;border:1px solid #cadacf;background:white;border-radius:30px}
 .secondary-choices button[aria-pressed=true]{border-color:#247a60;color:#17694f;background:#e7f1e5;font-weight:750}
 .secondary-choices:not([hidden]) + .hierarchy-scene{min-height:345px}
-.structure-layout[data-stage="2"]{grid-template-columns:minmax(0,1fr)}
-.structure-layout[data-stage="2"] .stage-copy{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px 32px}
-.structure-layout[data-stage="2"] .stage-copy-live{grid-row:1 / 3}
-.structure-layout[data-stage="2"] .example-link{margin:0;align-self:end}
-.structure-layout[data-stage="2"] .stage-pager{align-self:start}
-.structure-layout[data-stage="2"] .hierarchy-scene{display:block;min-height:0}
-.structure-layout[data-stage="2"] .secondary-choices{padding:16px 16px 10px;margin:0}
-.structure-layout[data-stage="2"] .secondary-choices button{min-height:44px;font-size:15px}
-.structure-layout[data-stage="2"] .structure-figure figcaption{padding-top:8px}
+.structure-layout.interactive-structure{grid-template-columns:minmax(0,1fr)}
+.structure-layout.interactive-structure .stage-copy{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px 32px}
+.structure-layout.interactive-structure .stage-copy-live{grid-row:1 / 3}
+.structure-layout.interactive-structure .example-link{margin:0;align-self:end}
+.structure-layout.interactive-structure .stage-pager{align-self:start}
+.structure-layout.interactive-structure .hierarchy-scene{display:block;min-height:0}
+.structure-layout.interactive-structure .secondary-choices{padding:16px 16px 10px;margin:0}
+.structure-layout.interactive-structure .secondary-choices button{min-height:44px;font-size:15px}
+.structure-layout.interactive-structure .structure-figure figcaption{padding-top:8px}
 .stage-copy{padding:28px 29px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
 .stage-copy h2{font-size:31px;line-height:1.35;margin:4px 0 8px;letter-spacing:.03em}
 .stage-headline{font-size:18px;font-weight:750;margin:0 0 17px;line-height:1.65}
@@ -157,9 +157,9 @@ h1{font-size:clamp(29px,3.3vw,43px);line-height:1.4;letter-spacing:.04em;margin:
   .hierarchy-scene svg{width:100%;margin-block:4px}
   .structure-figure figcaption{font-size:11px;padding:0 15px 15px;max-width:480px;align-self:center}
   .stage-copy{border-left:0;border-top:1px solid var(--line);padding:20px 20px 18px}
-  .structure-layout[data-stage="2"] .stage-copy{display:flex;gap:0}
-  .structure-layout[data-stage="2"] .example-link,.structure-layout[data-stage="2"] .stage-pager{align-self:stretch}
-  .structure-layout[data-stage="2"] .secondary-choices button{font-size:14px;padding-inline:16px}
+  .structure-layout.interactive-structure .stage-copy{display:flex;gap:0}
+  .structure-layout.interactive-structure .example-link,.structure-layout.interactive-structure .stage-pager{align-self:stretch}
+  .structure-layout.interactive-structure .secondary-choices button{font-size:14px;padding-inline:16px}
   .stage-copy .section-kicker{font-size:10px;margin-bottom:7px}
   .stage-copy h2{font-size:27px;margin:0 0 5px}
   .stage-headline{font-size:17px;margin-bottom:12px}

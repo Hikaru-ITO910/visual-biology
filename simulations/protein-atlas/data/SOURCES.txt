@@ -81,3 +81,20 @@ https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/prin
 The alpha helix shows main-chain C=O(i)...H-N(i+4) interactions.
 The beta sheet shows neighboring strand interactions and alternating side chains.
 The semi-transparent ribbon is a shape guide rather than a molecular surface.
+
+
+Interactive schematic tertiary/quaternary models (added 2026-12-14)
+
+The higher-level folding models use original, schematic 3D backbone curves.
+They are educational illustrations, not PDB coordinates or predictions of
+a named protein. Each curve is one continuous polypeptide chain. The
+quaternary example consists of four distinct folded chains; four is only
+an example, not the definition of quaternary structure.
+
+Colors distinguish subunits. The expanded arrangement intentionally shifts
+whole subunits to clarify boundaries; it does not simulate dissociation.
+Atoms, side chains, and atomic-scale bonds are omitted from these models.
+
+Structural interpretation:
+RCSB PDB-101, Protein Hierarchical Structure
+https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/protein-hierarchical-structure

@@ -6,6 +6,7 @@
   let stage = 0;
   let secondary = 'alpha';
   let secondaryViewer = null;
+  let foldViewer = null;
   let explorer = null;
   let mounting = null;
   let mode = 'hierarchy';
@@ -29,15 +30,15 @@
       name:'三次構造', english:'TERTIARY STRUCTURE', headline:'1本の鎖がつくる立体構造',
       summary:'αヘリックスやβシート、規則的でない部分を含む1本のポリペプチド鎖が、全体としてまとまった立体構造をつくります。',
       conceptLabel:'注目するまとまり', concept:'1本のポリペプチド鎖',
-      note:'離れた位置のアミノ酸どうしも空間的には近づきます。側鎖どうしの相互作用などが、この形を支えます。',
-      caption:'N末端からC末端まで、一本につながった鎖を描いています。', example:'amylase', action:'アミラーゼで確かめる →'
+      note:'N末端からC末端まで、1本の鎖として続いています。回して、鎖が手前と奥を行き来する形を確かめましょう。',
+      caption:'1本のポリペプチド鎖の折り畳みを、簡略化した立体模型で示しています。', example:'amylase', action:'アミラーゼで確かめる →'
     },
     {
       name:'四次構造', english:'QUATERNARY STRUCTURE', headline:'複数の鎖が集まった構造',
       summary:'それぞれが立体構造をもつ複数のポリペプチド鎖が、サブユニットとして組み合わさった構造です。',
       conceptLabel:'組み合わさる単位', concept:'サブユニット',
-      note:'図は4本の鎖が集まる例です。「四次」は鎖の本数を表す言葉ではなく、2本などの組み合わせもあります。',
-      caption:'別々のポリペプチド鎖を、異なる色で示しています。', example:'hemoglobin', action:'ヘモグロビンで確かめる →'
+      note:'模型は4本の鎖が集まる例です。「四次」は鎖の本数を表す言葉ではなく、2本などの組み合わせもあります。',
+      caption:'4本の別々のポリペプチド鎖が集まる模式例です。鎖ごとに色を変えています。', example:'hemoglobin', action:'ヘモグロビンで確かめる →'
     }
   ];
   const svgStart = (label, extra = '') => `<svg viewBox="0 0 720 470" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="chainGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#76c6ad"/><stop offset=".55" stop-color="#298d77"/><stop offset="1" stop-color="#0b574c"/></linearGradient><filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#204e40" flood-opacity=".10"/></filter><marker id="smallArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7b9388"/></marker>${extra}</defs><ellipse cx="360" cy="245" rx="286" ry="180" fill="#f0f5eb"/>`;
@@ -55,29 +56,6 @@
     svg+=label(360,353,'配列を表す向き','diagram-small');
     svg+=`<path d="M283 253L283 160L365 160" class="callout-line"/>`+label(375,167,'ペプチド結合','diagram-small','start');
     svg+=label(360,416,'アミノ酸残基：鎖に組み込まれたアミノ酸の部分','diagram-small');
-    return svg+'</svg>';
-  }
-  const foldPath='M170 320C110 318 111 237 163 226C205 218 222 270 191 285C161 300 145 253 179 239C232 218 271 278 241 307C215 333 190 300 211 279C244 246 278 229 253 198C225 165 192 199 218 219C248 242 295 205 286 171C276 134 243 157 266 183C307 231 345 220 355 174C364 126 327 119 327 153C327 205 398 186 405 148C413 106 372 111 384 147C400 194 455 187 460 237C466 284 412 298 399 266C383 225 450 213 471 257C495 306 449 351 412 327C379 305 422 277 446 301C468 322 437 361 396 357C349 353 358 303 378 290C413 266 400 219 364 224C327 230 337 273 366 270C394 266 373 320 334 313C294 306 323 273 299 252C273 231 254 270 280 285C314 305 300 356 339 372C390 393 423 375 477 359';
-  function tertiaryDiagram() {
-    let svg=svgStart('三次構造。N末端からC末端まで一本につながったポリペプチド鎖が、全体として折りたたまれた模式図。');
-    svg+=`<ellipse cx="333" cy="259" rx="202" ry="158" fill="#dfeee1" opacity=".7"/><g filter="url(#softShadow)"><path d="${foldPath}" fill="none" stroke="#1f6253" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="${foldPath}" fill="none" stroke="url(#chainGradient)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    svg+=`<circle cx="170" cy="320" r="13" fill="#f8fcf6" stroke="#1e6c57" stroke-width="3"/><circle cx="477" cy="359" r="13" fill="#f8fcf6" stroke="#1e6c57" stroke-width="3"/>`;
-    svg+=label(143,355,'N末端','diagram-small')+label(515,385,'C末端','diagram-small');
-    svg+=label(360,73,'全体をつくるのは、1本の鎖');
-    svg+=label(582,205,'折りたたまれた','diagram-small')+label(582,229,'主鎖','diagram-small')+`<path d="M526 238L489 241" class="callout-line"/>`;
-    return svg+'</svg>';
-  }
-  function quaternaryDiagram() {
-    const units=[{x:255,y:166,r:-13,color:'#3a9c81',light:'#9ed7b9',label:'鎖 A'},{x:442,y:168,r:19,color:'#d47e59',light:'#f1c3a5',label:'鎖 B'},{x:271,y:320,r:169,color:'#719ec5',light:'#b4d0e3',label:'鎖 C'},{x:454,y:320,r:193,color:'#9a7db7',light:'#d3bfdf',label:'鎖 D'}];
-    const path='M-65 22C-103 10-94-53-57-56C-20-59-14-18-45-16C-78-14-69-49-39-41C-3-32-13 18-40 9C-64 1-31-19-11-9C15 5 21-12 11-32C-3-58 24-76 43-56C63-35 22-21 32 1C47 32 83 1 68-19C51-42 33-6 55 12C84 36 54 67 22 55C-10 43 9 16 25 31C49 52 0 66-16 44C-34 19-47 51-20 67C0 80 30 71 57 59';
-    let svg=svgStart('四次構造。別々のポリペプチド鎖A、B、C、Dがサブユニットとして集まる模式例。');
-    svg+=label(360,58,'それぞれが立体構造をもつ鎖が集まる');
-    svg+=`<ellipse cx="358" cy="251" rx="217" ry="154" fill="#e9efdf"/>`;
-    for(const u of units){
-      svg+=`<g transform="translate(${u.x} ${u.y}) rotate(${u.r})" filter="url(#softShadow)"><path d="${path}" fill="none" stroke="${u.color}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${u.light}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    }
-    svg+=label(150,147,'鎖 A','diagram-label')+label(571,149,'鎖 B','diagram-label')+label(151,351,'鎖 C','diagram-label')+label(574,352,'鎖 D','diagram-label');
-    svg+=label(360,441,'4本の鎖が組み合わさる例','diagram-small');
     return svg+'</svg>';
   }
   function setHash(hash) {
@@ -102,9 +80,12 @@
     $('#observe-example').textContent=item.action;
     $('#secondary-choices').hidden=stage!==1;
     $('.structure-layout').dataset.stage=String(stage+1);
-    $('#figure-type').textContent=stage===1?'回して観察する二次構造の立体模型':'構造の階層を説明する模式図';
+    $('.structure-layout').classList.toggle('interactive-structure',stage>0);
+    $('#figure-type').textContent=stage>0?'回して観察する'+item.name+'の立体模型':'構造の階層を説明する模式図';
     const scene=$('#hierarchy-scene');
     scene.dataset.stage=String(stage+1);
+    if(stage!==1){secondaryViewer?.destroy();secondaryViewer=null;}
+    if(stage<2){foldViewer?.destroy();foldViewer=null;}
     if(stage===1){
       if(!secondaryViewer){
         scene.replaceChildren();
@@ -113,11 +94,16 @@
         secondaryViewer.setKind(secondary);
       }
       requestAnimationFrame(()=>secondaryViewer?.resize());
-    }else{
-      secondaryViewer?.destroy();
-      secondaryViewer=null;
-      scene.innerHTML=stage===0?primaryDiagram():stage===2?tertiaryDiagram():quaternaryDiagram();
-    }
+    }else if(stage>=2){
+      const kind=stage===2?'tertiary':'quaternary';
+      if(!foldViewer){
+        scene.replaceChildren();
+        foldViewer=window.ProteinFoldViewer.mount(scene,{kind});
+      }else if(foldViewer.getState().kind!==kind){
+        foldViewer.setKind(kind);
+      }
+      requestAnimationFrame(()=>foldViewer?.resize());
+    }else scene.innerHTML=primaryDiagram();
     if(updateHash&&mode==='hierarchy')setHash(['primary','secondary','tertiary','quaternary'][stage]);
   }
   async function ensureExplorer(protein) {
@@ -157,8 +143,9 @@
     }else {
       explorer?.pause?.();
       if(stage===1)requestAnimationFrame(()=>secondaryViewer?.resize());
+      if(stage>=2)requestAnimationFrame(()=>foldViewer?.resize());
     }
-    if(mode!=='hierarchy')secondaryViewer?.pause?.();
+    if(mode!=='hierarchy'){secondaryViewer?.pause?.();foldViewer?.pause?.();}
   }
   stageButtons.forEach(button=>button.addEventListener('click',()=>selectStage(Number(button.dataset.stage)-1)));
   document.querySelectorAll('[data-secondary]').forEach(button=>button.addEventListener('click',()=>{
