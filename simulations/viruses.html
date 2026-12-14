@@ -4,12 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f8f6">
-<meta name="description" content="T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。">
+<meta name="description" content="T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。大腸菌に感染して増殖する過程は50秒の動画で確認できます。">
 <title>見えるウイルス｜見える生物学</title>
 <link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
 <link rel="stylesheet" href="./cell-atlas/style.css?v=atlas16">
 <script type="module" src="./cell-atlas/main.js?v=split1"></script>
 <style>.plate:not(.nolabel) #leaders{display:block}.subject{display:flex;align-items:center;gap:10px;font-weight:700;color:#176449;font-size:1.08rem}.subject svg{width:27px;height:27px}.species-home{font-size:.87rem;border-right:1px solid #c9dad2;padding:6px 14px 6px 0;margin-right:4px;color:inherit;text-decoration:none}.species-home:hover{text-decoration:underline}@media(max-width:700px){.plate:not(.detail) .hero{gap:8px}.subject{flex-basis:100%;font-size:1rem}}
+
+.atlas-top{display:flex;align-items:center;gap:21px}
+#heading{flex:1;min-width:0}
+.watch-cycle{display:inline-flex;align-items:center;justify-content:center;font-size:.94rem;font-weight:650;text-decoration:none;white-space:nowrap;color:#fff;border-radius:25px;min-height:44px;gap:8px;background:#14644e;padding:9px 18px}
+.watch-cycle:hover{background:#0d503d;color:white}
+.watch-cycle svg{width:19px;height:19px;flex-shrink:0}
+.watch-cycle small{color:#e3f6ef;font-size:.83rem;font-weight:500}
+.detail .watch-cycle{display:none}
+@media(max-width:940px){
+ .plate:not(.detail) .atlas-top{display:grid;grid-template-columns:1fr auto;gap:11px 8px;padding:19px 1px 15px}
+ .plate:not(.detail) #heading,.plate:not(.detail) .hero{display:contents}
+ .plate:not(.detail) .title-line{grid-column:1/-1}
+ .watch-cycle{padding:8px 14px;font-size:.89rem;gap:5px}
+}
+@media(max-width:370px){.watch-cycle small{display:none}.watch-cycle{padding-inline:10px}}
 </style></head>
 <body data-plate="phage">
 <header><div class="wrap top">
@@ -17,7 +32,8 @@
  <nav aria-label="教材メニュー"><button data-pop="more"><i data-icon="grid"></i>関連教材</button><span class="divider"></span><button data-pop="guide"><i data-icon="help"></i>使い方</button><span class="divider"></span><button data-pop="about"><i data-icon="book"></i>参考資料</button></nav>
 </div></header>
 <main class="wrap">
- <div id="heading"></div>
+ <div class="atlas-top"><div id="heading"></div>
+ <a class="watch-cycle" href="./t4-cycle/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.5 7.4 17 12l-7.5 4.6z"/></svg>感染と増殖の動画<small>50秒</small></a></div>
  <section class="board" id="board" aria-label="観察画面">
   <div class="bar">
    <h2 id="mode"></h2>
@@ -65,6 +81,7 @@
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="guideTitle">使い方</h2>
 <h3>T4ファージを観察する</h3><p>T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。 図中の番号や部位名を選ぶと、拡大図と解説が表示されます。「全体に戻る」で元の図に戻れます。</p>
+ <h3>感染と増殖の動画</h3><p>図鑑の上にある「感染と増殖の動画」から、溶菌サイクルを観察できます。「場面から再生」で見たい場面を選べます。</p>
  <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
  <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>
 </dialog>

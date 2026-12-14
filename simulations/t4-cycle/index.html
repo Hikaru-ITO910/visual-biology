@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f8f5">
+<meta name="description" content="T4ファージが大腸菌に吸着し、DNAを注入してから、菌体が破れて新しいファージが放出されるまでを50秒の動画で観察します。">
+<title>T4ファージの溶菌サイクル｜見える生物学</title>
+<link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
+<link rel="stylesheet" href="../cell-atlas/style.css?v=atlas16">
+<style>
+.wrap{width:min(1340px,93%)}.top>a:last-child{display:flex;align-items:center;gap:8px;font-size:.93rem;color:var(--green);font-weight:650;text-decoration:none}
+.top>a:last-child:hover{text-decoration:underline}
+main{padding:clamp(24px,4vh,46px) 0 30px}
+h1{font-size:clamp(1.7rem,2.4vw,2.35rem);letter-spacing:.035em;text-wrap:balance}
+.kicker{display:flex;align-items:center;gap:11px;color:var(--green);font-weight:650;margin-bottom:8px;font-size:.91rem}
+.kicker span{width:1px;height:1em;background:#9db6ab}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,310px);margin-top:24px;gap:20px;align-items:start}
+.stage{position:relative;isolation:isolate;background:#071c2a;border-radius:18px;overflow:hidden;box-shadow:0 3px 10px #0e413114}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#071c2a}
+video:fullscreen{object-fit:contain}
+#start{position:absolute;inset:0;z-index:1;width:100%;height:100%;background:#00152413}
+#start span{display:grid;place-items:center;width:72px;height:72px;background:#fffffff0;color:#10664f;border-radius:50%;box-shadow:0 2px 25px #021b2780;transition:transform .15s}
+#start:hover span{transform:scale(1.06)}#start:focus-visible{outline-offset:-5px}
+#start[hidden],#error[hidden]{display:none}
+#chapters{background:white;border:1px solid var(--line);border-radius:18px;padding:15px}
+#chapters h2{font-size:1.05rem;letter-spacing:.04em;margin:1px 10px 12px}
+#chapters button{width:100%;padding:9px 10px;min-height:48px;line-height:1.5;color:#204539;display:grid;grid-template-columns:3.3rem 1fr 14px;text-align:left;gap:5px;align-items:center;border-radius:9px;font-size:.96rem;letter-spacing:0}
+#chapters button+button{margin-top:2px}
+#chapters button span{font-size:.86rem;color:#55766a;font-weight:500;font-variant-numeric:tabular-nums}
+#chapters button:hover{background:#f0f7f4}
+#chapters button[aria-current=true]{background:#dfefe7;color:#0a593f}
+#chapters button[aria-current=true] span{color:#14634c}
+#chapters button[aria-current=true]::after{content:"";border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;width:0}
+.caption{font-size:.92rem;color:#4c695f;margin:14px 1px 0;line-height:1.75}
+#file{display:inline-flex;gap:7px;align-items:center;text-underline-offset:4px;color:var(--green);font-size:.92rem;font-weight:600;margin-top:14px}
+#file svg,.top svg{height:1.2em;width:1.2em}
+#error{margin-top:10px;color:#8e2b16}
+@media(max-width:980px){
+.wrap{width:min(820px,94%)}.lesson{grid-template-columns:1fr;gap:16px;margin-top:18px}
+#chapters{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+#chapters h2{grid-column:1/-1;margin-bottom:4px}
+#chapters button+button{margin:0}
+}
+@media(max-width:620px){
+.wrap{width:calc(100% - 28px)}.top>a:last-child{font-size:.86rem;gap:4px}
+a.brand{font-size:1.02rem;letter-spacing:0;gap:6px}
+a.brand img{width:30px;height:30px}.top{height:60px}
+h1{font-size:clamp(1.18rem,5.45vw,1.64rem);letter-spacing:.01em}
+.kicker{font-size:.85rem;margin-bottom:5px}main{padding:19px 0 28px}
+.lesson{margin-top:14px;gap:13px}
+.stage{border-radius:12px}#start span{width:51px;height:51px}#start svg{width:26px}
+#chapters{padding:11px;display:block;border-radius:14px}
+#chapters h2{margin:3px 9px 8px;font-size:1rem}
+#chapters button{min-height:44px;font-size:.95rem}
+.caption{font-size:.86rem;margin-top:10px}#file{margin-top:10px}
+}
+@media(max-width:360px){.top>a:last-child{font-size:.78rem}.top>a:last-child svg{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" alt="" width="43" height="43">見える生物学</a>
+<a href="../viruses.html?v=t4cycle1"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>見えるウイルスに戻る</a>
+</div></header>
+<main class="wrap">
+<p class="kicker">見えるウイルス<span></span>動画　50秒</p>
+<h1>T4ファージの溶菌サイクル</h1>
+<div class="lesson">
+<div>
+<div class="stage">
+<video id="film" width="1280" height="720" controls playsinline preload="metadata" poster="poster.jpg" src="cycle.mp4" aria-label="T4ファージが大腸菌に感染して増殖し、溶菌により放出される様子。日本語解説付き、音声なし。">ブラウザで動画を再生できません。</video>
+<button id="start" aria-label="動画を再生" hidden><span><svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M11 6Q11 4 13 5L32 17Q33 18 32 19L13 31Q11 32 11 30Z"/></svg></span></button>
+</div>
+<p id="error" hidden role="status">再生できない場合は、下の「動画ファイルを開く」をお試しください。</p>
+<p class="caption">ピンク色のDNAが大腸菌の中に入るとき、ファージの殻はどこに残るでしょうか。</p>
+<a id="file" href="cycle.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v7M20 4 9 15M10 5H4v15h15v-6"/></svg>動画ファイルを開く（MP4・約10 MB）</a>
+</div>
+<section id="chapters" aria-labelledby="chapterTitle" hidden>
+<h2 id="chapterTitle">場面から再生</h2>
+<button data-at="0"><span>0:00</span>吸着</button>
+<button data-at="7"><span>0:07</span>DNAの注入</button>
+<button data-at="16"><span>0:16</span>DNAの複製</button>
+<button data-at="21.4"><span>0:21</span>タンパク質の合成</button>
+<button data-at="29"><span>0:29</span>組み立て</button>
+<button data-at="39.7"><span>0:39</span>溶菌</button>
+<button data-at="43.5"><span>0:43</span>放出</button>
+</section>
+</div>
+</main>
+<script>
+(()=>{
+ const film=document.getElementById('film'), start=document.getElementById('start'), chapters=document.getElementById('chapters'), error=document.getElementById('error');
+ const entries=Array.from(chapters.querySelectorAll('button'));
+ function sync(){
+  const current=entries.filter(el=>Number(el.dataset.at)<=film.currentTime+.03).pop();
+  entries.forEach(el=>el===current?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));
+ }
+ function ready(){start.hidden=true;film.controls=true;}
+ function failed(){ready();error.hidden=false}
+ function jump(time){
+  ready();
+  if(film.error){failed();return}
+  film.currentTime=time;
+  sync();
+  const playing=film.play();
+  if(playing)playing.catch(e=>{if(e.name!=='AbortError')failed()});
+ }
+ start.addEventListener('click',()=>{jump(0);film.focus({preventScroll:true})});
+ entries.forEach(el=>el.addEventListener('click',()=>{
+  jump(Number(el.dataset.at));
+  const box=film.getBoundingClientRect();
+  if(box.top<0||box.bottom>window.innerHeight)film.scrollIntoView({block:'start'});
+ }));
+ ['timeupdate','seeked','loadedmetadata'].forEach(name=>film.addEventListener(name,sync));
+ film.addEventListener('play',ready);
+ film.addEventListener('playing',()=>error.hidden=true);
+ film.addEventListener('error',failed);
+ chapters.hidden=false;
+ if(film.error)failed();else if(film.paused&&!film.currentTime){film.controls=false;start.hidden=false}
+ sync();
+})();
+</script>
+</body>
+</html>
