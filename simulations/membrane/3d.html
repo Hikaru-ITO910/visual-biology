@@ -1,4 +1,5 @@
 <!doctype html><html lang="ja" data-lesson="membrane-3d"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>流動モザイクモデル 3D｜見える生物学</title>
+<link rel="stylesheet" href="related.css">
 <link rel="stylesheet" href="../../illustrations/headings.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef6f1;color:#194c45;font:16px/1.65 system-ui,sans-serif}main{max-width:min(1110px,123vh);margin:2vh auto;padding:10px}section{border-radius:19px;overflow:hidden;background:white;box-shadow:0 4px 22px #164b4212}canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,footer,label{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}nav,footer{padding:13px}nav{background:#fff}button,select{font:inherit;cursor:pointer;font-weight:650;border:0;border-radius:11px;padding:9px 17px;min-height:43px;color:#146252;background:#e8f4ef}button[aria-pressed=true],#play{color:white;background:#126653}input{accent-color:#14735e;width:115px}p,details{margin:12px 10px}details{font-size:14px;color:#426961}summary{cursor:pointer;font-weight:700}#tip{font-size:15px;font-weight:600;text-align:center}label{font-size:14px}h1{font-size:18px;margin:0 5px 10px}small{font-size:12px;letter-spacing:2px;color:#428477}@media(max-width:650px){main{padding:4px}nav,footer{gap:5px;padding:8px 3px}button,select{padding:7px 9px;font-size:14px}input{width:97px}#tip{font-size:14px}small{display:none}}
@@ -8,7 +9,15 @@
 <noscript>シミュレーションを表示するには、ブラウザでJavaScriptを有効にしてください。</noscript>
 <p id="tip"></p><footer><button id="play">一時停止</button><button id="reset">最初から</button><label>再生速度<select id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option></select></label><label>熱運動<select id="heat"><option value=".2">弱い</option><option value="1" selected>標準</option><option value="1.7">強い</option></select></label><label>拡大<input id="zoom" type="range" min=".7" max="3.5" step=".05" value="1"></label></footer></section>
 <p>膜をドラッグして視点を変えられます。オレンジ色は同じリン脂質を追うための目印です。紫色は膜を貫くタンパク質です。</p>
-<details><summary>このモデルで表していること</summary><p>熱運動による不規則な力と摩擦、分子同士の接触を簡略化して計算しています。頭部と膜タンパク質は膜の面内で押し合い、長軸まわりに回転します。上下の揺れと尾部の曲がりには元の状態へ戻す力を加えています。</p><p>上面では見やすいように下側の層を省略しています。分子は各層の中で動き、観察範囲の端で止めています。膜全体のうねりは演出です。熱運動の設定は揺さぶりの強さを表し、実際の温度、時間、分子の大きさや拡散係数には対応しません。</p></details></main>
+<details><summary>このモデルで表していること</summary><p>熱運動による不規則な力と摩擦、分子同士の接触を簡略化して計算しています。頭部と膜タンパク質は膜の面内で押し合い、長軸まわりに回転します。上下の揺れと尾部の曲がりには元の状態へ戻す力を加えています。</p><p>上面では見やすいように下側の層を省略しています。分子は各層の中で動き、観察範囲の端で止めています。膜全体のうねりは演出です。熱運動の設定は揺さぶりの強さを表し、実際の温度、時間、分子の大きさや拡散係数には対応しません。</p></details>
+<aside class="related" aria-label="関連する外部教材">
+ <strong>関連する外部教材</strong>
+ <span>シミュラボ</span>
+ <a class="lesson" href="https://shimulabo.com/sims/rinshishitsu-maku/" target="_blank" rel="noopener noreferrer">細胞膜のでき方 <span aria-hidden="true">↗</span></a>
+ <a class="lesson" href="https://shimulabo.com/sims/maku-yuso/" target="_blank" rel="noopener noreferrer">膜輸送 <span aria-hidden="true">↗</span></a>
+ <a class="lesson" href="https://shimulabo.com/sims/shibousan-yuuten/" target="_blank" rel="noopener noreferrer">脂肪酸と融点 <span aria-hidden="true">↗</span></a>
+</aside>
+</main>
 <script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),makeCanvas=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a};
 const {PI,sin,cos,sqrt,abs,exp,min,max,hypot}=Math,T=2*PI;

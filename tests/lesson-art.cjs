@@ -41,10 +41,14 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
    ['05-dna','06-membrane','11-enzyme'].map(icon))
+  await require('./external-resources.cjs')(page,prefix)
   for(const [route,stem] of Object.entries(pages)){
    await open(new URL(route,atlas))
    const heading=page.locator('h1').first()
    await heading.waitFor()
+   if(route.startsWith('membrane/')){
+    assert.equal(await page.locator('.related a[href^="https://shimulabo.com/sims/"]:visible').count(),3)
+   }
    for(const width of [1280,390,320]){
     await page.setViewportSize({width,height:850})
     const drawn=await heading.evaluate(async(el,src)=>{
