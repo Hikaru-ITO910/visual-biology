@@ -21,12 +21,10 @@ async function run(){
   assert.deepEqual(urls,pages.map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
   for(let i=0;i<files.length;i+=8){
    await Promise.all(files.slice(i,i+8).map(async p=>{
-    const r=await api.head(new URL(p,base).href)
+    const r=await api.get(new URL(p,base).href)
     assert.ok(r.ok(),p+' HTTP '+r.status())
-    if(/\.(?:svg|webp|png|jpe?g|mp4)$/i.test(p)){
-     const size=r.headers()['content-length']
-     if(size)assert.equal(Number(size),fs.statSync(p).size,p+' size mismatch')
-    }
+    // Content-Length may describe gzip transfer bytes; compare the decoded file.
+    assert.ok((await r.body()).equals(fs.readFileSync(p)),p+' content mismatch')
    }))
   }
   const page=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'reduce'})
