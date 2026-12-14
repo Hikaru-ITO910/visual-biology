@@ -1,7 +1,7 @@
 name: Cell atlas browser checks
 on:
   push:
-    branches: [main, feature/cell-protist-extension]
+    branches: [main, feature/cell-protist-extension, migration/mieru-biology-pages]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -26,16 +26,31 @@ jobs:
           python -m http.server 8765 --directory /tmp/atlas >/tmp/atlas-server.log 2>&1 &
           node tests/cell-direct-check.cjs
           node tests/organism-extension.cjs
+          python -m http.server 8766 --directory /tmp/atlas/after >/tmp/pages-root.log 2>&1 &
+          sleep 1
+          node tests/pages-migration.cjs http://127.0.0.1:8766/
       - name: Verify deployed atlas
         if: github.ref == 'refs/heads/main'
         run: |
+          owner="${GITHUB_REPOSITORY%%/*}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          owner="${owner,,}"
+          repo="${repo,,}"
+          if [ "$repo" = "$owner.github.io" ]; then
+            export SITE_URL="https://$owner.github.io/"
+          else
+            export SITE_URL="https://$owner.github.io/$repo/"
+          fi
           node <<'NODE'
           const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
           (async()=>{const b=await chromium.launch(),p=await b.newPage();let ok=false;
-          for(let i=0;i<18;i++){try{const files=['simulations/cell.js','simulations/protists.js','simulations/cell-extra.js','index.html'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get('https://hikaru-ito910.github.io/visual-biology/'+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
+          for(let i=0;i<18;i++){try{const files=['simulations/cell.js','simulations/protists.js','simulations/cell-extra.js','index.html'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get(process.env.SITE_URL+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
           NODE
-          ATLAS_URL=https://hikaru-ito910.github.io/visual-biology/simulations/cell.html node tests/cell-direct-check.cjs
-          SITE_URL=https://hikaru-ito910.github.io/visual-biology/ node tests/organism-extension.cjs
+          ATLAS_URL="${SITE_URL}simulations/cell.html" node tests/cell-direct-check.cjs
+          node tests/organism-extension.cjs
+          if [ "$SITE_URL" = 'https://mieru-biology.github.io/' ]; then
+            node tests/pages-migration.cjs "$SITE_URL"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
