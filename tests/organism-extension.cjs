@@ -13,6 +13,15 @@ const ready=async(page)=>{
   assert.ok(response.ok());assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations/new-art/para.svg'),'utf8').trim());
   assert.ok(await art.locator('[data-para-reservoir]').count()===2);return;
  }
+ if(await page.locator('#protist-motion-toggle').count()){
+  const art=page.locator('#figure .protist-motion-art');await art.waitFor();
+  assert.equal(await art.getAttribute('viewBox'),'0 0 724 724');
+  const kind=await art.getAttribute('data-motion-kind');assert.ok(['amo','chl'].includes(kind));
+  const asset=kind==='amo'?'amo':'chlProto';
+  const response=await page.request.get(new URL('new-art/'+asset+'.svg?v=motion1',page.url()).href);
+  assert.ok(response.ok());assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations/new-art/'+asset+'.svg'),'utf8').trim());
+  assert.ok(await art.locator(kind==='amo'?'[data-amo-outline]':'[data-chl-flagellum]').count()>=2);return;
+ }
  const image=page.locator('#figure svg image');await image.waitFor();const href=await image.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);assert.ok(res.ok(),href);if(href.startsWith('new-art/')){const name=href.split('?')[0];const path=require('node:path').join(__dirname,'../simulations',name);assert.equal((await res.text()).trim(),fs.readFileSync(path,'utf8').trim(),href+' actual SVG mismatch');}const loaded=await image.evaluate(async e=>{let im=new Image;im.src=e.href.baseVal;await im.decode();return im.naturalWidth});assert.ok(loaded>0)
 };
 const shot=async(page,name)=>{await ready(page);await page.screenshot({path:'screenshots/'+prefix+name+'.png',fullPage:true})};
