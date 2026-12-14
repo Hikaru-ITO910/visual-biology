@@ -7,6 +7,7 @@
   const libraryURL = new URL('vendor/3Dmol-3.0.0-min.js', assetBase).href;
   const cache = new Map();
   let libraryPromise;
+  let canvasLibraryPromise;
   let instanceCount = 0;
 
   const proteins = {
@@ -69,6 +70,21 @@
     return selection;
   }
 
+  function ensureCanvasLibrary() {
+    if (window.ProteinCanvasViewer) return Promise.resolve(window.ProteinCanvasViewer);
+    if (!canvasLibraryPromise) canvasLibraryPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement('script');
+      script.src = new URL('canvas-viewer.js', assetBase).href;
+      script.onload = function () {
+        if (window.ProteinCanvasViewer) resolve(window.ProteinCanvasViewer);
+        else reject(new Error('簡易3D表示を開始できませんでした。'));
+      };
+      script.onerror = function () { canvasLibraryPromise = null; reject(new Error('簡易3D表示を読み込めませんでした。')); };
+      document.head.appendChild(script);
+    });
+    return canvasLibraryPromise;
+  }
+
   function residueCount(atoms) {
     return new Set(atoms.map(function (a) { return a.chain + ':' + a.resi + ':' + (a.icode || ''); })).size;
   }
@@ -104,6 +120,7 @@
         <p class="px-gesture">指でなぞると回転 · 2本指で拡大・縮小</p>
         <div class="px-view-actions"><button type="button" data-action="reset">全体に戻す</button><button type="button" data-action="spin" aria-pressed="false">自動回転</button></div>
       </div>
+      <p class="px-renderer-note" data-px="renderer-note" hidden></p>
       <div class="px-legend" data-px="legend" aria-label="色の意味"></div>
       <p class="px-feature-note" data-px="feature-note"></p>
       <p class="px-note" data-px="note"></p>
@@ -124,6 +141,7 @@
     const featureButton = container.querySelector('[data-action="feature"]');
     const spinButton = container.querySelector('[data-action="spin"]');
     let viewer = null;
+    let renderer = null;
     let model = null;
     let destroyed = false;
     let fetchController = null;
@@ -209,6 +227,7 @@
 
     async function applyStyle(reset) {
       if (!viewer || !model || destroyed) return;
+      if (renderer === 'canvas') style = 'cartoon';
       const token = ++styleToken;
       container.dataset.ready = 'false';
       viewer.removeAllSurfaces();
@@ -283,7 +302,26 @@
         if (!viewer) {
           // A one-panel grid uses an onscreen canvas. Unlike the library's
           // shared OffscreenCanvas path, this tries WebGL 1 if WebGL 2 is absent.
-          viewer = mol.createViewerGrid(canvas, { rows: 1, cols: 1 }, { backgroundColor: '#0b1d27', antialias: true })[0][0];
+          try {
+            viewer = mol.createViewerGrid(canvas, { rows: 1, cols: 1 }, { backgroundColor: '#0b1d27', antialias: true })[0][0];
+            renderer = 'webgl';
+          } catch (webglError) {
+            const fallback = await ensureCanvasLibrary();
+            if (token !== loadToken || destroyed) return;
+            viewer = fallback.create(canvas, mol);
+            renderer = 'canvas';
+          }
+          container.dataset.renderer = renderer;
+          if (renderer === 'canvas') {
+            container.querySelector('[data-style="cartoon"]').textContent = '主鎖';
+            ['atoms', 'surface'].forEach(function (name) {
+              const button = container.querySelector('[data-style="' + name + '"]');
+              button.disabled = true;
+              button.title = '簡易3D表示では主鎖を観察できます。';
+            });
+            node('renderer-note').hidden = false;
+            node('renderer-note').textContent = '簡易3D表示：各アミノ酸のCαの位置を結んだ「主鎖の軌跡」です。線の1本1本が化学結合を示すわけではありません。';
+          }
           viewer.setProjection('orthographic');
           const element = canvas.querySelector('canvas');
           if (!element) throw new Error('この端末で3D表示を開始できませんでした。');
@@ -399,7 +437,7 @@
       resize: resize,
       pause: stopSpin,
       selectProtein: selectProtein,
-      getState: function () { return { protein: selected, style: style, chain: chain, feature: feature, spinning: spinning, ready: container.dataset.ready === 'true', stats: stats, view: viewer ? viewer.getView().slice() : null }; },
+      getState: function () { return { protein: selected, renderer: renderer, style: style, chain: chain, feature: feature, spinning: spinning, ready: container.dataset.ready === 'true', stats: stats, view: viewer ? viewer.getView().slice() : null }; },
       destroy: function () {
         destroyed = true;
         ++loadToken;

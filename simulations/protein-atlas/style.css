@@ -97,7 +97,7 @@ h1{font-size:clamp(29px,3.3vw,43px);line-height:1.4;letter-spacing:.04em;margin:
 .px-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .px-legend-item i{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #163e3520}
 .px-legend-label{font-size:10px;color:#788d7d;margin-left:auto}
-.px-feature-note{font-size:12px;color:#566f60;line-height:1.9;margin:13px 1px 8px}
+.px-feature-note,.px-renderer-note{font-size:12px;color:#566f60;line-height:1.9;margin:13px 1px 8px}
 .px-note{font-size:12px;color:#768678;line-height:1.9;margin:0 1px 16px}
 .px-settings,.px-data-details{font-size:12px;color:#647b69;border-top:1px solid #e2e9de;padding:11px 1px}
 .px-settings summary,.px-data-details summary{cursor:pointer;font-weight:600;min-height:24px;align-content:center;width:fit-content}
@@ -187,7 +187,7 @@ h1{font-size:clamp(29px,3.3vw,43px);line-height:1.4;letter-spacing:.04em;margin:
   .px-legend{padding:11px 12px;font-size:11px;gap:7px 12px}
   .px-legend-label{width:100%;margin:3px 0 0;font-size:10px}
   .px-legend-item i{width:10px;height:10px}
-  .px-feature-note,.px-note{font-size:11px}
+  .px-feature-note,.px-note,.px-renderer-note{font-size:11px}
   .px-settings,.px-data-details{font-size:11px}
   .px-settings-row{gap:8px}
   .px-settings-row label{width:100%;font-size:11px}

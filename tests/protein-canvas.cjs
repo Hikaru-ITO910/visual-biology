@@ -1,0 +1,66 @@
+// A classroom browser with WebGL disabled must still be able to rotate real structures.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+module.exports=async function checkCanvasFallback(base){
+  const browser=await chromium.launch({headless:true,args:['--disable-webgl']})
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto(new URL('simulations/protein-atlas/#hemoglobin',base).href,{waitUntil:'load'})
+    const root=page.locator('#protein-explorer')
+    const state=()=>root.evaluate(el=>el.proteinExplorer.getState())
+    async function ready(id){
+      await page.waitForFunction(id=>{
+        const el=document.querySelector('#protein-explorer')
+        return el&&(el.dataset.error||(el.dataset.ready==='true'&&el.dataset.protein===id))
+      },id,{timeout:30000})
+      assert.equal(await root.getAttribute('data-error'),'')
+      assert.equal(await root.getAttribute('data-renderer'),'canvas')
+    }
+    await ready('hemoglobin')
+    assert.equal((await state()).stats.residues,574)
+    assert.equal((await state()).stats.hemes,4)
+    assert.equal(await root.locator('[data-style="atoms"]').isDisabled(),true)
+    assert.equal(await root.locator('[data-style="surface"]').isDisabled(),true)
+    const canvas=root.locator('.px-canvas')
+    await canvas.scrollIntoViewIfNeeded()
+    const initial=await state()
+    const before=await canvas.screenshot({path:'screenshots/protein-canvas-hemoglobin.png'})
+    const box=await canvas.boundingBox()
+    const cdp=await page.context().newCDPSession(page)
+    const x=box.x+box.width*.5,y=box.y+box.height*.5
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-30,y,id:1}]})
+    for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-30+i*15,y:y+i*5,id:1}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    assert.notDeepEqual((await state()).view,initial.view,'Fallback responds to touch rotation')
+    assert.notDeepEqual(await canvas.screenshot(),before,'Fallback visibly renders rotated PDB coordinates')
+    const zoomBefore=(await state()).view
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-25,y,id:1},{x:x+25,y,id:2}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-65,y,id:1},{x:x+65,y,id:2}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    assert.notDeepEqual((await state()).view,zoomBefore,'Fallback supports pinch zoom')
+    await cdp.detach()
+    await canvas.focus()
+    const keyboardBefore=(await state()).view
+    await page.keyboard.press('ArrowLeft')
+    assert.notDeepEqual((await state()).view,keyboardBefore)
+    await root.locator('.px-settings summary').click()
+    await root.locator('[data-px="chain"]').selectOption('A')
+    await ready('hemoglobin')
+    assert.equal(await root.getAttribute('data-displayed-residues'),'141')
+    await root.locator('[data-action="reset"]').click()
+    await ready('hemoglobin')
+    assert.equal((await state()).chain,'all')
+    assert.equal(await root.getAttribute('data-displayed-residues'),'574')
+    await root.locator('[data-protein="amylase"]').click()
+    await ready('amylase')
+    assert.equal((await state()).stats.residues,496)
+    assert.equal((await state()).stats.hemes,0)
+    await page.setViewportSize({width:320,height:844})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    await canvas.screenshot({path:'screenshots/protein-canvas-amylase.png'})
+    assert.deepEqual(errors,[])
+    console.log('PASS protein Canvas fallback: WebGL disabled, actual Hb/amylase, touch rotation, pinch, keyboard, chain isolation and reset')
+  }finally{await browser.close()}
+}
