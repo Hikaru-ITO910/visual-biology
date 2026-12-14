@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f8f6">
-<meta name="description" content="T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。大腸菌に感染して増殖する過程は50秒の動画で確認できます。">
+<meta name="description" content="バクテリオファージ（T4）の立体構造を3Dで回して観察。頭部や尾部を拡大する図鑑と、感染・増殖の過程を示す50秒の動画も利用できます。">
 <title>見えるウイルス｜見える生物学</title>
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/viruses.html">
 <meta property="og:site_name" content="見える生物学">
@@ -12,7 +12,7 @@
 <meta property="og:title" content="見えるウイルス｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/viruses.html">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="T4ファージの頭部、尾部、DNAなどの構造を拡大観察するウイルス図鑑。">
+<meta property="og:description" content="T4ファージの立体構造を3Dで回して観察。頭部、尾部、DNAの図鑑と感染・増殖の動画。">
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="../illustrations/headings.css">
@@ -21,17 +21,19 @@
 <script type="module" src="./cell-atlas/main.js?v=split1"></script>
 <style>.plate:not(.nolabel) #leaders{display:block}.subject{display:flex;align-items:center;gap:10px;font-weight:700;color:#176449;font-size:1.08rem}.subject svg{width:27px;height:27px}.species-home{font-size:.87rem;border-right:1px solid #c9dad2;padding:6px 14px 6px 0;margin-right:4px;color:inherit;text-decoration:none}.species-home:hover{text-decoration:underline}@media(max-width:700px){.plate:not(.detail) .hero{gap:8px}.subject{flex-basis:100%;font-size:1rem}}
 
-.atlas-top{display:flex;align-items:center;gap:21px}
+.atlas-top{display:flex;align-items:center;gap:21px;flex-wrap:wrap}
+.atlas-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:100%}
 #heading{flex:1;min-width:0}
 .watch-cycle{display:inline-flex;align-items:center;justify-content:center;font-size:.94rem;font-weight:650;text-decoration:none;white-space:nowrap;color:#fff;border-radius:25px;min-height:44px;gap:8px;background:#14644e;padding:9px 18px}
 .watch-cycle:hover{background:#0d503d;color:white}
 .watch-cycle svg{width:19px;height:19px;flex-shrink:0}
 .watch-cycle small{color:#e3f6ef;font-size:.83rem;font-weight:500}
-.detail .watch-cycle{display:none}
+.detail .atlas-actions{display:none}
 @media(max-width:940px){
  .plate:not(.detail) .atlas-top{display:grid;grid-template-columns:1fr auto;gap:11px 8px;padding:19px 1px 15px}
  .plate:not(.detail) #heading,.plate:not(.detail) .hero{display:contents}
  .plate:not(.detail) .title-line{grid-column:1/-1}
+ .plate:not(.detail) .atlas-actions{grid-column:1/-1;justify-content:flex-start}
  .watch-cycle{padding:8px 14px;font-size:.89rem;gap:5px}
 }
 @media(max-width:370px){.watch-cycle small{display:none}.watch-cycle{padding-inline:10px}}
@@ -43,7 +45,8 @@
 </div></header>
 <main class="wrap">
  <div class="atlas-top"><div id="heading"></div>
- <a class="watch-cycle" href="./t4-cycle/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.5 7.4 17 12l-7.5 4.6z"/></svg>感染と増殖の動画<small>50秒</small></a></div>
+ <div class="atlas-actions" aria-label="T4ファージの関連教材"><a class="watch-cycle view-3d" href="./t4-3d/">3Dで観察する</a>
+ <a class="watch-cycle" href="./t4-cycle/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.5 7.4 17 12l-7.5 4.6z"/></svg>感染と増殖の動画<small>50秒</small></a></div></div>
  <section class="board" id="board" aria-label="観察画面">
   <div class="bar">
    <h2 id="mode"></h2>
@@ -91,6 +94,7 @@
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="guideTitle">使い方</h2>
 <h3>T4ファージを観察する</h3><p>T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。 図中の番号や部位名を選ぶと、拡大図と解説が表示されます。「全体に戻る」で元の図に戻れます。</p>
+ <h3>3Dで観察する</h3><p>図鑑の上の「3Dで観察する」から、T4ファージの立体モデルを開けます。ドラッグや指で回転し、ピンチで拡大できます。頭部や尾部を選ぶほか、頭部の手前半分を隠してDNAを観察したり、尾鞘を外して尾管を見たりできます。</p>
  <h3>感染と増殖の動画</h3><p>図鑑の上にある「感染と増殖の動画」から、溶菌サイクルを観察できます。「場面から再生」で見たい場面を選べます。</p>
  <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
  <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>
