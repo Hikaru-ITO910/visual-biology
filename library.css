@@ -8,7 +8,7 @@ nav a{text-decoration:none}
 .wordmark img{display:block;flex:none}
 nav strong{font-size:22px}
 nav small{display:block;letter-spacing:3px;font-size:10px}
-nav div{display:flex;gap:18px;font-size:14px}
+nav div{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;max-width:100%}
 
 [hidden]{display:none!important}
 nav div a{display:flex;align-items:center;min-height:40px;text-underline-offset:6px;white-space:nowrap}
@@ -66,6 +66,12 @@ a,button.detail{text-underline-offset:4px}
 .jump,.visit{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:7px;font-weight:600;font-size:15px;min-height:46px;text-decoration:none}
 .jump{background:#315e49;color:white}
 .jump:hover{background:#194831}
+.video-promo{display:flex;align-items:center;flex-wrap:wrap;gap:18px 24px;padding:24px;margin:30px 0;border:1px solid #c5d9cb;border-radius:12px;background:#edf5ee}
+.video-promo-icon{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:50%;background:#315e49;color:#fff;font-size:24px;padding-left:4px}
+.video-promo-copy{flex:1 1 280px;min-width:0}
+.video-promo-copy h2,.video-promo-copy h3{font-size:24px;line-height:1.4;margin:4px 0 8px}
+.video-promo-copy p{font-size:14px;line-height:1.8;color:#405e50;margin:0;max-width:43em}
+.video-promo .jump{flex:none;min-height:46px;text-align:center}
 .sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .site-card{display:flex;flex-direction:column}
 .site-art{background:#eaf0e6;display:grid;place-items:center;height:136px}
@@ -99,6 +105,7 @@ a,button.detail{text-underline-offset:4px}
  .wordmark img{width:46px;height:39px}
  nav strong{font-size:18px}nav small{font-size:9px;letter-spacing:2.4px}
  header nav div{width:100%;justify-content:center;gap:clamp(8px,3.5vw,25px);font-size:clamp(12px,3.55vw,14px)}
+ #top,#library,#about,#terms{scroll-margin-top:150px}
  .directory main{padding:28px 18px 36px}
  .topic-grid{grid-template-columns:minmax(0,1fr)}
  .topic a{display:grid}
@@ -109,6 +116,11 @@ a,button.detail{text-underline-offset:4px}
  .tabs{gap:6px}.tabs button{padding:6px 13px;font-size:14px}
 }
 @media(max-width:540px){
+ .video-promo{gap:14px;padding:20px;margin-block:24px}
+ .video-promo-icon{width:42px;height:42px;font-size:18px}
+ .video-promo-copy{flex-basis:calc(100% - 56px)}
+ .video-promo-copy h2,.video-promo-copy h3{font-size:22px}
+ .video-promo .jump{width:100%}
  .site-card{display:flex}.site-art{height:122px}
  .directory .intro{margin-bottom:22px}
  #filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

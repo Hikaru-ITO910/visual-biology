@@ -18,12 +18,13 @@
 #liveCell img{width:100%;height:auto;display:block}#liveCell video{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
 #liveCell video.playing{opacity:1}
 @media(prefers-reduced-motion:reduce){#liveCell video{display:none}}
-</style><link rel="stylesheet" href="library.css?v=links1"></head><body><header>
+</style><link rel="stylesheet" href="library.css?v=videos1"></head><body><header>
  <nav aria-label="メインメニュー">
   <a class="wordmark" href="#top"><img src="illustrations/17-home.svg" width="54" height="45" alt=""><span><strong>見える生物学</strong><small>Visual Biology</small></span></a>
   <div>
    <a href="#library">教材一覧</a>
    <a href="links.html">おすすめ外部サイト</a>
+   <a href="videos.html">おすすめ動画</a>
    <a href="#about">理念・運営者</a>
    <a href="#terms">利用案内</a>
   </div>
@@ -67,6 +68,11 @@
  <p id="count" class="muted" aria-live="polite"></p>
  <div id="empty" hidden>該当する教材がありません。<button type="button" class="detail" id="clear">条件をリセット</button></div>
  <div class="grid" id="cards"></div>
+ <aside class="video-promo" aria-labelledby="video-promo-title">
+  <span class="video-promo-icon" aria-hidden="true">▶</span>
+  <div class="video-promo-copy"><span class="site-label">おすすめYouTube</span><h3 id="video-promo-title">見える生命現象</h3><p>タンパク質やDNAの動きを映像で観察。動画ごとに、何が見えるかを日本語で紹介します。</p></div>
+  <a class="jump" href="videos.html">おすすめ動画を見る →</a>
+ </aside>
  <section id="external" aria-labelledby="external-title">
   <div class="section-heading">
    <h3 id="external-title">外部教材</h3>
