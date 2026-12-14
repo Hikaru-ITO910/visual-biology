@@ -1,0 +1,147 @@
+<!doctype html><html lang="ja"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>流動モザイクモデル 3D｜見える生物学</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef6f1;color:#194c45;font:16px/1.65 system-ui,sans-serif}main{max-width:min(1110px,123vh);margin:2vh auto;padding:10px}section{border-radius:19px;overflow:hidden;background:white;box-shadow:0 4px 22px #164b4212}canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,footer,label{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}nav,footer{padding:13px}nav{background:#fff}button,select{font:inherit;cursor:pointer;font-weight:650;border:0;border-radius:11px;padding:9px 17px;min-height:43px;color:#146252;background:#e8f4ef}button[aria-pressed=true],#play{color:white;background:#126653}input{accent-color:#14735e;width:115px}p,details{margin:12px 10px}details{font-size:14px;color:#426961}summary{cursor:pointer;font-weight:700}#tip{font-size:15px;font-weight:600;text-align:center}label{font-size:14px}h1{font-size:18px;margin:0 5px 10px}small{font-size:12px;letter-spacing:2px;color:#428477}@media(max-width:650px){main{padding:4px}nav,footer{gap:5px;padding:8px 3px}button,select{padding:7px 9px;font-size:14px}input{width:97px}#tip{font-size:14px}small{display:none}}
+[hidden]{display:none!important}#poster,video{width:100%;display:block}#stage{position:relative}#poster{position:absolute;inset:0;pointer-events:none}.switch{text-align:center;padding-top:12px}.switch button{background:#126653;color:white}a{color:#166252}canvas{aspect-ratio:8/5}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}header a{display:inline-block;padding:10px 14px;color:#146252;text-decoration:none;font-weight:bold;border-radius:22px}header div{border:1px solid #bedbd2;border-radius:24px}header a[aria-current]{background:#116451;color:white}header a:hover{text-decoration:underline}#frame{aspect-ratio:auto}h1{font-size:clamp(18px,3vw,26px);margin:8px 5px 15px}@media(max-width:450px){header a{padding:9px 12px}} </style><main><header><a href="../../#library">← 教材一覧</a><div><a href="2d.html">2D</a><a href="3d.html" aria-current="page">3D</a></div></header><h1>流動モザイクモデル　3D</h1>
+<section><nav aria-label="観察方向"><button>斜め</button><button>断面</button><button>上面・拡散</button><button>追跡・回転</button></nav>
+<div id="stage"><img id="poster" src="cover.jpg" alt="リン脂質二重層の斜めからの図"><canvas width="1280" height="800" aria-label="ドラッグで回転するリン脂質二重層"></canvas></div><video id="movie" controls muted loop playsinline hidden preload="none" poster="cover.jpg" src="model.mp4"></video><div class="switch"><button id="toggle">動画で見る（20秒）</button>　<a href="model.mp4">MP4を開く</a></div>
+<noscript>シミュレーションを表示するには、ブラウザでJavaScriptを有効にしてください。</noscript>
+<p id="tip"></p><footer><button id="play">一時停止</button><button id="reset">最初から</button><label>再生速度<select id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option></select></label><label>熱運動<select id="heat"><option value=".2">弱い</option><option value="1" selected>標準</option><option value="1.7">強い</option></select></label><label>拡大<input id="zoom" type="range" min=".7" max="3.5" step=".05" value="1"></label></footer></section>
+<p>膜をドラッグして視点を変えられます。オレンジ色は同じリン脂質を追うための目印です。紫色は膜を貫くタンパク質です。</p>
+<details><summary>このモデルで表していること</summary><p>熱運動による不規則な力と摩擦、分子同士の接触を簡略化して計算しています。頭部と膜タンパク質は膜の面内で押し合い、長軸まわりに回転します。上下の揺れと尾部の曲がりには元の状態へ戻す力を加えています。</p><p>上面では見やすいように下側の層を省略しています。分子は各層の中で動き、観察範囲の端で止めています。膜全体のうねりは演出です。熱運動の設定は揺さぶりの強さを表し、実際の温度、時間、分子の大きさや拡散係数には対応しません。</p></details></main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),makeCanvas=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a};
+const {PI,sin,cos,sqrt,abs,exp,min,max,hypot}=Math,T=2*PI;
+const W=1280,H=800,clamp=(x,a,b)=>max(a,min(b,x));
+let seed,all,lip,prot,f,trail,step,az,el,zoom,focus,heat=1,trace=true,spin=true;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function noise(){return (random()+random()+random()-1.5)*2}
+function particle(x,z,d,r){return {x,z,d,r,m:d?1:.13,vx:0,vz:0,y:0,vy:0,a:T*random(),w:0,b:Array.from({length:4},()=>[noise()*.04,0])}}
+function reset(){
+ seed=465;step=0;trail=[];lip=[];prot=[particle(-4.45,.6,0,1.51),particle(4.1,-.85,0,1.21)];
+ for(let d of [1,-1])for(let j=-4;j<=4;j++)for(let i=-7;i<=7;i++){
+ let x=i*1.1+(j%2)*.42,z=j*.997;
+ if(prot.every(p=>hypot(x-p.x,z-p.z)>p.r+.39))lip.push(particle(x,z,d,.506))}
+ all=prot.concat(lip);f=lip[49];
+ az=-.24;el=.39;zoom=1;focus=0;
+}
+function surface(x,z){return .115*sin(x*.68+step*.018+z*.45)+.08*cos(z*1.1-step*.023+x*.18)}
+// Coarse-grained Langevin dynamics, fixed 1/60 display second; positional contact projection.
+function advance(){
+ step++;let kick=sqrt(heat);
+ for(const p of all){
+ let h=kick*sqrt(p.m);
+ p.vx=.936*p.vx+.014*noise()*h;p.vz=.936*p.vz+.014*noise()*h;
+ p.x+=p.vx;p.z+=p.vz;
+ p.w=.95*p.w+.013*h*noise();p.a+=p.w;
+ p.vy=.81*p.vy-.13*p.y+.011*noise()*h;p.y+=p.vy;
+ if(p.d)for(const b of p.b){b[1]=.84*b[1]-.082*b[0]+.019*kick*noise();b[0]=clamp(b[0]+b[1],-.31,.31)}
+ }
+ for(let k=0;k<3;k++){
+ for(let i=0;i<all.length;i++){
+ const p=all[i],R=p.r;p.x=clamp(p.x,R-8.64,8.64-R);p.z=clamp(p.z,R-4.65,4.65-R);
+ for(let j=i+1;j<all.length;j++){
+ const q=all[j];if(p.d*q.d<0)continue;
+ let x=q.x-p.x,z=q.z-p.z,r=R+q.r;if(abs(x)>=r||abs(z)>=r)continue;
+ let l=sqrt(x*x+z*z);if(l>=r||l<1e-8)continue;
+ x/=l;z/=l;let e=(r-l)/(p.m+q.m);
+ p.x-=x*e*p.m;p.z-=z*e*p.m;q.x+=x*e*q.m;q.z+=z*e*q.m;
+ let v=min(0,((q.vx-p.vx)*x+(q.vz-p.vz)*z)/(p.m+q.m));
+ p.vx+=x*v*p.m;p.vz+=z*v*p.m;q.vx-=x*v*q.m;q.vz-=z*v*q.m;
+ }
+ }}
+ if(step%3===0){trail.push([f.x,f.z]);if(trail.length>115)trail.shift()}
+}
+const palette=[['#e2fff7','#74dccc','#2aac9d','#126964'],['#fffce3','#ffc764','#ee7132','#b04426'],['#f1eaff','#c4adef','#9875cb','#5f478e'],['#fffcde','#ffe39e','#edbb64','#b87f40'],['#f4eaff','#dac7f2','#b599db','#77589d'],['#ffffff','#f9ffff','#d6faf2','#86cfc3']];
+const sprites=palette.map((p,i)=>{
+ let s=makeCanvas(128,128),g=s.getContext('2d'),a=g.createRadialGradient(42,33,1,64,64,64);
+ [0,.42,.83,1].forEach((v,j)=>a.addColorStop(v,p[j]));g.fillStyle=a;g.beginPath();g.arc(64,64,63,0,T);g.fill();
+ g.strokeStyle=p[3];g.lineWidth=2.2;g.stroke();g.fillStyle='#ffffff77';g.beginPath();g.ellipse(39,31,12,7,-.56,0,T);g.fill();return s
+});
+function label(x,y,str,size,color='#164e4b',bold=700){c.fillStyle=color;c.font=bold+' '+size+'px "Noto Sans CJK JP", sans-serif';c.fillText(str,x,y)}
+function draw(title,sub){
+ const sa=sin(az),ca=cos(az),se=sin(el),ce=cos(el),s=zoom*min(61,302/(2.75*ce+(4.7*abs(ca)+8.65*abs(sa))*se)),ox=focus*f.x,oz=focus*f.z,oy=focus*1.83;
+ function project(x,y,z){x-=ox;z-=oz;y-=oy;let b=x*sa+z*ca;return [640+s*(x*ca-z*sa),405+s*(b*se-y*ce),b*ce+y*se]}
+ let shapes=[];
+ function sphere(x,y,z,r,id){let a=project(x,y,z);shapes.push([a[2]+r*.38,a,r*s,id])}
+ function rod(a,b,r,id){shapes.push([(a[2]+b[2])/2,a,r*s,id,b])}
+ function line(a,b,w,color){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+ c.lineCap='round';let bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f6fcf9');bg.addColorStop(.65,'#e4f4f1');bg.addColorStop(1,'#f5fbf7');c.fillStyle=bg;c.fillRect(0,0,W,H);
+ c.save();c.beginPath();c.rect(0,88,W,606);c.clip();
+ for(let p of lip){if(el>1.37&&p.d<0)continue;
+ let {x,z,a,d,b}=p,y=surface(x,z)+d*1.94+p.y;
+ for(let j=0;j<2;j++){
+ let side=j*2-1,A=project(x,y,z);
+ for(let k=0;k<=5;k++){
+ let u=k/5,l=side*(.172+.05*sin(u*PI))+.09*u*b[j*2][0]+.034*(k%2),v=b[j*2+1][0]*u+b[j*2][0]*sin(u*PI);
+ let B=project(x+cos(a)*l-sin(a)*v,y-d*(.26+1.56*u-.06*abs(v)),z+sin(a)*l+cos(a)*v);
+ rod(A,B,.105,3);A=B;
+ }}
+ sphere(x,y,z,.507,p===f?1:0);
+ if(p===f){sphere(x+.29*cos(a),y+.415,z+.29*sin(a),.092,5)}
+ }
+ for(let p of prot){
+ let y=surface(p.x,p.z)+p.y,N=p===prot[0]?8:6;
+ for(let j=0;j<N;j++){
+ let u=j*T/N+p.a,A;
+ for(let k=0;k<=20;k++){
+ let h=k/10-1,r=(p.r-.56)*(.87+.19*h*h),a=u+h*.32,x=p.x+r*cos(a),z=p.z+r*sin(a),Y=y+h*(2.28+.13*cos(j*5)),B=project(x,Y,z),R=.44+.085*h*h;
+ if(k)rod(A,B,R,j%2?2:4);if(!k||k===20)sphere(x,Y,z,R,j%2?2:4);A=B
+ }}}
+ shapes.sort((a,b)=>a[0]-b[0]);
+ for(let [depth,A,r,id,B] of shapes){
+ if(B){line(A,B,2*r,palette[id][2]);line(A,B,1.40*r,palette[id][1]);line([A[0]-.26*r,A[1]],[B[0]-.26*r,B[1]],.54*r,'#ffffff45')}
+ else c.drawImage(sprites[id],A[0]-r,A[1]-r,r*2,r*2)
+ }
+ const fy=surface(f.x,f.z)+1.94+f.y,F=project(f.x,fy,f.z);
+ if(el>.79&&trace&&focus<.45){
+ let prev;
+ for(let j=0;j<trail.length;j++){let [x,z]=trail[j],A=project(x,2.53,z);if(prev&&hypot(A[0]-F[0],A[1]-F[1])>.55*s){c.globalAlpha=(j+1)/trail.length;line(prev,A,max(3,s*.07),'#cf5521')}prev=A}c.globalAlpha=1;
+ }
+ if(spin&&el>.64&&(!trace||focus>=.45)){
+ let a=f.a,prev;
+ for(let j=0;j<=24;j++){let b=a-1.8+j*.075,A=project(f.x+.665*cos(b),fy+.05,f.z+.665*sin(b));if(prev)line(prev,A,max(2,s*.037),'#923f1b');prev=A}
+ for(let r of [.57,.76])line(prev,project(f.x+r*cos(a-.22),fy+.05,f.z+r*sin(a-.22)),max(2,s*.037),'#923f1b')
+ }
+ if(el<.64&&trace&&F[1]>152){line([F[0],F[1]-s*.5],[F[0],F[1]-s*.5-32],2.5,'#c95c27');disc2(F[0],F[1]-s*.5-32,5,'#e47837')}
+ c.restore();
+ label(48,57,'流動モザイクモデル',34);label(420,55,'3D   /   MEMBRANE DYNAMICS',17,'#47867d');label(1070,55,'見える生物学',23);
+ line([48,83],[1232,83],1.5,'#badbd4');
+ c.fillStyle='#ffffffec';c.fillRect(0,693,W,107);
+ label(45,733,title,25);label(46,772,sub,20,'#3f6b67',500);
+ for(let [i,x,n] of [[1,899,'追跡中のリン脂質'],[2,1107,'膜タンパク質']]){c.drawImage(sprites[i],x,728,22,22);label(x+28,746,n,18)}
+}
+function disc2(x,y,r,h){c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,T);c.fill()}
+const captions=[['膜の断面','水になじむ緑の頭部は外側を向き、黄色の尾部は膜の内側で揺れます。'],['膜の上面　／　側方拡散','オレンジの分子が膜の面内を動きます。線は直近の移動の跡です。'],['１分子を追跡　／　回転','白い印と茶色の矢印が、長軸まわりの向きを示します。'],['膜の断面　／　揺らぎ','紫の膜タンパク質も周りのリン脂質と押し合いながら移動します。']];
+reset();
+const tabs=[...document.querySelectorAll('nav button')],presets=[[-.24,.39,1,0],[0,.035,1,0],[0,PI/2,1,0],[0,PI/2,2.55,1]];
+let paused=false,drag=null,old=0,acc=0,mode=0,dirty=true;
+function update(){
+ mode=el>.79?(focus?2:1):(el<.17?3:0);
+ $('#tip').textContent=captions[mode][1];dirty=true
+}
+function setView(i){
+ [az,el,zoom,focus]=presets[i];$('#zoom').value=zoom;
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));update()
+}
+tabs.forEach((b,i)=>b.onclick=()=>setView(i));
+$('#play').onclick=()=>{paused=!paused;$('#play').textContent=paused?'再生':'一時停止'};
+$('#reset').onclick=()=>{reset();heat=1;$('#heat').value='1';$('#speed').value='1';paused=false;$('#play').textContent='一時停止';acc=0;setView(0)};
+$('#heat').onchange=e=>heat=+e.target.value;
+$('#zoom').oninput=e=>{zoom=+e.target.value;dirty=true};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el,e.pointerId]};
+canvas.onpointermove=e=>{if(!drag||drag[4]!==e.pointerId)return;az=drag[2]+(e.clientX-drag[0])*.007;el=clamp(drag[3]+(e.clientY-drag[1])*.008,0,PI/2);tabs.forEach(b=>b.setAttribute('aria-pressed','false'));update()};
+canvas.onlostpointercapture=()=>drag=null;
+function tick(now){
+ if(!paused&&!movieMode){acc+=min(80,now-old)*.06*Number($('#speed').value);while(acc>=1){advance();acc--;dirty=true}}
+ if(dirty){draw(...captions[mode]);dirty=false}old=now;requestAnimationFrame(tick)
+}
+let movieMode=false;
+$('#toggle').onclick=()=>{
+movieMode=!movieMode;
+for(const sel of ['#stage','footer','nav','#tip'])$(sel).hidden=movieMode;
+$('#movie').hidden=!movieMode;
+$('#toggle').textContent=movieMode?'シミュレーションに戻る':'動画で見る（20秒）';
+if(movieMode)$('#movie').play().catch(()=>{});else $('#movie').pause()
+};
+setView(0);draw(...captions[0]);$('#poster').hidden=true;requestAnimationFrame(tick);
+</script></html>

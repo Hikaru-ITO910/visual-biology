@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>流動モザイクモデル 2D｜見える生物学</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#edf6f1;color:#164b41;font:16px system-ui,sans-serif;max-width:min(1140px,116vh);padding:12px}main{background:white;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #214d4111}nav,footer{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:12px}button,select{border:none;border-radius:14px;background:#eaf4f0;color:#125747;font:inherit;font-weight:bold;padding:10px;cursor:pointer;min-height:44px}button[aria-pressed=true],#play{background:#116451;color:white}#frame{position:relative;aspect-ratio:8/5;overflow:hidden;background:#eff9f4}canvas{display:block;width:100%;height:auto}input{flex:1;min-width:65px;accent-color:#107462;height:32px}p{margin:0 auto;padding:4px 18px 18px;line-height:1.7;max-width:800px}output{font-size:13px;font-variant-numeric:tabular-nums}h1{font-size:18px;margin:6px 4px 15px}small{font-size:12px;letter-spacing:2px;color:#53766c} @media(max-width:600px){body{padding:6px}button,select{font-size:13px;padding:7px}nav,footer{padding:8px 3px;gap:4px}p{font-size:14px}h1{font-size:16px}small{letter-spacing:0}}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}header a{display:inline-block;padding:10px 14px;color:#146252;text-decoration:none;font-weight:bold;border-radius:22px}header div{border:1px solid #bedbd2;border-radius:24px}header a[aria-current]{background:#116451;color:white}header a:hover{text-decoration:underline}#frame{aspect-ratio:auto}h1{font-size:clamp(18px,3vw,26px);margin:8px 5px 15px}@media(max-width:450px){header a{padding:9px 12px}} </style>
+<header><a href="../../#library">← 教材一覧</a><div><a href="2d.html" aria-current="page">2D</a><a href="3d.html">3D</a></div></header><h1>流動モザイクモデル　2D</h1>
+<noscript>シミュレーションを表示するには、ブラウザでJavaScriptを有効にしてください。</noscript><main><nav aria-label="観察範囲"><button>全体</button><button>側方拡散</button><button>回転</button><button>揺らぎ・振動</button></nav>
+<div id="frame"><canvas width="1440" height="900" aria-label="流動モザイクモデル"></canvas></div>
+<footer><button id="play">一時停止</button><input type="range" min="0" max="24" step="0.001" value="0" aria-label="再生位置"><output>0.0 秒</output><select aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option selected value="1">1倍</option><option value="1.5">1.5倍</option></select></footer>
+<p></p></main>
+<script>
+const find=q=>document.querySelector(q),v=find('canvas'),box=find('#frame'),btn=find('#play'),r=find('input'),tabs=[...document.querySelectorAll('nav button')];
+const tips=['緑の球は水になじむ頭部、黄色の２本は水を避ける尾部です。紫の膜タンパク質の位置にも注目してください。下の３図はそれぞれ独立した拡大例です。','細胞外から片方の層を見ています。オレンジ色のリン脂質が、周囲の分子と位置を入れ替えながら膜の面内を移動します。線は直前の軌跡です。','白い目印を追うと、リン脂質がその場で長軸のまわりに回転する様子が分かります。目印と矢印は観察用です。','0.25倍速にして、頭部の小刻みな振動と２本の尾部が別々に曲がる様子を見比べてください。'];
+function show(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const [x,y,w,h]=i?[32+459*(i-1),578,459,284]:[0,0,1440,900];view=i;v.width=i?918:1440;v.height=i?568:900;draw();find('p').textContent=tips[i]+'　※ 分子の大きさや動きの速さ、振幅は観察用に調整しています。'}
+const c=v.getContext('2d'),{sin,cos,PI,floor}=Math,teal='#144e47',orange='#dc6829';
+let view=0,time=0,last=null,playing=true,t=0;
+function line(points,color,w=2){c.beginPath();for(const p of points)c.lineTo(...p);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function disc(x,y,r,f,b,w=1){c.beginPath();c.arc(x,y,r,0,2*PI);c.fillStyle=f;c.fill();if(b){c.strokeStyle=b;c.lineWidth=w;c.stroke()}}
+function text(x,y,s,n=21,color=teal){c.fillStyle=color;c.font='bold '+n+'px "Noto Sans CJK JP",sans-serif';c.fillText(s,x,y)}
+function ball(x,y,r,hot=false){
+const g=c.createRadialGradient(x-r*.38,y-r*.47,0,x,y,r*1.1);
+g.addColorStop(0,'#fff');g.addColorStop(.45,hot?'#ffbf69':'#7de0ce');g.addColorStop(1,hot?'#de6120':'#13857d');
+disc(x,y,r,g,hot?'#bf522c':'#14786d',1.4)}
+function lipid(x,y,d,k,scale,hot){
+c.save();c.translate(x,y);c.scale(scale,scale*d);c.rotate(.05*sin(19*t+k)+.035*cos(29*t+2*k));
+for(const side of [-1,1]){
+let pts=[];
+for(let j=0;j<=9;j++){const z=j/9;
+pts.push([side*(5.6+1.6*cos(14*t+k)+2*sin(z*PI))+z*(3*sin(23*t+k)+4*sin(30*t+z*6+side+k)+3*z*cos(13*t+side+k))+1.4*(j%2),9+z*(73+3*sin(33*t+side+k)+1.5*sin(71*t+k))])}
+line(pts,'#b17c42',6);line(pts,'#f8c46c',4);line(pts,'#ffedb9',1.4)}
+ball(0,0,14,hot);c.restore()}
+function wave(x){return 11*sin(x*.008+3*t)+5*sin(x*.016-4*t)+3*cos(x*.024+7*t)}
+function protein(x,channel){
+c.save();c.translate(x,332+wave(x));c.rotate(.035*sin(6*t+x*.002));
+for(let d of [-1,1]){
+c.save();c.scale(d,1);let u=channel?10:-6;
+c.beginPath();c.moveTo(u,-79);c.bezierCurveTo(u+4,-151,82,-135,66,-85);c.bezierCurveTo(54,-51,46,-25,55,14);c.bezierCurveTo(59,58,89,114,47,123);c.bezierCurveTo(1,136,u,95,u,72);c.bezierCurveTo(u+4,28,u-6,-25,u,-79);
+let g=c.createLinearGradient(u,0,75,0);g.addColorStop(0,'#785da2');g.addColorStop(.42,'#c9b5e9');g.addColorStop(1,'#705295');c.fillStyle=g;c.fill();c.strokeStyle='#664d89';c.lineWidth=2;c.stroke();
+for(let j=0;j<3;j++){let a=u+10+j*12;c.beginPath();c.moveTo(a,-85+j*4);c.bezierCurveTo(a-3,-30,a-10,18,a+3,82-j*3);c.strokeStyle='#ffffff50';c.lineWidth=5;c.stroke()}
+c.restore()}
+if(!channel){disc(0,-100,33,'#a68ad1');for(let ps of [[[1,-126],[-5,-149],[9,-170],[2,-194]],[[9,-170],[31,-180]]]){line(ps,'#397e65',4);for(let p of ps.slice(1))disc(...p,7,'#a1d883','#447f56',1.5)}}
+c.restore()}
+function tag(x,y,X,Y,s){text(X,Y+7,s,20);let e=X>x?X-8:X+c.measureText(s).width+8;line([[x,y],[x,Y],[e,Y]],'#568880',1.5);disc(x,y,3,teal)}
+function main(){
+text(52,66,'流動モザイクモデル',40);text(480,64,'FLUID MOSAIC MODEL',18,'#478379');text(1200,63,'見える生物学',27);line([[52,94],[1388,94]],'#c4ddd7');
+text(53,145,'細胞外');text(53,551,'細胞質側');
+let P=325+23*sin(2*t)+9*sin(5*t),Q=1080+19*sin(3*t+1)+11*sin(4*t),hx,hy,fx,fy;
+for(let x=0;x<1440;x+=3){c.fillStyle='#fff1d3';c.fillRect(x,247+wave(x),3,170)}
+for(let d of [1,-1])for(let [L,R,N] of [[-60,P-73,10],[P+73,Q-73,19],[Q+73,1510,11]])for(let j=0;j<N;j++){
+let n=j*7.6+N*13+d*79,z=(j+.5)/N,x=L+(R-L)*z+sin(PI*z)*(14*sin(4*t+z*4+d*3)+8*cos(7*t-z*3+d)+2*sin(17*t+n))+1.1*cos(60*t+n),y=332+wave(x)-d*88+2.7*sin(n+18*t)+1.3*sin(79*t+n);
+if(N===19&&d===1&&j===9){hx=x;hy=y}if(N===19&&d===-1&&j===12){fx=x;fy=y}
+lipid(x,y,d,n,1,N===19&&j===9&&d===1)}
+protein(P,true);protein(Q,false);
+tag(P-32,229,54,179,'チャネルタンパク質');tag(Q+19,416,1152,513,'膜貫通タンパク質');tag(Q+30,152+wave(Q),1170,130,'糖鎖');tag(hx,hy,486,160,'親水性の頭部');tag(fx+6,fy-47,888,522,'疎水性の尾部');
+text(50,883,'模式図　｜　オレンジ色は観察用の目印です。下の３図は独立した拡大例です。',17,'#47756f')}
+const path=[[2,1],[3,1],[3,0],[4,0],[5,0],[5,1],[6,1],[7,1],[7,2],[6,2],[6,1],[5,1],[4,1],[4,2],[3,2],[2,2],[2,1]].map(([a,b])=>[90+40*a+10*b,682+39*b]);
+function walk(q){let k=(floor(q)+16)%16,u=q-floor(q);u=u*u*(3-2*u);let [x,y]=path[k],[X,Y]=path[k+1],z=sin(PI*u)*.425;return [x+(X-x)*u+(Y-y)*z,y+(Y-y)*u-(X-x)*z]}
+function panel(i){
+const X=43+i*459;c.fillStyle='white';c.fillRect(X,589,437,265);
+text(X+21,628,'0'+(i+1),20,'#278b7a');text(X+68,630,['側方拡散','回転','揺らぎ・振動'][i],24);text(X+349,628,i===2?'側面':'上面',17);
+text(X+26,832,['膜の面内で分子の位置が入れ替わる。','分子の長軸を中心に向きが変わる。','尾部が曲がり、分子全体も細かく揺れる。'][i],17);
+if(i===0){
+let q=time/1.5,k=floor(q)%16,[x,y]=path[k],[X,Y]=path[k+1],[tx,ty]=walk(q);
+for(let a=0;a<9;a++)for(let b=0;b<3;b++){let h=90+a*40+b*10,l=682+b*39;if(h===x&&l===y)continue;if(h===X&&l===Y){h=x+X-tx;l=y+Y-ty}ball(h+2*sin(18*t+a+b),l+2*cos(21*t+a-b),14)}
+for(let j=1;j<=45;j++){c.globalAlpha=j/46;line([walk(q-(46-j)*.049),walk(q-(45-j)*.049)],orange,4)}c.globalAlpha=1;ball(tx,ty,15,true)
+}else if(i===1){
+for(let j=0;j<6;j++)ball(721+93*cos(j*PI/3),721+70*sin(j*PI/3),22);
+ball(721,721,45,true);c.save();c.translate(721,721);c.rotate(8*t+1.5*sin(6*t)+.45*cos(17*t));line([[0,0],[35,0]],'#a24420',6);disc(24,0,8,'white','#af4825',2);c.beginPath();c.arc(0,0,53,-1.65,0);c.strokeStyle=orange;c.lineWidth=3;c.stroke();line([[46,-7],[53,2],[60,-7]],orange,3);c.restore()
+}else for(let j=-3;j<=3;j++)lipid(1180+j*49+2*cos(57*t+j),673+3*sin(j+31*t)+1.4*sin(91*t+j),1,j,1.43,j===0)}
+function draw(){
+t=time*PI/12;c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle='#edf8f4';c.fillRect(0,0,v.width,v.height);
+if(view){c.scale(2,2);c.translate(-32-459*(view-1),-578);panel(view-1)}
+else{main();for(let j=0;j<3;j++)panel(j)}
+c.restore();r.value=time;find('output').textContent=time.toFixed(1)+' 秒'}
+function tick(now){if(playing&&last!==null){time=(time+Math.min(100,now-last)*.001*Number(find('select').value))%24;draw()}last=now;requestAnimationFrame(tick)}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+btn.onclick=()=>{playing=!playing;btn.textContent=playing?'一時停止':'再生';last=null};
+r.oninput=()=>{time=Number(r.value);draw()};requestAnimationFrame(tick);
+</script></html>
