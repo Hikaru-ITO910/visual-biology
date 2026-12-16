@@ -94,6 +94,13 @@ function build(back=false){
  }
  const cell=catalog[type]
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
+ const motionNames={animal:'動物細胞',plant:'植物細胞',bacteria:'細菌細胞'}
+ const motionName=motionNames[type]
+ const motionCallout=$('motionCallout'),motionLink=$('cellMotionLink'),motionLabel=$('cellMotionLabel'),motionRelated=$('cellMotionRelated')
+ if(motionCallout)motionCallout.hidden=!!id||isPlate||!motionName
+ if(motionLink&&motionName)motionLink.href='cell-motion/#'+type
+ if(motionLabel&&motionName)motionLabel.textContent=motionName+'の動きを見る'
+ if(motionRelated)motionRelated.href='cell-motion/#'+(motionName?type:'animal')
  let item=organs[id]
  if(isPlate&&id){
   const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}

@@ -17,8 +17,8 @@
 
 <link rel="stylesheet" href="../illustrations/headings.css">
 <link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
-<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas16">
-<script type="module" src="./cell-atlas/main.js?v=rib3"></script>
+<link rel="stylesheet" href="./cell-atlas/style.css?v=motion1">
+<script type="module" src="./cell-atlas/main.js?v=motion1"></script>
 <style>.plate:not(.nolabel) #leaders{display:block}</style></head>
 <body>
 <header><div class="wrap top">
@@ -27,6 +27,10 @@
 </div></header>
 <main class="wrap">
  <div id="heading"></div>
+ <aside id="motionCallout" class="cell-motion-callout" hidden>
+  <p class="cell-motion-callout__copy"><strong>細胞の動きも観察してみよう</strong><span>動きを止めたり、ゆっくりにしたりして確かめられます。</span></p>
+  <a id="cellMotionLink" class="cell-motion-callout__link" href="cell-motion/#animal"><span class="cell-motion-callout__play" aria-hidden="true">▶</span><span id="cellMotionLabel">動物細胞の動きを見る</span></a>
+ </aside>
  <section class="board" id="board" aria-label="観察画面">
   <div class="bar">
    <h2 id="mode"></h2>
@@ -66,7 +70,7 @@
  <h2 id="moreTitle">関連教材</h2>
  <h3>ほかの教材を開く</h3>
  <div class="choices">
-
+  <a id="cellMotionRelated" href="cell-motion/#animal">動く細胞（動物・植物・細菌）</a>
   <a href="cell-lab.html#arch">古細菌（アーキア）</a>
   <a href="cell-lab.html#yeast">酵母</a>
   <a href="protists.html?v=split1">見える原生生物</a>

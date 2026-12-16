@@ -239,3 +239,16 @@ dialog form{position:absolute;right:19px;top:20px}
 #scaleLink:not([hidden]){display:inline-block;margin:16px 4px 0;color:#15664f;font-weight:650}
 @media(max-width:960px){.plate .tabs button:last-child{flex-grow:1}}
 @media(max-width:480px){.plate .hero .en{display:none}}
+
+.cell-motion-callout{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin:0 0 20px;padding:15px 18px;border:1px solid #bed8c8;border-radius:16px;background:#eaf5ed}
+.cell-motion-callout[hidden]{display:none}
+.cell-motion-callout__copy{flex:1 1 260px;min-width:0;color:#355e4e;line-height:1.65;font-size:.9rem}
+.cell-motion-callout__copy strong{display:block;color:#164b38;font-size:1rem}
+.cell-motion-callout__copy span{display:block}
+.cell-motion-callout__link{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;max-width:100%;padding:10px 16px;border-radius:11px;background:#17644e;color:white;text-decoration:none;text-align:center;font-size:.95rem;font-weight:650;line-height:1.5}
+.cell-motion-callout__link:hover{background:#114e3b;color:white}
+.cell-motion-callout__play{flex:none;font-size:.85em}
+@media(max-width:539px){
+ .cell-motion-callout{gap:11px;margin-bottom:15px;padding:13px 14px}
+ .cell-motion-callout__link{width:100%;padding-inline:10px}
+}
