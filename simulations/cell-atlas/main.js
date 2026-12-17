@@ -1,6 +1,7 @@
-import {cells,organs,plates} from './data.js?v=rib3'
+import {cells,organs,plates} from './data.js?v=approved1'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
+import {illustration,illustrations} from './cell-illustrations.js?v=approved1'
 const icons={
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>',
@@ -109,6 +110,7 @@ function build(back=false){
  if(type==='bacteria'&&id==='mem')item={...item,intro:'細胞質を囲む膜です。大腸菌では呼吸の電子伝達系がここにあります。図の上は細胞壁の側、下は細胞質の側です。',parts:item.parts.filter(p=>p[0]!=='protein')}
  $('external').hidden=type!=='plant'||!!id
  body.classList.toggle('detail',!!id)
+ body.classList.toggle('approved-cells',!isPlate&&!id)
  let st=back?history.state:null
  zoom=st?.zoom||1;dx=st?.dx||0;dy=st?.dy||0;drag=null;focus=''
  labels=st?.labels??true
@@ -134,7 +136,7 @@ function build(back=false){
  document.title=(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
- $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):drawing(type,id)
+ $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?drawing(type,id):illustration(type)
  $('canvas').setAttribute('aria-label',(item||cell).name+'の模式図')
  $('reading').hidden=!id
  $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':cell.note+' 図は模式図で、各構造の縮尺は統一していません。')
@@ -150,7 +152,8 @@ function build(back=false){
   if(id==='cent')right=i===2
   if(id==='mem')right=i>=2
   if(id==='lys')right=i===2
-  return {key,x:px,y:py,label:label||organs[key].name,desc,right,color:(item||organs[key]).color}
+  const color=!isPlate&&!id?illustrations[type].colors?.[key]||organs[key].color:(item||organs[key]).color
+  return {key,x:px,y:py,label:label||organs[key].name,desc,right,color}
  })
  if(id){
   let order={cent:['mt','centriole','material']}
@@ -168,7 +171,7 @@ function build(back=false){
  })
  for(let right of [false,true]){
   let list=pins.filter(p=>p.right===right)
-  if(isPlate)list.sort((a,b)=>a.y-b.y)
+  if(isPlate||!id)list.sort((a,b)=>a.y-b.y)
   list.forEach((p,i)=>{p.index=i;p.count=list.length})
  }
  toggleLabels()
@@ -253,7 +256,6 @@ function layout(){
   const t=p.count===1?.5:((p.index/(p.count-1))-.5)*(id?.57:p.count===6?.76:.714)+.5
   let ly=h*t
   if(id==='nuc'&&p.key==='core')ly=h*.57
-  if(!id&&type==='plant')ly=h*({wall:.115,nuc:.243,nucleolus:.37,rer:.505,gol:.643,ser:.808,mem:.14,chl:.32,vac:.48,rib:.625,mito:.823}[p.key]||t)
   if(id==='mem')ly=h*({head:.31,tail:.71,protein:.115,channel:.76,bilayer:.415}[p.key]||t)
   if(id==='mito')ly=h*({outer:.27,gap:.54,inner:.805,matrix:.21,fold:.48,dna:.76}[p.key]||t)
   let inset=margin+Math.max(0,Math.abs(ratio-.5)-.17)*Math.max(0,Math.min(155,(w-800*scale0-340)*.53))

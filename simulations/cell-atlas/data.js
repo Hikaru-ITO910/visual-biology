@@ -1,14 +1,9 @@
-// Each detail marker is anchored to a feature in its organelle's local space.
+import {illustrations} from './cell-illustrations.js?v=approved1'
+// Whole-cell pins use the approved source images; detail pins retain organelle-local coordinates.
 export const cells={
- animal:{name:'動物細胞',en:'Animal cell',note:'分裂していない、核をもつ動物細胞の例です。',pins:[
- ['mem',152,106],['nuc',274,218],['nucleolus',323,265],['rer',245.5,376],['rib',299,481],
- ['mito',532,110],['ser',578,230],['gol',583,330],['lys',670,399],['cent',454,485]
- ]},
- plant:{name:'植物細胞',en:'Plant cell',note:'光合成を行う葉の細胞の例です。根の内部など、葉緑体をもたない細胞もあります。',pins:[
- ['wall',167,45],['nuc',173,165],['nucleolus',198,201],['rer',157,284],['gol',141,371],['ser',253,351],
- ['mem',590,52],['chl',658,194],['vac',482,294],['rib',678,329],['mito',470,484]
- ]},
- bacteria:{name:'原核細胞（細菌）',en:'Bacterial cell',note:'大腸菌をモデルにした原核細胞です。核膜で囲まれた核はありません。外膜・鞭毛・線毛・プラスミドの有無は細菌によって異なります。',pins:[['pili', 124, 206], ['pg', 92, 334], ['mem', 116, 433], ['plasmid', 215, 437], ['flag', 647, 119], ['rib', 423, 207], ['dna', 335, 330], ['cyto', 483, 349]]}
+ animal:{name:'動物細胞',en:'Animal cell',note:'分裂していない、核をもつ動物細胞の例です。',pins:illustrations.animal.pins},
+ plant:{name:'植物細胞',en:'Plant cell',note:'光合成を行う葉の細胞の例です。根の内部など、葉緑体をもたない細胞もあります。',pins:illustrations.plant.pins},
+ bacteria:{name:'原核細胞（細菌）',en:'Bacterial cell',note:'細胞表層を簡略化した細菌の模式図です。核膜で囲まれた核はありません。細胞壁などの拡大図では、大腸菌型のグラム陰性細菌を例に構造を示します。',pins:illustrations.bacteria.pins}
 }
 export const organs={
  pg:{name:'細胞壁',en:'Cell wall',color:'#76ae48',intro:'大腸菌などのグラム陰性細菌では、外膜と細胞膜の間に薄いペプチドグリカン層があります。図の上が菌体の外側です。',parts:[
