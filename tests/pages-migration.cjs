@@ -46,6 +46,28 @@ async function run(){
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
    }
    await page.setViewportSize({width:1280,height:850})
+   if(path.endsWith('immune-cells/index.html')){
+    await page.locator('#injure:enabled').waitFor()
+    assert.equal(await page.locator('#total').innerText(),'20')
+    await page.locator('#injure').click()
+    assert.ok(await page.locator('#injure').isDisabled())
+    await page.locator('#add').click()
+    assert.equal(await page.locator('#total').innerText(),'40')
+    await page.locator('#reset').click()
+    assert.equal(await page.locator('#total').innerText(),'20')
+    await page.locator('#openLessons').click()
+    const tabs=page.locator('#sceneTabs button')
+    assert.equal(await tabs.count(),6)
+    const titles=new Set()
+    for(let i=0;i<6;i++){
+     await tabs.nth(i).click()
+     assert.equal(await tabs.nth(i).getAttribute('aria-pressed'),'true')
+     titles.add(await page.locator('#episodeTitle').innerText())
+    }
+    assert.equal(titles.size,6)
+    await page.locator('#lessonClose').click()
+    assert.equal(await page.locator('#lesson').isVisible(),false)
+   }
    if(path.endsWith('membrane/2d.html')){
     await page.locator('#play').click();assert.match(await page.locator('#play').innerText(),/再生/)
     await page.locator('nav button').nth(1).click()

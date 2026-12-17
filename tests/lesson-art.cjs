@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict')
 
 // The library and page headers share the approved SVGs, including the original scale drawing.
-const cards=['01-cell','02-size','03-protists','04-virus','05-dna','06-membrane','07-protein',
+const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-dna','06-membrane','07-protein',
  '08-pcr','09-drift','10-fuel-cell','11-enzyme','12-leaf-print']
 const pages={
  'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
- 'viruses.html':cards[3],'dna-atlas/':cards[4],'membrane/2d.html':cards[5],
+ 'viruses.html':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
  'cell-lab.html#yeast':'13-yeast-archaea','protist-observe.html#para':'14-paramecium',
  't4-cycle/':'15-t4-cycle','membrane/3d.html':'16-membrane-3d',
  'cell-ai-notes.html':'18-art-review','cell-artwork/':'19-layers',
@@ -40,7 +40,10 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['05-dna','06-membrane','11-enzyme'].map(icon))
+   ['13-immune-cells','05-dna','06-membrane','11-enzyme'].map(icon))
+  await page.fill('#search','食作用 好中球')
+  assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('13-immune-cells'))
+  await page.fill('#search','')
   await require('./external-resources.cjs')(page,prefix)
   for(const [route,stem] of Object.entries(pages)){
    await open(new URL(route,atlas))
@@ -63,6 +66,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'21 SVGs, 12 library cards, filters, 14 lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'22 SVGs, 13 library cards, filters, 14 lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }
