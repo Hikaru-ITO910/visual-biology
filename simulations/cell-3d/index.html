@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#eff7f3">
+ <meta name="description" content="動物細胞・植物細胞・細菌細胞を3Dで回して観察。外側を開く、透かす、小器官だけを見る操作で、細胞内部の立体的な配置を確かめる教材です。">
+ <title>見える3D細胞｜見える生物学</title>
+ <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
+ <meta property="og:type" content="website">
+ <meta property="og:title" content="見える3D細胞｜見える生物学">
+ <meta property="og:description" content="指で回して、細胞の中へ。動物・植物・細菌の立体構造を観察する。">
+ <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
+ <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
+ <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
+ <link rel="stylesheet" href="style.css?v=cell3d1">
+ <script defer src="../dna-atlas/three.min.js"></script>
+ <script type="module" src="viewer.js?v=cell3d1"></script>
+</head>
+<body>
+ <header class="site-header"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" alt="" width="36" height="36"><span>見える生物学</span></a><a href="../cell.html#animal" id="atlasTop">細胞図鑑</a></header>
+ <main>
+  <section class="page-heading"><div><p class="eyebrow">CELL EXPLORER</p><h1>見える<span>3D</span>細胞</h1><p class="intro">回して、細胞の中へ。</p></div><p class="heading-note">形とつながりを<br>好きな角度から観察する</p></section>
+  <div class="cell-tabs" role="tablist" aria-label="細胞の種類">
+   <button role="tab" id="tab-animal" data-cell="animal" aria-selected="true" aria-controls="explorer">動物細胞</button>
+   <button role="tab" id="tab-plant" data-cell="plant" aria-selected="false" aria-controls="explorer" tabindex="-1">植物細胞</button>
+   <button role="tab" id="tab-bacteria" data-cell="bacteria" aria-selected="false" aria-controls="explorer" tabindex="-1">細菌細胞</button>
+  </div>
+  <section id="explorer" class="explorer" role="tabpanel" aria-labelledby="tab-animal">
+   <div class="model-column">
+    <div class="model-toolbar"><h2 id="cellName">動物細胞</h2><div class="toolbar-end"><button id="labelsToggle" aria-pressed="true">番号を表示</button><button id="fullscreen" aria-label="大きく表示">全画面</button></div></div>
+    <div id="stage" class="stage" data-mode="cut" data-cell="animal">
+     <canvas id="scene" tabindex="0" aria-label="動物細胞の3D模型。ドラッグまたは矢印キーで回転できます。"></canvas>
+     <div id="labels" class="labels" role="group" aria-label="模型の部位番号"></div>
+     <div id="loading" class="loading" role="status">立体模型を準備しています…</div>
+     <div class="stage-badge" id="stageBadge">内部を見る</div>
+     <div class="zoom-controls"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button></div>
+     <p class="gesture-hint">1本指で回転 · 2本指で拡大</p>
+    </div>
+    <div class="view-controls"><div class="mode-buttons" role="group" aria-label="細胞の見せ方"><button data-mode="cut" aria-pressed="true">内部を見る</button><button data-mode="outer" aria-pressed="false">外形を見る</button><button data-mode="clear" aria-pressed="false">透かして見る</button></div><button id="resetView">向きを戻す</button></div>
+    <div class="angle-controls" role="group" aria-label="見る方向"><span>見る方向</span><button data-view="front">正面</button><button data-view="side">横</button><button data-view="back">裏側</button><button data-view="top">上</button></div>
+    <p class="model-note" id="modelNote">観察のため、膜の手前側を開いています。</p>
+   </div>
+   <aside class="inspection" aria-label="細胞の部位">
+    <div class="parts-heading"><p class="eyebrow">STRUCTURES</p><h2>何を見つける？</h2><p>図や名前を選んで観察</p></div>
+    <div id="parts" class="parts-list" role="group" aria-label="観察する部位"></div>
+    <section id="detail" class="detail" aria-live="polite"><p class="detail-kicker">観察のヒント</p><h3 id="partName">奥行きを確かめよう</h3><p id="partDescription">指で回すと、手前と奥の位置関係が変わります。気になる構造を選んでみましょう。</p><div class="detail-actions"><button id="isolate" disabled aria-pressed="false">この部位だけを見る</button><button id="clearSelection" hidden>選択を解除</button><a id="detailLink" href="../cell.html#animal" hidden>構造の図解を見る</a></div></section>
+   </aside>
+  </section>
+  <section class="guide"><h2>構造を、立体でつかむ</h2><div class="guide-grid"><p><strong>外形と内部を見比べる</strong>「外形を見る」で細胞を包む形を、「内部を見る」でその中の配置を確かめられます。</p><p><strong>一つの小器官に注目する</strong>部位を選んで「この部位だけを見る」を押すと、小器官の形を大きく回して観察できます。</p><p><strong>図鑑と行き来する</strong>細かな名称や働きを調べるときは、選んだ部位の「構造の図解を見る」から図鑑へ進めます。</p></div></section>
+  <footer><p>学習用の模式模型です。色・数・大きさ・配置は見分けやすく調整しています。小器官の一部も、内部を示すために開いた形で表現しています。</p><div><a id="atlasBottom" href="../cell.html#animal">細胞図鑑へ</a><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料</a></div></footer>
+ </main>
+ <noscript><p class="noscript">3D模型の操作にはJavaScriptが必要です。<a href="../cell.html">細胞図鑑を開く</a></p></noscript>
+</body>
+</html>

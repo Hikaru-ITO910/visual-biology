@@ -99,9 +99,9 @@ function build(back=false){
  const motionName=motionNames[type]
  const motionCallout=$('motionCallout'),motionLink=$('cellMotionLink'),motionLabel=$('cellMotionLabel'),motionRelated=$('cellMotionRelated')
  if(motionCallout)motionCallout.hidden=!!id||isPlate||!motionName
- if(motionLink&&motionName)motionLink.href='cell-motion/#'+type
- if(motionLabel&&motionName)motionLabel.textContent=motionName+'の動きを見る'
- if(motionRelated)motionRelated.href='cell-motion/#'+(motionName?type:'animal')
+ if(motionLink&&motionName)motionLink.href='cell-3d/#'+type
+ if(motionLabel&&motionName)motionLabel.textContent=motionName+'を3Dで観察する'
+ if(motionRelated)motionRelated.href='cell-3d/#'+(motionName?type:'animal')
  let item=organs[id]
  if(isPlate&&id){
   const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}

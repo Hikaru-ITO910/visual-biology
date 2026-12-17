@@ -24,6 +24,7 @@ jobs:
           mkdir -p /tmp/atlas/after
           git archive HEAD | tar -x -C /tmp/atlas/after
           python -m http.server 8765 --directory /tmp/atlas >/tmp/atlas-server.log 2>&1 &
+          node tests/cell-3d-models.cjs
           node tests/cell-direct-check.cjs
           node tests/organism-extension.cjs
           python -m http.server 8766 --directory /tmp/atlas/after >/tmp/pages-root.log 2>&1 &
@@ -33,6 +34,7 @@ jobs:
           node tests/paramecium-motion.cjs http://127.0.0.1:8766/
           node tests/protist-motion.cjs http://127.0.0.1:8766/
           node tests/phage-3d.cjs http://127.0.0.1:8766/
+          node tests/cell-3d.cjs http://127.0.0.1:8766/
       - name: Verify deployed atlas
         if: github.ref == 'refs/heads/main'
         run: |
@@ -48,7 +50,7 @@ jobs:
           node <<'NODE'
           const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
           (async()=>{const b=await chromium.launch(),p=await b.newPage();let ok=false;
-          for(let i=0;i<18;i++){try{const files=['simulations/cell-atlas/cell-illustrations.js','simulations/cell-atlas/data.js','simulations/cell-motion/index.html','simulations/cell-motion/viewer.js','simulations/cell-motion/style.css','simulations/cell-motion/scenes/animal.js','simulations/cell-motion/scenes/plant.js','simulations/cell-motion/scenes/bacteria.js','simulations/cell.html','simulations/cell-atlas/main.js','simulations/cell-atlas/style.css','videos.html','videos.css','library.css','links.html','simulations/cell.js','simulations/protists.js','simulations/protists.html','simulations/para-motion.js','simulations/para-motion.css','simulations/protist-motion.js','simulations/protist-motion.css','simulations/viruses.html','simulations/t4-3d/index.html','simulations/t4-3d/app.js','simulations/t4-3d/cpu.js','simulations/t4-3d/dna.js','simulations/amoeba-motion-model.js','simulations/chlam-motion-model.js','simulations/new-art/amo.svg','simulations/new-art/chlProto.svg','simulations/new-art/para.svg','simulations/cell-extra.js','index.html','google2a3b4432d6f0cd34.html','simulations/protein-atlas/index.html','simulations/protein-atlas/viewer.js','simulations/protein-atlas/hierarchy.js','simulations/protein-atlas/secondary-geometry.js','simulations/protein-atlas/secondary-viewer.js','simulations/protein-atlas/secondary.css','simulations/protein-atlas/fold-geometry.js','simulations/protein-atlas/fold-viewer.js','simulations/protein-atlas/fold.css','simulations/protein-atlas/style.css'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get(process.env.SITE_URL+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
+          for(let i=0;i<18;i++){try{const files=['simulations/cell-3d/index.html','simulations/cell-3d/style.css','simulations/cell-3d/viewer.js','simulations/cell-3d/geometry.js','simulations/cell-3d/software.js','simulations/cell-3d/models/animal.js','simulations/cell-3d/models/plant.js','simulations/cell-3d/models/bacteria.js','simulations/cell-atlas/cell-illustrations.js','simulations/cell-atlas/data.js','simulations/cell-motion/index.html','simulations/cell-motion/viewer.js','simulations/cell-motion/style.css','simulations/cell-motion/scenes/animal.js','simulations/cell-motion/scenes/plant.js','simulations/cell-motion/scenes/bacteria.js','simulations/cell.html','simulations/cell-atlas/main.js','simulations/cell-atlas/style.css','videos.html','videos.css','library.css','links.html','simulations/cell.js','simulations/protists.js','simulations/protists.html','simulations/para-motion.js','simulations/para-motion.css','simulations/protist-motion.js','simulations/protist-motion.css','simulations/viruses.html','simulations/t4-3d/index.html','simulations/t4-3d/app.js','simulations/t4-3d/cpu.js','simulations/t4-3d/dna.js','simulations/amoeba-motion-model.js','simulations/chlam-motion-model.js','simulations/new-art/amo.svg','simulations/new-art/chlProto.svg','simulations/new-art/para.svg','simulations/cell-extra.js','index.html','google2a3b4432d6f0cd34.html','simulations/protein-atlas/index.html','simulations/protein-atlas/viewer.js','simulations/protein-atlas/hierarchy.js','simulations/protein-atlas/secondary-geometry.js','simulations/protein-atlas/secondary-viewer.js','simulations/protein-atlas/secondary.css','simulations/protein-atlas/fold-geometry.js','simulations/protein-atlas/fold-viewer.js','simulations/protein-atlas/fold.css','simulations/protein-atlas/style.css'];const a=await Promise.all(files.map(async f=>{const r=await p.request.get(process.env.SITE_URL+f+'?verify='+Date.now(),{timeout:10000});return r.ok()&&(await r.text()).trim()===fs.readFileSync(f,'utf8').trim()}));if(a.every(Boolean)){ok=true;break}}catch{}await new Promise(r=>setTimeout(r,10000))}assert.ok(ok,'Published code is not current');await b.close()})().catch(e=>{console.error(e);process.exit(1)})
           NODE
           ATLAS_URL="${SITE_URL}simulations/cell.html" node tests/cell-direct-check.cjs
           node tests/organism-extension.cjs
@@ -58,6 +60,7 @@ jobs:
             node tests/paramecium-motion.cjs "$SITE_URL"
             node tests/protist-motion.cjs "$SITE_URL"
             node tests/phage-3d.cjs "$SITE_URL"
+            node tests/cell-3d.cjs "$SITE_URL"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
