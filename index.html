@@ -167,12 +167,13 @@
 </section>
 </main>
 <footer>見える生物学 | Visual Biology<br>© Hikaru Ito</footer><dialog id="modal"><div id="details"></div><form method="dialog"><button>閉じる</button></form></dialog><script>
-const resources=[['生物基礎','細胞の構造','細胞小器官の構造と機能。「動く細胞」で動物細胞・植物細胞・細菌細胞の動きも観察する','cell'],['生物基礎','見える細胞の大きさ','原子から卵黄まで、同じ縮尺で大きさを比べる','scale'],['生物基礎','見える原生生物','7種類の生物を図で観察し、形態・生活環・構造と働きを学ぶ','protist'],['生物基礎','見えるウイルス','T4ファージ（バクテリオファージ）の立体構造を3Dで回して観察。図鑑と感染・増殖の動画でも学ぶ','virus'],['シミュレーション','染色体からDNAへ','クロマチン、ヌクレオソーム、ヒストンをたどり、DNAの二重らせんを3Dで回して塩基対まで観察する','chromatin'],['シミュレーション','流動モザイクモデル','細胞膜のリン脂質二重層と膜タンパク質の動きを2D・3Dで観察する','lipid'],['生物','見えるタンパク質','一次構造から四次構造をたどり、アミラーゼ・ヘモグロビンの実際の立体構造を回して観察する','protein'],['生物','PCR法の仕組み','DNAの増幅過程','dna'],['実験・探究','ビーズで学ぶ遺伝的浮動','遺伝子頻度の世代変化','drift'],['実験・探究','発電菌と微生物燃料電池','微生物による発電','battery'],['シミュレーション','酵素反応速度','基質濃度と反応速度','enzyme'],['国際交流','Leaf Printing — 葉拓','英語による植物の授業','leaf']];
+const resources=[['生物基礎','細胞の構造','細胞小器官の構造と機能。「動く細胞」で動物細胞・植物細胞・細菌細胞の動きも観察する','cell'],['生物基礎','見える細胞の大きさ','原子から卵黄まで、同じ縮尺で大きさを比べる','scale'],['生物基礎','見える原生生物','7種類の生物を図で観察し、形態・生活環・構造と働きを学ぶ','protist'],['生物基礎','見えるウイルス','T4ファージ（バクテリオファージ）の立体構造を3Dで回して観察。図鑑と感染・増殖の動画でも学ぶ','virus'],['生物基礎','見える免疫細胞','細菌が傷口から入ると、食細胞はどう動く？ 炎症、食作用、抗原提示を観察する','immune','シミュレーション 自然免疫 生体防御 白血球 好中球 遊走 マクロファージ 樹状細胞 サイトカイン 血管 リンパ管 リンパ節 T細胞 膿 うみ 抗原提示 アポトーシス 皮膚 活性酸素 貪食'],['シミュレーション','染色体からDNAへ','クロマチン、ヌクレオソーム、ヒストンをたどり、DNAの二重らせんを3Dで回して塩基対まで観察する','chromatin'],['シミュレーション','流動モザイクモデル','細胞膜のリン脂質二重層と膜タンパク質の動きを2D・3Dで観察する','lipid'],['生物','見えるタンパク質','一次構造から四次構造をたどり、アミラーゼ・ヘモグロビンの実際の立体構造を回して観察する','protein'],['生物','PCR法の仕組み','DNAの増幅過程','dna'],['実験・探究','ビーズで学ぶ遺伝的浮動','遺伝子頻度の世代変化','drift'],['実験・探究','発電菌と微生物燃料電池','微生物による発電','battery'],['シミュレーション','酵素反応速度','基質濃度と反応速度','enzyme'],['国際交流','Leaf Printing — 葉拓','英語による植物の授業','leaf']];
 const art={
   cell:'01-cell.svg',
   scale:'02-size.svg',
   protist:'03-protists.svg',
   virus:'04-virus.svg',
+  immune:'13-immune-cells.svg',
   chromatin:'05-dna.svg',
   lipid:'06-membrane.svg',
   protein:'07-protein.svg',
@@ -187,6 +188,7 @@ const routes={
  scale:[['大きさを比べる →','cell-size.html?v=rib3']],
  protist:[['図鑑を開く →','protists.html?v=para36']],
  virus:[['3Dで観察する','t4-3d/'],['図鑑を開く →','viruses.html?v=t4cycle1'],['動画を見る（50秒）','t4-cycle/']],
+ immune:[['操作してみる →','immune-cells/'],['場面別に見る','immune-cells/#scenes'],['動画を見る（70秒）','immune-cells/skin-defense.mp4']],
  chromatin:[['染色体からたどる →','dna-atlas/']],
  lipid:[['2Dで観察 →','membrane/2d.html'],['3Dで観察 →','membrane/3d.html']],
  protein:[['構造を観察する →','protein-atlas/']]
@@ -239,7 +241,7 @@ function render(){
   b.setAttribute('aria-pressed',String(on))
  }
  byId('filters').hidden=!externalOnly
- const local=resources.filter(r=>(cat==='すべて'||cat===r[0])&&matches(r.join(' ')))
+ const local=resources.filter(r=>(cat==='すべて'||cat===r[0]||(cat==='シミュレーション'&&r[3]==='immune'))&&matches(r.join(' ')))
  cards.replaceChildren(...local.map(localCard))
  cards.hidden=!local.length
  let count=0

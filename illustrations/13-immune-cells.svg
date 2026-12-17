@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="細菌を包み込むマクロファージと好中球、樹状細胞">
+<title>見える免疫細胞</title>
+<g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#ffe296" d="M60 29C54 24 56 16 45 16S34 25 26 25C15 24 9 30 11 41C13 50 4 53 7 62C10 70 19 67 24 76C30 87 39 78 47 81C60 86 65 78 63 70C62 63 71 62 71 55C71 50 67 48 63 52C55 60 45 56 45 47C45 38 55 33 65 39C71 42 74 36 70 33C67 30 63 32 60 29Z"/>
+  <path fill="#c7b3e4" d="M37 39C41 45 33 47 36 53C38 57 44 57 43 62C42 68 33 69 27 64C18 57 19 41 28 37C32 35 35 36 37 39Z"/>
+  <g fill="#f19b90" stroke="#a36158">
+    <rect x="50" y="43" width="15" height="7" rx="3.5" transform="rotate(-22 57.5 46.5)"/>
+    <rect x="66" y="14" width="14" height="7" rx="3.5" transform="rotate(29 73 17.5)"/>
+  </g>
+  <path fill="#f5d3df" d="M86 31C92 21 111 24 112 39C115 50 100 61 89 53C80 50 79 38 86 31Z"/>
+  <path stroke="#705c94" stroke-width="3.8" d="M91 39Q96 48 101 45L104 38"/>
+  <g fill="#ad99d5" stroke="#755f92" stroke-width="1.5">
+    <ellipse cx="91" cy="38" rx="4" ry="5"/><ellipse cx="98" cy="47" rx="5" ry="3.7"/><ellipse cx="104" cy="37" rx="4" ry="5" transform="rotate(-24 104 37)"/>
+  </g>
+  <path fill="#a9dfab" d="M79 55Q89 70 94 61L99 56Q95 70 104 68L115 65Q99 76 108 80L112 84Q93 77 95 88L96 94Q89 78 81 87L75 92Q84 78 74 78L66 77Q84 73 78 67L73 61Q87 70 79 55Z"/>
+  <ellipse fill="#c7b3e4" cx="90" cy="74" rx="6.4" ry="5.5" transform="rotate(-30 90 74)"/>
+</g></svg>

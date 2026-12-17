@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9fdfc">
+<title>見える免疫細胞｜見える生物学</title>
+<meta name="description" content="皮膚に傷ができると、細菌はどこから入り、食細胞はどう動くのか。マクロファージ、好中球、樹状細胞の食作用や炎症、リンパ節での抗原提示を観察できる高校生物のシミュレーションです。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/immune-cells/">
+<link rel="icon" href="../../illustrations/13-immune-cells.svg" type="image/svg+xml">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/immune-cells/">
+<meta property="og:title" content="見える免疫細胞｜見える生物学">
+<meta property="og:description" content="皮膚の傷から細菌が入ったとき、3種類の食細胞はどう動くのか。炎症、食作用、抗原提示の様子を観察しよう。">
+<meta property="og:image" content="https://mieru-biology.github.io/simulations/immune-cells/assets/macrophage-action.webp">
+<style>
+:root{color-scheme:light;--ink:#143e49;--teal:#007f7a;--mute:#4e6b74;--edge:#d7e6e7;--paper:#fcfefe;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic Medium",Meiryo,"Noto Sans CJK JP",sans-serif;color:var(--ink);font-synthesis:none}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0}
+button,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.48em;cursor:pointer;background:none;border:none;color:inherit;font-weight:600;white-space:nowrap;border-radius:12px;transition:background .18s,color .18s,transform .18s}
+button:active{transform:scale(.96)}
+button:hover{background:#e7f5f3}
+button:disabled{opacity:.43;cursor:default;transform:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ee961f;outline-offset:3px}
+svg{vertical-align:middle;display:inline-block;flex-shrink:0}
+.ico{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#app{height:100vh;height:100dvh;min-height:535px;display:flex;flex-direction:column;background:white}
+header,.controls,.brand,.tools,#numbers,.counter,#legend,.actions,.dialogHead{display:flex;align-items:center}
+header{padding:calc(11px + env(safe-area-inset-top)) 3% 11px;justify-content:space-between;gap:20px;background:#fff;border-bottom:1px solid var(--edge)}
+.brand{gap:11px}#icon{width:39px;height:39px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,1.75vw,31px);letter-spacing:.04em;white-space:nowrap}
+#numbers{gap:0;justify-content:center;flex:1;max-width:760px}
+.counter{flex:1;flex-direction:column;font-size:14px;font-weight:600;color:#46636d;white-space:nowrap;line-height:1.2;gap:5px;min-width:68px}
+.counter+.counter{border-left:1px solid #e2ebea}
+.counter b{font-variant-numeric:tabular-nums;font-size:clamp(23px,1.85vw,32px);line-height:1.1;color:#173e49}
+#outside{color:#276588}#inside{color:#b2473e}#eating{color:#915d1e}#done{color:#007969}
+.tools{gap:8px;justify-content:center}
+.tools button{border:1px solid #d4e4e4;border-radius:12px;padding:0;width:45px;height:45px;font-weight:600}
+.headtools #help{width:auto;min-width:40px;padding:0 10px;border-color:transparent;font-size:14px}
+#scene{flex:1;position:relative;overflow:hidden;isolation:isolate;min-height:228px;background:#fff6f0}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#loading{position:absolute;inset:42% 5% auto;text-align:center;color:var(--mute);line-height:1.7}
+#focus{position:absolute;inset:14px 3% auto;display:flex;align-items:center;justify-content:space-between}
+#zoomName{font-size:20px;letter-spacing:.02em}
+#closeZoom{border:1px solid var(--edge);height:41px;background:#fff;padding:0 14px;font-size:15px}
+#zoomNote{position:absolute;bottom:11px;left:5%;right:5%;text-align:center;font-weight:500;color:#304f55;line-height:1.52}
+[hidden]{display:none!important}
+#legend{justify-content:center;gap:clamp(11px,2.7vw,60px);padding:4px 1.5%;background:#fffcf8;border-top:1px solid #f5e8df}
+#legend button{padding:4px 10px;gap:6px;letter-spacing:.025em;color:#143d47;font-size:clamp(15px,1.16vw,20px);height:48px}
+#legend img{width:36px;height:36px;object-fit:contain}
+#legend button:nth-child(2) img{width:32px;height:32px}
+#legend .ico{color:#4a7277;width:16px;height:16px}
+#legend button[aria-pressed=true]{background:#e2f3ef}
+footer{position:relative;z-index:2;background:#fff;border-top:1px solid var(--edge);padding:15px 3% max(16px,env(safe-area-inset-bottom))}
+.controls{margin:auto;max-width:1900px;gap:clamp(19px,2.7vw,64px)}
+.actions{gap:12px}
+.actions button{height:56px;padding:0 clamp(16px,1.55vw,32px);border-radius:15px;letter-spacing:.015em;font-weight:700;font-size:clamp(16px,1.2vw,21px);color:#fff;box-shadow:0 3px 0 #005e5c}
+.actions .ico{width:24px;height:24px}
+#injure{background:#bb493b;box-shadow:0 3px 0 #97372d}
+#injure:hover{background:#a63c30}
+#injure:disabled{opacity:1;color:#984034;box-shadow:inset 0 0 0 1px #f1c6bc;background:#fff2ec}
+#add{background:#007d75}#add:hover{background:#026c66}
+#add b{border-radius:8px;font-size:.88em;padding:3px 7px;background:#ffffff27}
+#caption{flex:1;line-height:1.5;font-size:clamp(15px,1.14vw,20px);color:#35565c}
+#caption strong{display:block;font-size:1.08em;color:var(--teal)}
+#speed{width:68px;font-variant-numeric:tabular-nums}
+#guide{width:min(570px,92vw);max-height:87vh;max-height:87dvh;overscroll-behavior:contain;color:var(--ink);border:0;border-radius:21px;padding:24px 30px 28px;box-shadow:0 20px 90px #0a425647}
+#guide::backdrop{background:#12343f73}.dialogHead{justify-content:space-between;margin-bottom:11px;gap:6px}
+#guide h2{font-size:22px}#guide h3{font-size:17px;color:#00776f;margin:17px 0 6px}#guide p{font-size:16px;line-height:1.72}#guide .small{font-size:14px;color:var(--mute);margin-top:14px}
+#guide button{padding:9px}#guide a{color:var(--teal)}
+#samples{display:flex;justify-content:space-around;align-items:flex-end;margin:11px 0}
+figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{width:min(94px,21vw);display:block;margin:auto auto 6px}figure:nth-child(2) img{width:min(83px,19vw)}
+@media(max-width:1080px){
+ header{gap:14px;padding-inline:2%}.tools{gap:6px}.tools button{width:41px;height:41px}
+ #icon{width:33px;height:33px}.brand{gap:6px}.headtools #help{padding:0 5px}.headtools #help span{display:none}
+ #caption{font-size:14px}.controls{gap:15px}.actions{gap:9px}.actions button{height:50px;padding-inline:13px;font-size:15px}.actions .ico{width:21px;height:21px}
+ footer{padding-inline:2%}
+}
+@media(max-width:920px) and (min-height:511px){
+ header{flex-wrap:wrap;row-gap:7px;padding:calc(6px + env(safe-area-inset-top)) 3.7% 9px}
+ .headtools #help span{display:inline}
+ #numbers{flex:1 0 100%;max-width:none;order:3;justify-content:space-between;padding-top:9px;border-top:1px solid #ebefef}
+ .counter{min-width:0;font-size:13px;gap:3px}.counter b{font-size:21px}
+ .controls{display:grid;grid-template-columns:1fr auto;gap:10px 12px}
+ #caption{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;min-height:29px}
+ #caption strong{white-space:nowrap}footer{padding:9px 3.4% max(14px,env(safe-area-inset-bottom))}
+ .actions button{flex:auto}
+}
+@media(max-width:620px) and (min-height:511px){
+ #icon{width:30px;height:30px}h1{font-size:19px}header{gap:6px}
+ .headtools button{height:35px;width:35px}.headtools #help{gap:4px;font-size:13px}
+ #numbers{padding-top:7px}.counter{font-size:12px}.counter b{font-size:20px}
+ #legend{justify-content:space-evenly;padding:3px 0;gap:0}
+ #legend button{font-size:14px;height:40px;letter-spacing:0;gap:3px;padding:3px 2px}
+ #legend img{width:27px;height:27px}#legend button:nth-child(2) img{width:24px;height:24px}
+ #legend .ico{width:13px;height:13px}
+ .controls{display:flex;flex-wrap:wrap;gap:12px 9px}
+ .actions{width:100%;gap:9px}
+ .actions button{padding-inline:7px;font-size:15px;height:45px;border-radius:12px;gap:5px}
+ #caption{display:block;font-size:13px;line-height:1.42;min-height:56px;flex:1}
+ #caption strong{font-size:14px;margin-bottom:1px}
+ footer{padding-top:11px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .tools{gap:5px}.controls .tools button{width:36px;height:40px}.controls .tools #speed{width:53px;font-size:14px}
+ #zoomName{font-size:18px}#closeZoom{height:35px;padding-inline:9px;font-size:14px}#zoomNote{font-size:14px;line-height:1.45}
+ #guide{padding:20px}#guide h2{font-size:19px}#guide p{font-size:15px}
+}
+@media(max-width:373px){
+ #legend .ico,.actions .ico,.headtools #help span{display:none}
+ #legend button{font-size:13px}.actions button{font-size:14px}
+ .counter{font-size:11px}#caption{font-size:12px}
+}
+@media(max-height:510px){
+ #app{min-height:313px}#scene{min-height:163px}
+ header{gap:7px;padding:4px 2%}h1{font-size:16px}#icon{width:26px;height:26px}
+ #numbers{gap:0}.counter{font-size:11px;min-width:0;gap:1px}.counter b{font-size:16px}
+ .tools button{height:33px;width:34px;border-radius:10px}.tools{gap:4px}
+ #speed{width:49px;font-size:13px}.actions{gap:7px}.actions button{font-size:14px;height:37px;border-radius:11px;padding-inline:10px}
+ .actions .ico,.headtools #help span{display:none}.controls{gap:11px}#caption{font-size:12px;line-height:1.3}
+ #caption strong{font-size:13px}footer{padding:6px max(2%,env(safe-area-inset-right)) 8px max(2%,env(safe-area-inset-left))}
+ #legend{padding:0}#legend button{height:33px;font-size:13px;padding:1px 4px}
+ #legend img,#legend button:nth-child(2) img{width:24px;height:24px}
+ #focus{top:4px}#zoomName{font-size:15px}#closeZoom{font-size:13px;height:31px}#zoomNote{font-size:13px;bottom:4px}
+}
+@media(max-width:700px) and (max-height:510px){#caption,#icon{display:none}.controls{justify-content:space-between}h1{font-size:14px}.counter{font-size:10px}.headtools #help{min-width:31px}.actions button{font-size:13px;padding-inline:5px}}
+@media(max-width:500px) and (max-height:510px){header{flex-wrap:wrap}#numbers{order:3;flex-basis:100%}#app{min-height:422px}.controls{flex-wrap:wrap;justify-content:center}.actions{width:100%}.actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#openLessons{width:auto;gap:5px;font-size:14px;color:#126864;padding:0 12px;border:1px solid #add6cb;background:#f2faf7}
+#openLessons:hover{background:#e3f5ef}
+#injure:disabled{font-variant-numeric:tabular-nums;font-size:clamp(14px,1.11vw,18px);padding-inline:14px}
+#injure:disabled .ico{width:19px}
+#injure{transition:transform .18s}
+#lesson{border:0;border-radius:22px;max-width:96vw;width:min(715px,94vw);max-height:93dvh;padding:21px 25px;color:var(--ink);margin:auto;box-shadow:0 20px 90px #0a425647}
+#lesson::backdrop{background:#0f303fc2}
+#lesson .dialogHead{margin-bottom:14px}#lesson h2{font-size:21px}
+#lessonClose{background:#edf5f4;width:36px;height:36px}
+#episodeArt{position:relative;border-radius:12px;width:100%;height:auto;aspect-ratio:864/418}
+#sceneTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+#sceneTabs button,.replayBar button{border:1px solid #cfdfdd;font-size:14px;background:#fff;padding:8px 7px;border-radius:9px}
+#sceneTabs button[aria-pressed=true]{color:white;background:#08756d;border-color:#08756d}
+.replayBar{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+.replayBar input{flex:1;min-width:25px;accent-color:var(--teal)}
+.replayBar button{padding-inline:12px}#lessonPlay{min-width:82px}
+#episodeNote{font-size:16px;line-height:1.65;min-height:4.95em}
+#lesson .dialogHead{position:sticky;top:-22px;padding:5px 0;background:white;z-index:3}
+#zoomNote{background:#fffaf3de;border-radius:12px;padding:2px 6px;margin:auto;width:fit-content;max-width:94%}
+@media(max-width:1050px){#injure:disabled{font-size:14px;padding-inline:10px}#openLessons{font-size:13px;padding:0 8px}}
+@media(max-width:720px){.headtools #help span,#injure:disabled .ico{display:none}#openLessons{font-size:13px;padding:0 8px;gap:3px}#lesson{padding:13px 14px;border-radius:15px}#lesson h2{font-size:17px}#episodeNote{font-size:14px}#lesson .dialogHead{top:-14px}#sceneTabs button,.replayBar button{font-size:13px;padding:8px 2px}#lessonPlay{min-width:62px}.replayBar{gap:9px}.replayBar button{padding-inline:7px}#injure:disabled{padding-inline:6px;font-size:14px}}
+@media(max-width:396px){#openLessons .ico{display:none}.headtools{gap:3px}.headtools #help{min-width:28px}.brand h1{font-size:17px}}
+@media(max-height:510px){#lesson{width:min(95vw,750px);padding:8px 14px}#lesson[open]{display:grid;grid-template-columns:55% 1fr;column-gap:16px;align-items:center}#lesson .dialogHead{grid-column:1/-1;top:-10px;margin:0}#lesson h2{font-size:17px}#sceneTabs{grid-column:2;grid-row:2;align-self:start;gap:4px;margin:0;grid-template-columns:repeat(2,1fr)}#episodeArt{grid-column:1;grid-row:2}#episodeNote{font-size:12px;line-height:1.45;grid-column:2;grid-row:2/4;align-self:end;margin:0 0 5px}#sceneTabs button,.replayBar button{font-size:12px;padding:5px 4px}.replayBar{grid-column:1;grid-row:3;margin:4px 0}#injure:disabled{padding-inline:6px;font-size:13px}#openLessons .ico{display:none}}
+.back-to-library{display:inline-flex;align-items:center;color:var(--teal);border-radius:12px;text-decoration:none;min-height:38px}
+.back-to-library:hover,.back-to-library:focus-visible{background:#e1f5f2;outline:2px solid var(--teal)}
+.back-to-library:before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
+@media(max-width:640px){.back-to-library #icon{width:23px;height:27px}.back-to-library:before{width:6px;height:6px;margin-left:3px}}
+@media(max-width:360px){.back-to-library #icon{width:18px}.headtools #help{padding-inline:1px}header{padding-inline:2%}.brand{gap:4px}}
+@media(max-width:700px) and (max-height:510px){.back-to-library{min-width:28px;min-height:33px;justify-content:center}.back-to-library:before{width:9px;height:9px}}
+@media(min-width:501px) and (max-width:570px) and (max-height:510px){#openLessons .ico{display:none}.headtools #help{padding-inline:1px}.brand{gap:0}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 0 1 6 .25c0 2.2-3 2.3-3 4.2M12 17v-.2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="i-small" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="i-start" viewBox="0 0 24 24"><g transform="rotate(-40 10 13)"><rect x="1.8" y="8.3" width="16.3" height="9.2" rx="4.6"/><path d="M7 11.7v.1m5 2v.1m-6-6V6m6 1.7V6M6 18v1.7m6-1.7v1.7"/></g><path d="M19 2v6m-3-3h6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="5.5" y="4" width="4.4" height="16" rx="1.4"/><rect x="14" y="4" width="4.4" height="16" rx="1.4"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.5l12 7.5-12 7.5z" fill="currentColor"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.8 5v5H9M4 10a8.4 8.4 0 1 1 .6 6.1"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+
+<symbol id="i-bandage" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="1" y="7" width="22" height="10" rx="4"/><rect x="9" y="9.5" width="6" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M5 11h.1M5 13.5h.1M19 11h.1M19 13.5h.1"/></g></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M2 9h6l-1 4 2 3H2m20-7h-6l1 4-2 3h7M12 3v3M6 3l2 3m10-3-2 3"/></symbol>
+</defs></svg>
+<div id="app">
+<header>
+
+<div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><svg id="icon" viewBox="0 0 44 44" aria-hidden="true"><path fill="#0c8881" d="M20 3c5-1 6 4 10 4 6 0 11 4 10 10-1 4-4 6-2 10 2 7-3 12-10 11-5-1-7 4-13 2-5-1-4-6-8-8-5-2-7-9-3-14 3-3 0-8 6-11 4-2 6-1 10-4Z"/><path fill="#c9f3dd" d="M16 11c7-4 17 1 16 9-1 10-8 14-16 11-9-4-9-16 0-20Z"/><path fill="#0a7774" d="M16 16c5-5 13-2 12 3 0 4-4 3-6 5-2 3-6 4-8 0-1-3 0-6 2-8Z"/><circle cx="31" cy="30" r="2.3" fill="#fff4b8"/><circle cx="12" cy="10" r="1.6" fill="white"/></svg></a>
+<h1>見える免疫細胞</h1></div>
+<div id="numbers" aria-label="細菌の数">
+<div class="counter">細菌の総数<b id="total">20</b></div>
+<div class="counter">体外<b id="outside">20</b></div>
+<div class="counter">体内<b id="inside">0</b></div>
+<div class="counter">食作用中<b id="eating">0</b></div>
+<div class="counter">分解済み<b id="done">0</b></div>
+</div>
+<div class="tools headtools">
+<button id="openLessons" aria-label="場面別に見る"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h17M3 11h8M3 17h6"/><path d="m15 10 7 5-7 5Z" fill="currentColor" stroke="none"/></svg>場面別</button>
+<button id="help" aria-label="使い方"><svg class="ico"><use href="#i-help"/></svg><span>使い方</span></button>
+<button id="expand" aria-label="全画面で表示" title="全画面で表示"><svg class="ico"><use href="#i-full"/></svg></button>
+</div>
+</header>
+<main id="scene" aria-label="角質層と食細胞による生体防御">
+<canvas id="front" aria-label="傷口からの細菌の侵入、炎症、好中球の移動、樹状細胞の抗原提示、死細胞の処理と膿の形成"></canvas>
+<p id="loading" role="status">細胞を読み込んでいます…</p>
+<div id="focus" hidden><h2 id="zoomName"></h2>
+<button id="closeZoom"><svg class="ico"><use href="#i-close"/></svg>全体に戻る</button></div>
+<p id="zoomNote" hidden></p>
+</main>
+<div id="legend" role="group" aria-label="拡大したい食細胞を選択"></div>
+<footer>
+<div class="controls">
+<div class="actions">
+<button id="injure" disabled><svg class="ico"><use href="#i-bandage"/></svg><span>ケガをした！</span></button>
+<button id="add" aria-label="さらに細菌を追加（20個）" disabled><svg class="ico"><use href="#i-start"/></svg>さらに細菌を追加<b>+20</b></button>
+</div>
+<div id="caption" role="status"><strong>皮膚のバリア</strong><span>角質層が細菌の侵入を防いでいます。</span></div>
+<div class="tools">
+<button id="play" title="一時停止" aria-label="一時停止" disabled><svg class="ico"><use href="#i-pause"/></svg></button>
+<button id="speed" title="再生速度を変更" aria-label="再生速度を変更、現在1倍">1×</button>
+<button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg class="ico"><use href="#i-reset"/></svg></button>
+</div>
+</div>
+</footer>
+<dialog id="lesson" aria-labelledby="episodeTitle">
+<div class="dialogHead"><h2 id="episodeTitle"></h2><button id="lessonClose" aria-label="場面別の観察を閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<div id="sceneTabs" role="group" aria-label="場面を選択"></div>
+<canvas width="864" height="418" id="episodeArt" aria-label="選んだ場面の拡大アニメーション"></canvas>
+<div class="replayBar"><button id="lessonPlay">一時停止</button><input id="lessonRange" type="range" min="0" max="10" step="0.01" value="0" aria-label="場面の再生位置"><button id="lessonAgain">最初から</button></div>
+<p id="episodeNote"></p>
+</dialog>
+<dialog id="guide" aria-labelledby="helpTitle">
+<div class="dialogHead"><h2 id="helpTitle">傷口で何が起こる？</h2><button aria-label="閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<p>「ケガをした！」を押すと、傷口から青緑色の細菌が入ります。傷口はこの教材の時計で30秒後に閉じます。「さらに細菌を追加」で体外の細菌を20個ずつ増やし、傷口が開いているときと閉じた後を比べてみましょう。</p>
+<h3>観察したい場面を選ぶ</h3>
+<p>「場面別」を開くと、全体の動きが一時停止します。6つの場面を拡大して繰り返し観察できます。下のスライダーを動かすと、好きな位置で止められます。</p>
+<div id="samples"></div>
+<p>全体の画面では、細胞か名前を押すと拡大できます。右上に現れるリンパ節や、膿の部分も押してみましょう。「1×」を1回押すと半分の速さになります。</p>
+<h3>炎症が起きると血管はどう変わる？</h3>
+<p>細菌を感知したマクロファージは、オレンジ色の粒で示したサイトカインを分泌します。さまざまな物質の働きで血管が広がり、血流が増えて傷の周りが赤く見えます。血管の壁に付着した好中球が、内皮細胞の間を通って組織へ出る様子を観察しましょう。</p>
+<h3>樹状細胞が運ぶものは？</h3>
+<p>取り込んだ細菌のたんぱく質に由来する抗原の断片を、ピンク色の印で表しています。樹状細胞は抗原の断片をMHC分子に載せてリンパ管を移動し、リンパ節でT細胞に抗原を提示します。</p>
+<h3>細菌を分解した好中球はどうなる？</h3>
+<p>好中球は活性酸素や酵素などを使って細菌を殺し、分解します。この過程で好中球自身が傷つくこともあります。食作用の後にアポトーシスと呼ばれる細胞死が進むことがあり、死んだ好中球はマクロファージに取り込まれます。死んだ好中球や組織の残骸などが体液とともにたまると、膿になります。</p>
+<p class="small">「体外」には傷口を通過中の細菌を、「体内」には侵入してまだ捕まっていない細菌を数えます。「食作用中」は取り込み始めてから分解が終わるまでの細菌の数です。</p>
+<p class="small">授業用の模式図です。細胞の色や大きさ、数、皮膚や血管の構造を簡略化し、異なる時間スケールで起きる反応を重ねています。傷が閉じるまでの30秒は教材上の設定です。オレンジ色の粒はケモカインを含む複数のサイトカインをまとめた表現です。実際にはほかの細胞も炎症に関わり、すべての細菌が侵入したり、必ず分解されたりするとは限りません。</p>
+<p class="small">参考資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4188125/" target="_blank" rel="noopener">マクロファージとサイトカイン</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556083/" target="_blank" rel="noopener">好中球の移動</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5371643/" target="_blank" rel="noopener">好中球の核</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556043/" target="_blank" rel="noopener">食作用</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/17850487/" target="_blank" rel="noopener">樹状細胞</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6741525/" target="_blank" rel="noopener">内皮細胞の接合</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK27118/" target="_blank" rel="noopener">抗原提示</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/12935311/" target="_blank" rel="noopener">好中球の死と除去</a> ／ <a href="https://my.clevelandclinic.org/health/symptoms/pus" target="_blank" rel="noopener">膿</a></p>
+</dialog>
+</div>
+<script src="app.js"></script></body></html>
