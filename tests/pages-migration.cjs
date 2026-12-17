@@ -7,6 +7,8 @@ const base=new URL(process.argv[2]||'http://127.0.0.1:8766/')
 const canonicalRoot='https://mieru-biology.github.io/'
 // Google ownership files are served verbatim and are not sitemap pages.
 const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>p.endsWith('.html')&&!p.startsWith('tests/')&&!/^google[0-9a-f]+\.html$/i.test(p))
+// Redirect pages remain covered by HTTP and browser checks, but only their targets belong in the sitemap.
+const redirects=new Map([['simulations/cell-motion/index.html','simulations/cell-3d/']])
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
  const api=await request.newContext({timeout:20000})
@@ -19,7 +21,7 @@ async function run(){
   assert.ok(robots.ok())
   assert.ok((await robots.text()).includes('Sitemap: '+canonicalRoot+'sitemap.xml'))
   const urls=Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort()
-  assert.deepEqual(urls,pages.map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
+  assert.deepEqual(urls,pages.filter(p=>!redirects.has(p)).map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
   for(let i=0;i<files.length;i+=8){
    await Promise.all(files.slice(i,i+8).map(async p=>{
     const r=await api.get(new URL(p,base).href)
@@ -36,7 +38,9 @@ async function run(){
    const route=path.replace(/index\.html$/,'')+(path.endsWith('cell-lab.html')?'#yeast':'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
-   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+path.replace(/index\.html$/,''))
+   const target=redirects.get(path)
+   if(target)await page.waitForURL(new URL(target+'#animal',base).href)
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.ok(await page.title())
    const bad=await page.locator('img:visible').evaluateAll(async imgs=>{const bad=[];for(const i of imgs){if(i.currentSrc&&new URL(i.currentSrc,location.href).origin===location.origin){try{await i.decode()}catch{bad.push(i.currentSrc)}}}return bad})
