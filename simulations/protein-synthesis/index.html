@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9faf7">
+<title>タンパク質合成｜見える生物学</title>
+<meta name="description" content="アミノ酸のペプチド結合からリボソームでの翻訳、ユビキチンの折りたたみまでを、動く分子模型で観察しよう。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/protein-synthesis/">
+<link rel="stylesheet" href="style.css?v=light1">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="logo" viewBox="0 0 40 40">
+<path d="m9 9 12 11-12 11m12-11 11-11m-11 11 11 11" stroke="#315e49" stroke-width="3.4" stroke-linecap="round"/>
+<g fill="#315e49"><circle cx="8.5" cy="8.5" r="6"/><circle cx="8.5" cy="31.5" r="5"/><circle cx="20.5" cy="20" r="6.5"/><circle cx="32" cy="8.5" r="4.4"/></g><circle cx="32" cy="31.5" r="5.5" fill="#739d84"/>
+</symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.25 9a2.85 2.85 0 1 1 4.1 2.4q-1.35.7-1.35 2.3M12 17v.1"/></symbol>
+<symbol id="quiz" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 13l3 3 5-6"/></symbol>
+<symbol id="atom" viewBox="0 0 24 24"><g><circle cx="11" cy="12" r="4"/><circle cx="5" cy="4" r="2.4"/><circle cx="19.5" cy="7" r="2.4"/><circle cx="5" cy="20" r="2.4"/><path d="m7 6 1.5 2.6m6.3 1.5L17 8m-8.5 7L7 18"/></g></symbol>
+<symbol id="formula" viewBox="0 0 24 24"><path d="M3 8.3 10 4l7 4.3v8L10 20l-7-3.7zM17 8l5-3M10 7l4.2 2.5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12s4-7.3 10.5-7.3S22.5 12 22.5 12s-4 7.3-10.5 7.3S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M19 5v14L8 12z"/><path stroke-width="2.5" d="M5 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.9Q6.5 3 8.4 4L20 11q1.6 1 0 2L8.4 20Q6.5 21 6.5 19.1Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5.5v13m8-13v13" stroke-width="4.4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9a9 9 0 1 1 .1 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+<header><div class="wrap head">
+<a href="https://mieru-biology.github.io/#library" class="brand"><svg width="35" height="35" aria-hidden="true"><use href="#logo"/></svg>見える生物学</a>
+<div class="headerBtns"><button class="guide" id="help"><svg class="ico"><use href="#question"/></svg>使い方</button><button class="quiz" id="quizBtn"><svg class="ico"><use href="#quiz"/></svg>確認問題</button></div>
+</div></header>
+<main class="wrap">
+<div class="headline"><div><h1>タンパク質合成</h1><p>アミノ酸から立体構造まで</p></div><a class="related" href="https://mieru-biology.github.io/simulations/protein-atlas/">タンパク質の構造も観察する</a></div>
+<article id="player" aria-label="タンパク質合成のアニメーション">
+<nav id="chapters" aria-label="観察する場面">
+<button data-jump="0"><b>1</b><span>アミノ酸</span></button>
+<button data-jump="6"><b>2</b><span>脱水縮合</span></button>
+<button data-jump="26"><b>3</b><span>翻訳<span class="long">と鎖の伸長</span></span></button>
+<button data-jump="59"><b>4</b><span>折りたたみ</span></button>
+<button data-jump="73"><b>5</b><span>加水分解</span></button>
+</nav>
+<section id="stage">
+<div id="dust" aria-hidden="true"></div>
+<div class="toolbar">
+  <div id="modes" class="modes" role="group" aria-label="表示方法">
+   <button id="mode0"><svg class="ico"><use href="#atom"/></svg><span>球棒模型</span></button>
+   <button id="mode1"><svg class="ico"><use href="#formula"/></svg><span>構造式</span></button>
+  </div>
+  <button id="labels" aria-pressed="true"><svg class="ico"><use href="#eye"/></svg>ラベル<i></i></button>
+</div>
+<div id="visual">
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 395" role="img" aria-label="グリシンとアラニンの分子模型"></svg>
+<canvas id="fold" hidden aria-label="ユビキチンの立体構造。ドラッグで回転"></canvas>
+</div>
+<div id="legend"></div>
+</section>
+<section class="caption"><div id="caption" aria-live="polite"></div></section>
+<section class="transport" aria-label="再生コントロール">
+<div class="navkeys">
+<button id="prevBtn" title="一つ前の動き" aria-label="一つ前の動き"><svg class="ico"><use href="#prev"/></svg></button>
+<button id="playBtn" title="再生" aria-label="再生"><svg class="ico"><use href="#play"/></svg></button>
+<button id="nextBtn" title="一つ先の動き" aria-label="一つ先の動き"><svg class="ico"><use href="#prev"/></svg></button>
+</div>
+<time id="now">0:00</time>
+<div class="seek"><div class="track"><div id="played"></div><span id="ticks"></span></div>
+<input type="range" id="progress" min="0" max="83" step="0.05" value="0" aria-label="再生位置">
+</div><time id="total">1:23</time>
+<div class="right">
+<div class="speed"><select id="speed" aria-label="再生速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><svg class="ico"><use href="#chev"/></svg></div>
+<button id="restart" title="最初に戻す" aria-label="最初に戻す"><svg class="ico"><use href="#reset"/></svg></button>
+<button id="full" title="全画面" aria-label="全画面"><svg class="ico"><use href="#expand"/></svg></button>
+</div></section>
+</article>
+<details id="notes"><summary><svg class="ico"><use href="#book"/></svg>モデルの見方と参考資料<svg class="ico"><use href="#chev"/></svg></summary>
+<div>
+<h2>水が外れるのはどの場面？</h2>
+<p>脱水縮合の場面は、遊離アミノ酸とペプチドの構造式を比べ、結合1個あたり水1分子分の差を示しています。官能基が見やすいように、電荷を省いた形で描きました。中性付近の水溶液中では、アミノ酸の多くはアミノ基が −NH₃⁺、カルボキシ基が −COO⁻ の形をとります。</p>
+<p>細胞内では、酵素がATPを使ってアミノ酸を対応するtRNAに結合させます。リボソームでは、鎖が次のアミノ酸に移るときにペプチド結合ができます。結合のたびに水が出るわけではありません。終止時には水を使って鎖をtRNAから切り離します。</p>
+<h2>ユビキチンを例にした翻訳と折りたたみ</h2>
+<p>翻訳の場面では、成熟したユビキチンの76残基を指定するように組み立てた教材用のmRNAを使っています。ヒトの細胞では、ユビキチンはより長い前駆体から切り出されます。図では翻訳因子の一部を省き、最初の数残基に続く伸長を早送りしています。</p>
+<p>折りたたみ後の主鎖は、X線結晶構造解析で得られたα炭素の位置に基づきます。途中の動きは模式図です。実際には翻訳の途中から折りたたみが始まることもあります。加水分解の場面では、再びグリシンとアラニンの例に戻ります。</p>
+<h2>参考資料</h2>
+<ul>
+<li><a href="https://www.instagram.com/reel/DhGIy6HRkHc/" target="_blank" rel="noopener noreferrer">IMAT Mentor「Building a protein」</a>（着想とインスリンの設問）</li>
+<li><a href="https://openstax.org/books/organic-chemistry/pages/26-4-peptides-and-proteins" target="_blank" rel="noopener noreferrer">OpenStax 『Organic Chemistry』26.4</a>（ペプチド結合）</li>
+<li><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK26829/" target="_blank" rel="noopener noreferrer">Alberts ほか『Molecular Biology of the Cell』From RNA to Protein</a>（翻訳と折りたたみ）</li>
+<li><a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener noreferrer">RCSB PDB 1UBQ</a>（Vijay-Kumar ほか、1987年）</li>
+<li><a href="https://pdb101.rcsb.org/global-health/diabetes-mellitus/drugs/insulin/insulin" target="_blank" rel="noopener noreferrer">PDB-101「Insulin」</a>（インスリンの合成と構造）</li>
+</ul>
+</div></details>
+</main>
+<dialog id="popup" aria-labelledby="popTitle"><div class="pophead"><h2 id="popTitle"></h2><button aria-label="閉じる" id="close"><svg class="ico"><use href="#close"/></svg></button></div>
+<div id="popBody"></div></dialog>
+<script src="ubiquitin.js"></script>
+<script src="molecule.js"></script>
+<script src="translation.js"></script>
+<script src="fold.js"></script>
+<script src="app.js"></script>
+</body></html>
