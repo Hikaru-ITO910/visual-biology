@@ -61,3 +61,10 @@
 #temperature::-webkit-slider-thumb{margin-top:-9px}
 #temperature::-moz-range-track{height:8px;border-radius:20px;background:linear-gradient(90deg,#72a9c1,#81b991 35%,#e8b95d 70%,#ce795c)}
 .range-values{margin-top:0}
+
+/* The qualitative motion label tracks current temperature, independently of peak denaturation. */
+.thermal-level-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#496b59;margin-top:6px}
+.thermal-level-row strong{display:inline-flex;align-items:center;justify-content:center;min-width:30px;padding:1px 9px;border:1px solid #d0e1d0;border-radius:20px;background:#ecf4e9;color:#17694f}
+.thermal-level-note{font-size:11px;color:#6b8071}
+.heat-view-foot>div{justify-content:flex-end}
+@media(max-width:450px){.heat-view-foot>div{width:100%;justify-content:space-between;gap:4px}.heat-view-foot button{padding:7px 8px;font-size:12px}}

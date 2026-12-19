@@ -104,6 +104,27 @@
   const defaultYaw=-.68,defaultPitch=.32;
   let frame=0,last=0,mainMesh=makeMesh(native,0),refMesh=makeMesh(native,0,3);
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let thermalMotion=!reducedMotion, thermalPhase=0, viewVisible=true;
+  const nativeRadius=mainMesh.radius;
+  const lightDirection=unit([-.4,.65,.65]);
+  // A few smooth, spatially varying modes illustrate thermal fluctuations.
+  // They are deliberately exaggerated and are not a molecular-dynamics trajectory.
+  // The thermal amplitude depends on CURRENT temperature, not on peak damage.
+  const thermalStrength=t=>clamp((t-20)/80,0,1);
+  function thermalAmplitude(t,radius=nativeRadius){
+    return (.34+1.48*thermalStrength(t))*Math.sqrt(radius/nativeRadius);
+  }
+  function thermalOffset(s,phase,amplitude){
+    const n=s*140;
+    const x=.54*Math.sin(phase*4.5+n*.28)+.31*Math.sin(phase*7.9-n*.63)+.15*Math.sin(phase*12.4+n*1.36);
+    const y=.58*Math.sin(phase*3.8-n*.23+1.2)+.29*Math.sin(phase*6.7+n*.48)+.13*Math.cos(phase*11.6-n*1.21);
+    const z=.56*Math.cos(phase*4.1+n*.32-.7)+.30*Math.sin(phase*7.2-n*.55)+.14*Math.sin(phase*10.9+n*1.18);
+    return [x*amplitude,y*amplitude,z*amplitude];
+  }
+  function updateThermalToggle(){
+    $('thermal-motion').setAttribute('aria-pressed',String(thermalMotion));
+    $('thermal-motion').textContent=thermalMotion?'熱運動：表示中':'熱運動：停止中';
+  }
   function rotate(p,yaw,pitch){
     const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const u=cy*x+sy*z,w=-sy*x+cy*z;
@@ -115,13 +136,20 @@
     if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
     return {w,h,dpr};
   }
-  function draw(c,context,mesh,yaw,pitch,zoom,labels){
+  function draw(c,context,mesh,yaw,pitch,zoom,labels,fluctuate=false){
     const {w,h,dpr}=resizeCanvas(c);
     context.setTransform(dpr,0,0,dpr,0,0);
     context.clearRect(0,0,w,h);
     const pixels=Math.min(w,h)*(labels ? .43 : .46)/mesh.radius*zoom;
     const origin=[w*.5,h*.51];
-    const rings=mesh.rings.map(r=>r.map(p=>rotate(p,yaw,pitch)));
+    const amplitude=fluctuate?thermalAmplitude(temperature,mesh.radius):0;
+    const offsetAt=s=>amplitude?thermalOffset(s,thermalPhase,amplitude):[0,0,0];
+    // Every vertex of a ribbon cross-section shares the same local offset,
+    // so the ribbon remains continuous while its segments gently fluctuate.
+    const rings=mesh.rings.map((r,i)=>{
+      const offset=offsetAt(i/(mesh.rings.length-1));
+      return r.map(p=>rotate(add(p,offset),yaw,pitch));
+    });
     const faces=[];
     for(let i=0;i<rings.length-1;i++){
       const r=rings[i],next=rings[i+1],base=mesh.colors[i];
@@ -131,7 +159,7 @@
         const n=unit(cross(sub(poly[1],poly[0]),sub(poly[3],poly[0])));
         // Both faces retain shading; depth sorting gives solid 3D occlusion.
         const z=poly.reduce((s,p)=>s+p[2],0)/4;
-        const light=.71+.32*Math.abs(dot(n,unit([-.4,.65,.65])))+.15*dot(n,[0,0,1]);
+        const light=.71+.32*Math.abs(dot(n,lightDirection))+.15*dot(n,[0,0,1]);
         faces.push({poly,z,base,light});
       }
     }
@@ -148,7 +176,7 @@
     }
     if(labels){
       [[0,'N','#2d7199'],[mesh.points.length-1,'C','#785991']].forEach(([i,label,col])=>{
-        const p=project(rotate(mesh.points[i],yaw,pitch));
+        const p=project(rotate(add(mesh.points[i],offsetAt(i/(mesh.points.length-1))),yaw,pitch));
         if(p[0]<13||p[0]>w-13||p[1]<13||p[1]>h-13)return;
         context.beginPath();context.arc(p[0],p[1],8.5,0,Math.PI*2);
         context.fillStyle=col;context.fill();context.lineWidth=1.5;context.strokeStyle='#fff';context.stroke();
@@ -156,13 +184,19 @@
       });
     }
   }
-  function redraw(){draw(canvas,ctx,mainMesh,yaw,pitch,zoom,true);}
+  function redraw(){draw(canvas,ctx,mainMesh,yaw,pitch,zoom,true,thermalMotion);}
   function drawReference(){draw(reference,refContext,refMesh,defaultYaw,defaultPitch,1,false);}
-  function schedule(){if(!frame)frame=requestAnimationFrame(tick);}
+  function schedule(){
+    if(!frame&&viewVisible&&document.visibilityState!=='hidden')frame=requestAnimationFrame(tick);
+  }
   function tick(now){
     frame=0;
-    const elapsed=last?Math.min(50,now-last):16;last=now;
+    if(!viewVisible||document.visibilityState==='hidden'){last=0;return;}
+    // Limit continuous Canvas redraws to about 30 fps to keep mobile devices responsive.
+    if(last&&now-last<30){schedule();return;}
+    const elapsed=last?Math.min(80,now-last):16;last=now;
     if(spin)yaw+=elapsed*.00037;
+    if(thermalMotion)thermalPhase+=elapsed/1000*(.85+.75*thermalStrength(temperature));
     const diff=damage-visibleDamage;
     if(Math.abs(diff)>.0005){
       visibleDamage=reducedMotion?damage:visibleDamage+diff*(1-Math.exp(-elapsed/105));
@@ -170,7 +204,7 @@
       mainMesh=makeMesh(conformation(visibleDamage),visibleDamage);
     }
     redraw();
-    if(spin||Math.abs(damage-visibleDamage)>.0005)schedule();else last=0;
+    if(thermalMotion||spin||Math.abs(damage-visibleDamage)>.0005)schedule();else last=0;
   }
   function damageFor(t){return smooth((t-45)/45);}
   function setTemp(t){
@@ -180,19 +214,21 @@
     $('temperature').value=temperature;
     $('temperature-value').innerHTML=temperature+'<span>°C</span>';
     $('max-temp').textContent=peak+'°C';
+    $('thermal-level').textContent=temperature<40?'小':temperature<70?'中':'大';
+    canvas.dataset.thermalLevel=temperature<40?'low':temperature<70?'medium':'high';
     const p=Math.round(damage*100);
     $('denat-percent').textContent=p+'%';
     $('denat-fill').style.width=p+'%';
     document.querySelector('.denat-track').setAttribute('aria-valuenow',String(p));
     let title,copy;
     if(damage===0){
-      title='天然構造';copy='αヘリックスなどの二次構造が組み合わさり、コンパクトな立体構造をつくっています。';
+      title='天然構造';copy='αヘリックスなどの二次構造が折りたたまれています。天然構造でも、分子の各部分は常に熱運動しています。';
     }else if(temperature<peak){
-      title='冷却後も変性が残る';copy='温度を下げても、ほどけた構造は元に戻りません。このモデルは不可逆的な変性を表しています。';
+      title='冷却後も変性が残る';copy='温度が下がると熱運動は小さくなりますが、ほどけた構造は元に戻りません。';
     }else if(damage>=1){
-      title='大きく変性した構造';copy='規則的なαヘリックスや折りたたみが大きく失われています。鎖自体は切断されていません。';
+      title='大きく変性した構造';copy='熱運動が大きく、規則的なαヘリックスや折りたたみが大きく失われています。鎖自体は切断されていません。';
     }else{
-      title='熱変性が進行中';copy='折りたたみを維持していた相互作用が乱れ、規則的な二次構造や全体の形が変わっていきます。';
+      title='熱変性が進行中';copy='熱運動が大きくなると、立体構造を維持する相互作用が乱れ、二次構造や全体の形が変わります。';
     }
     $('view-state').textContent=title;
     $('view-state').dataset.phase=damage?'changed':'native';
@@ -215,6 +251,17 @@
   $('zoom-in').addEventListener('click',()=>changeZoom(1.18));
   $('zoom-out').addEventListener('click',()=>changeZoom(1/1.18));
   $('spin').addEventListener('click',()=>{spin=!spin;$('spin').setAttribute('aria-pressed',String(spin));schedule();});
+  $('thermal-motion').addEventListener('click',()=>{
+    thermalMotion=!thermalMotion;updateThermalToggle();schedule();
+  });
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+      viewVisible=entries[0].isIntersecting;
+      if(viewVisible){last=0;schedule();}
+    });
+    io.observe(canvas);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'){last=0;schedule();}});
   const pointers=new Map();let pinchDistance=0;
   canvas.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -241,7 +288,7 @@
   });
   window.addEventListener('resize',()=>{drawReference();schedule();});
   if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{drawReference();schedule();});ro.observe(canvas);ro.observe(reference);}
-  drawReference();setTemp(20);
+  updateThermalToggle();drawReference();setTemp(20);
   // The test hook is read-only mathematical state, not a control exposed to visitors.
-  window.DenaturationMath=Object.freeze({conformation,damageFor,lengths:Object.freeze(lengths.slice())});
+  window.DenaturationMath=Object.freeze({conformation,damageFor,thermalAmplitude,thermalOffset,lengths:Object.freeze(lengths.slice())});
 })();
