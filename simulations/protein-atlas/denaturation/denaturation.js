@@ -100,7 +100,7 @@
   const ctx=canvas.getContext('2d'), refContext=reference.getContext('2d');
   if(!ctx||!refContext){document.getElementById('view-state').textContent='この端末では模型を表示できません';return;}
   const $=id=>document.getElementById(id);
-  let yaw=-.68,pitch=.32,zoom=1,spin=false,temperature=20,peak=20,damage=0,visibleDamage=0;
+  let yaw=-.68,pitch=.32,zoom=1,spin=false,temperature=20,peak=20,ph=7,minPH=7,maxPH=7,damage=0,visibleDamage=0;
   const defaultYaw=-.68,defaultPitch=.32;
   let frame=0,last=0,mainMesh=makeMesh(native,0),refMesh=makeMesh(native,0,3);
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -207,26 +207,61 @@
     if(thermalMotion||spin||Math.abs(damage-visibleDamage)>.0005)schedule();else last=0;
   }
   function damageFor(t){return smooth((t-45)/45);}
-  function setTemp(t){
+  // Classroom-only response: pH 7 is the model reference, not a measured
+  // pH-stability curve for hemoglobin. Acid and alkali are treated symmetrically.
+  function phDamageFor(p){return smooth((Math.abs(p-7)-1.5)/4.5);}
+  function setConditions(t,p){
     temperature=clamp(Math.round(t),20,100);
+    ph=clamp(Math.round(p*10)/10,0,14);
     peak=Math.max(peak,temperature);
-    damage=damageFor(peak);
+    minPH=Math.min(minPH,ph);maxPH=Math.max(maxPH,ph);
+    const heatHistory=damageFor(peak);
+    const phHistory=Math.max(phDamageFor(minPH),phDamageFor(maxPH));
+    // Retain the strongest previously experienced perturbation. No measured
+    // interaction, additivity, acid/base kinetics, or renaturation is implied.
+    damage=Math.max(heatHistory,phHistory);
+    const currentHeat=damageFor(temperature),currentPH=phDamageFor(ph);
+    const currentDamage=Math.max(currentHeat,currentPH);
+
     $('temperature').value=temperature;
     $('temperature-value').innerHTML=temperature+'<span>°C</span>';
     $('max-temp').textContent=peak+'°C';
     $('thermal-level').textContent=temperature<40?'小':temperature<70?'中':'大';
     canvas.dataset.thermalLevel=temperature<40?'low':temperature<70?'medium':'high';
-    const p=Math.round(damage*100);
-    $('denat-percent').textContent=p+'%';
-    $('denat-fill').style.width=p+'%';
-    document.querySelector('.denat-track').setAttribute('aria-valuenow',String(p));
+
+    const phText=ph.toFixed(1);
+    const phKind=ph<7?'acid':ph>7?'base':'neutral';
+    $('ph').value=phText;
+    $('ph').setAttribute('aria-valuetext','pH '+phText+'、'+(phKind==='acid'?'酸性':phKind==='base'?'アルカリ性':'中性'));
+    $('ph-value').textContent=phText;
+    $('ph-condition').textContent=phKind==='acid'?'酸性':phKind==='base'?'アルカリ性':'中性';
+    $('ph-condition').dataset.kind=phKind;
+    $('ph-value').dataset.kind=phKind;
+    $('ph-range').textContent=minPH===maxPH?minPH.toFixed(1):minPH.toFixed(1)+'–'+maxPH.toFixed(1);
+    $('ph-note').textContent=phKind==='acid'?'酸性側：側鎖などのプロトン化が進む。':phKind==='base'?'アルカリ性側：側鎖などの脱プロトン化が進む。':'pHによって側鎖などの電荷状態が変わります。';
+    canvas.dataset.ph=phText;
+    const percent=Math.round(damage*100);
+    $('denat-percent').textContent=percent+'%';
+    $('denat-fill').style.width=percent+'%';
+    document.querySelector('.denat-track').setAttribute('aria-valuenow',String(percent));
+
     let title,copy;
     if(damage===0){
       title='天然構造';copy='αヘリックスなどの二次構造が折りたたまれています。天然構造でも、分子の各部分は常に熱運動しています。';
-    }else if(temperature<peak){
-      title='冷却後も変性が残る';copy='温度が下がると熱運動は小さくなりますが、ほどけた構造は元に戻りません。';
+    }else if(currentDamage<damage-.0005){
+      if(heatHistory>0&&phHistory===0){
+        title='冷却後も変性が残る';copy='温度が下がると熱運動は小さくなりますが、ほどけた構造は元に戻りません。';
+      }else if(phHistory>0&&heatHistory===0){
+        title='pHを戻しても変性が残る';copy='pHをもとの値に近づけても、この不可逆変性モデルでは、ほどけた立体構造は元に戻りません。';
+      }else{
+        title='条件を戻しても変性が残る';copy='温度やpHをもとに戻しても、このモデルでは変性した立体構造が残ります。';
+      }
     }else if(damage>=1){
-      title='大きく変性した構造';copy='熱運動が大きく、規則的なαヘリックスや折りたたみが大きく失われています。鎖自体は切断されていません。';
+      title='大きく変性した構造';copy=currentPH>currentHeat?'pHの変化で側鎖などの電荷状態が変わり、立体構造を維持する相互作用が乱れます。鎖はつながったままです。':'規則的なαヘリックスや折りたたみが大きく失われています。鎖自体は切断されていません。';
+    }else if(currentHeat>0&&currentPH>0){
+      title='変性が進行中';copy='熱とpHは立体構造の維持に関わる相互作用に影響します。このモデルは強い方の変化を表示します。';
+    }else if(currentPH>0){
+      title='pHによる変性が進行中';copy='側鎖などのプロトン化状態が変わり、イオン間の相互作用や水素結合が変化して、折りたたみが乱れます。';
     }else{
       title='熱変性が進行中';copy='熱運動が大きくなると、立体構造を維持する相互作用が乱れ、二次構造や全体の形が変わります。';
     }
@@ -239,12 +274,16 @@
     canvas.dataset.damage=damage.toFixed(5);
     schedule();
   }
+  function setTemp(t){setConditions(t,ph);}
+  function setPH(p){setConditions(temperature,p);}
   function resetView(){yaw=defaultYaw;pitch=defaultPitch;zoom=1;schedule();}
   function changeZoom(f){zoom=clamp(zoom*f,.55,3.4);schedule();}
   $('temperature').addEventListener('input',e=>setTemp(+e.target.value));
   $('cool').addEventListener('click',()=>setTemp(20));
+  $('ph').addEventListener('input',e=>setPH(+e.target.value));
+  $('neutral').addEventListener('click',()=>setPH(7));
   $('reset').addEventListener('click',()=>{
-    peak=20;visibleDamage=0;damage=0;mainMesh=makeMesh(native,0);spin=false;
+    peak=20;ph=7;minPH=7;maxPH=7;visibleDamage=0;damage=0;mainMesh=makeMesh(native,0);spin=false;
     $('spin').setAttribute('aria-pressed','false');resetView();setTemp(20);
   });
   $('view-reset').addEventListener('click',resetView);
@@ -290,5 +329,5 @@
   if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{drawReference();schedule();});ro.observe(canvas);ro.observe(reference);}
   updateThermalToggle();drawReference();setTemp(20);
   // The test hook is read-only mathematical state, not a control exposed to visitors.
-  window.DenaturationMath=Object.freeze({conformation,damageFor,thermalAmplitude,thermalOffset,lengths:Object.freeze(lengths.slice())});
+  window.DenaturationMath=Object.freeze({conformation,damageFor,phDamageFor,thermalAmplitude,thermalOffset,lengths:Object.freeze(lengths.slice())});
 })();

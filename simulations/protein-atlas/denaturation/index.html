@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>タンパク質の熱変性｜見えるタンパク質｜見える生物学</title>
-<meta name="description" content="温度を変えながらヘモグロビンのα鎖の3Dリボン構造がほどけていく様子を観察する高校生物の熱変性シミュレーション。">
+<title>タンパク質の変性（温度・pH）｜見えるタンパク質｜見える生物学</title>
+<meta name="description" content="温度とpHを変えながらヘモグロビンα鎖の3Dリボン構造が変性する様子を観察する高校生物教材。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/protein-atlas/denaturation/">
 <link rel="stylesheet" href="../style.css?v=3">
-<link rel="stylesheet" href="denaturation.css?v=2">
+<link rel="stylesheet" href="denaturation.css?v=3">
 <script defer src="model-data.js?v=1"></script>
-<script defer src="denaturation.js?v=2"></script>
+<script defer src="denaturation.js?v=3"></script>
 </head>
 <body>
 <header class="page-header"><a class="back-link" href="../">← 見えるタンパク質</a><a class="site-name" href="../../../">見える生物学</a></header>
 <main>
   <div class="page-intro">
     <p class="eyebrow">MOLECULAR BIOLOGY</p>
-    <h1>タンパク質の熱変性</h1>
-    <p class="lead">温度によって、立体構造はどう変わる？</p>
-    <p class="intro-copy">天然構造でも分子は常に揺らいでいます。温度を上げ、熱運動と立体構造の変化を観察しましょう。</p>
+    <h1>タンパク質の変性</h1>
+    <p class="lead">温度やpHによって、立体構造はどう変わる？</p>
+    <p class="intro-copy">温度とpHをそれぞれ変えて、分子の熱運動と立体構造の変化を観察しましょう。</p>
   </div>
-  <section class="heat-lab" aria-label="熱変性シミュレーション">
+  <section class="heat-lab" aria-label="タンパク質の変性シミュレーション">
     <div class="heat-view">
       <div class="heat-view-head">
         <div><h2>ヘモグロビン α鎖</h2><p>141アミノ酸残基 · PDB 4HHB / Chain A</p></div>
@@ -42,20 +42,30 @@
       <input type="range" id="temperature" min="20" max="100" step="1" value="20" aria-describedby="temperature-note">
       <div class="range-values"><span>20°C</span><span>60°C</span><span>100°C</span></div>
       <div class="thermal-level-row"><span>熱運動の大きさ</span><strong id="thermal-level">小</strong><span class="thermal-level-note">模式表示</span></div><p id="temperature-note" class="tiny-note">温度・揺らぎの大きさは説明用の設定です。</p>
+      <div class="ph-controls">
+        <div class="temp-heading ph-heading"><label for="ph">pH <span id="ph-condition" data-kind="neutral">中性</span></label><output id="ph-value" for="ph" data-kind="neutral">7.0</output></div>
+        <input type="range" id="ph" min="0" max="14" step="0.1" value="7" aria-describedby="ph-note">
+        <div class="range-values ph-range-labels"><span>0 酸性</span><span>7 中性</span><span>14 アルカリ性</span></div>
+        <p class="tiny-note ph-note" id="ph-note">pHによって側鎖などの電荷状態が変わります。</p>
+      </div>
       <div class="heat-metrics">
         <div><span>最高到達温度</span><strong id="max-temp">20°C</strong></div>
-        <div><span>構造の変化（模式値）</span><strong id="denat-percent">0%</strong></div>
+        <div><span>経験したpHの範囲</span><strong id="ph-range">7.0</strong></div>
       </div>
+      <div class="damage-summary"><span>構造の変化（模式値）</span><strong id="denat-percent">0%</strong></div>
       <div class="denat-track" role="progressbar" aria-label="構造の変化の程度（模式値）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="denat-fill"></div></div>
       <div class="heat-explanation" aria-live="polite" aria-atomic="true">
         <h3 id="structure-state">天然構造</h3>
         <p id="structure-copy">αヘリックスなどの二次構造が折りたたまれています。天然構造でも、分子の各部分は常に熱運動しています。</p>
       </div>
       <div class="native-comparison">
-        <div><h3>加熱前の構造</h3><p>同じα鎖との比較（静止表示）</p></div>
+        <div><h3>最初の構造</h3><p>同じα鎖との比較（静止表示）</p></div>
         <canvas id="native-reference" role="img" aria-label="加熱前の天然構造のリボン模型"></canvas>
       </div>
-      <button class="heat-primary" id="cool" type="button">20°Cに冷却する</button>
+      <div class="condition-actions">
+        <button class="heat-primary" id="cool" type="button">20°Cに冷却する</button>
+        <button class="heat-primary" id="neutral" type="button">pH 7.0に戻す</button>
+      </div>
       <button class="heat-secondary" id="reset" type="button">はじめから（新しい試料）</button>
     </aside>
   </section>
@@ -63,10 +73,11 @@
     <h2>観察のポイント</h2>
     <div class="observation-grid">
       <div><h3>加熱する</h3><p>天然構造でもタンパク質は揺らいでいます。加熱により熱運動が大きくなると、水素結合など、立体構造を維持する相互作用が乱れます。</p></div>
-      <div><h3>冷却する</h3><p>冷却すると熱運動は小さくなりますが、このモデルでは変性した構造が残ります。タンパク質によっては凝集などにより天然構造に戻れません。</p></div>
-      <div><h3>一次構造は？</h3><p>通常の熱変性ではペプチド結合は切れず、アミノ酸の並ぶ順序は保たれます。リボンは1本につながったままです。</p></div>
+      <div><h3>pHを変える</h3><p>酸性・アルカリ性に偏ると、側鎖などのプロトン化状態が変わり、イオン間の相互作用や水素結合が変化して立体構造が乱れることがあります。</p></div>
+      <div><h3>条件を戻す</h3><p>冷却で熱運動は小さくなります。温度やpHを戻しても、この不可逆変性モデルでは立体構造は元に戻りません。</p></div>
+      <div><h3>一次構造は？</h3><p>変性そのものではペプチド結合は切れず、アミノ酸の並ぶ順序は保たれます。リボンは1本につながったままです。</p></div>
     </div>
-    <div class="limit-note"><strong>模型について</strong><p>加熱前はヒトデオキシヘモグロビンのα鎖（<a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB</a>）のCα座標と二次構造情報に基づき、ヘム・その他の鎖・側鎖は省略しています。加熱後は鎖がほどける様子を示す模式的な3D変形です。熱運動の振幅と速さも見やすく誇張しており、実際の分子の動きを定量的に再現したものではありません。実測の変性温度・割合や分子動力学計算ではありません。実際には冷却によって構造が回復するタンパク質もあります。本教材は不可逆的な変性の例をモデル化しています。</p></div>
+    <div class="limit-note"><strong>模型について</strong><p>初期構造はヒトデオキシヘモグロビンのα鎖（<a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB</a>）のCα座標と二次構造情報に基づき、ヘム・その他の鎖・側鎖は省略しています。変性後は鎖がほどける様子を示す模式的な3D変形です。pH 7.0は説明用の基準値で、安定なpH範囲はタンパク質ごとに異なります。温度・pHのうち、これまで経験した強い方の変化を構造に反映しており、両者の相互作用は計算していません。熱運動の振幅と速さも見やすく誇張しており、実際の分子の動きを定量的に再現したものではありません。実測の変性温度・pH・割合や分子動力学計算ではありません。実際には条件を戻すことで構造が回復するタンパク質もあり、極端なpHや長時間の処理では化学的な分解が起こる場合もあります。本教材は不可逆的な変性の例をモデル化しています。</p></div>
   </section>
 </main>
 <footer class="page-footer"><a href="../">見えるタンパク質に戻る</a><span>見える生物学 · Visual Biology</span></footer>
