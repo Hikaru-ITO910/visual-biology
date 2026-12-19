@@ -1,0 +1,247 @@
+(function () {
+  'use strict';
+  const data = window.DENATURATION_MODEL;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s);
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=a=>mul(a,1/(Math.hypot(...a)||1)), mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+  const distance=(a,b)=>Math.hypot(...sub(a,b));
+  const center=ps=>{const mid=mul(ps.reduce(add,[0,0,0]),1/ps.length);return ps.map(p=>sub(p,mid));};
+  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  const native = center(data.res.map(r=>r.p));
+  const lengths=native.slice(1).map((p,i)=>distance(p,native[i]));
+  const nativeDirs=native.slice(1).map((p,i)=>unit(sub(p,native[i])));
+  const helix = data.res.map(r=>data.helices.findIndex(([a,b])=>r.i>=a&&r.i<=b));
+  let randomSeed=16486;
+  function rnd(){randomSeed=(Math.imul(1664525,randomSeed)+1013904223)>>>0;return randomSeed/4294967296;}
+  // Fixed, reproducible flexible-chain illustration. Persistence and periodic
+  // changes in direction produce an expanded irregular coil, not a straight rod.
+  const targetDirs=[];
+  let dir=unit([1,.2,.5]);
+  for(let i=0;i<lengths.length;i++){
+    const t=i/lengths.length;
+    const drift=unit([.48+Math.cos(t*10)*.34,Math.sin(t*12)*.82,Math.cos(t*16)*.72]);
+    const noise=unit([rnd()*2-1,rnd()*2-1,rnd()*2-1]);
+    dir=unit(add(add(mul(dir,.41),mul(drift,.23)),mul(noise,.90)));
+    targetDirs.push(dir);
+  }
+  function slerp(a,b,t){
+    if(t<=0)return a;if(t>=1)return b;
+    const d=clamp(dot(a,b),-1,1);
+    if(d>.999)return unit(mix(a,b,t));
+    if(d<-.999){
+      const v=unit(cross(a,Math.abs(a[0])<.8?[1,0,0]:[0,1,0]));
+      return add(mul(a,Math.cos(Math.PI*t)),mul(v,Math.sin(Math.PI*t)));
+    }
+    const theta=Math.acos(d),s=Math.sin(theta);
+    return add(mul(a,Math.sin((1-t)*theta)/s),mul(b,Math.sin(t*theta)/s));
+  }
+  const order=[.16,.02,.30,.10,.28,.38,.20,.08];
+  function localUnfold(d,i){
+    if(d<=0)return 0;if(d>=1)return 1;
+    const offset=helix[i]>=0?order[helix[i]]:.10+(i%13)*.01;
+    return smooth((d-offset)/(1-offset-.12));
+  }
+  function conformation(d){
+    if(d<=0)return native.map(p=>p.slice());
+    const points=[[0,0,0]];
+    lengths.forEach((len,i)=>{
+      const local=(localUnfold(d,i)+localUnfold(d,i+1))*.5;
+      // Preserve every C-alpha to C-alpha step length through the whole morph.
+      points.push(add(points[i],mul(slerp(nativeDirs[i],targetDirs[i],local),len)));
+    });
+    return center(points);
+  }
+  const colors=[[56,140,189],[65,163,136],[213,161,73],[185,105,103],[136,116,173]];
+  function colorAt(t){
+    const f=clamp(t,0,1)*(colors.length-1),i=Math.min(colors.length-2,Math.floor(f));
+    return mix(colors[i],colors[i+1],f-i);
+  }
+  function catmull(p0,p1,p2,p3,t){
+    const t2=t*t,t3=t2*t;
+    return p1.map((v,i)=>.5*((2*v)+(-p0[i]+p2[i])*t+(2*p0[i]-5*v+4*p2[i]-p3[i])*t2+(-p0[i]+3*v-3*p2[i]+p3[i])*t3));
+  }
+  function makeMesh(points,d,steps=4){
+    const spline=[], widths=[];
+    for(let i=0;i<points.length-1;i++){
+      const s0=helix[i]>=0?(1-localUnfold(d,i)):0, s1=helix[i+1]>=0?(1-localUnfold(d,i+1)):0;
+      for(let j=0;j<steps;j++){
+        const t=j/steps,m=s0+(s1-s0)*t;
+        spline.push(catmull(points[Math.max(0,i-1)],points[i],points[i+1],points[Math.min(points.length-1,i+2)],t));
+        widths.push(.55+.93*m);
+      }
+    }
+    spline.push(points.at(-1));widths.push(.55);
+    const rings=[], sides=8;
+    let prior=null;
+    for(let i=0;i<spline.length;i++){
+      const a=spline[Math.max(0,i-1)],p=spline[i],b=spline[Math.min(spline.length-1,i+1)];
+      const tangent=unit(sub(b,a));
+      let n=unit(cross(sub(p,a),sub(b,p)));
+      if(Math.hypot(...n)<.1)n=prior?unit(sub(prior,mul(tangent,dot(prior,tangent)))):unit(cross(tangent,Math.abs(tangent[0])<.8?[1,0,0]:[0,1,0]));
+      if(prior&&dot(n,prior)<0)n=mul(n,-1);
+      // Stabilize the ribbon frame so adjacent rings cannot flip.
+      if(prior){
+        const transported=unit(sub(prior,mul(tangent,dot(prior,tangent))));
+        if(Math.hypot(...transported)>.1)n=unit(add(mul(n,.65),mul(transported,.35)));
+      }
+      if(Math.hypot(...n)<.1)n=unit(cross(tangent,Math.abs(tangent[0])<.8?[1,0,0]:[0,1,0]));
+      const crossDir=unit(cross(tangent,n));n=unit(cross(crossDir,tangent));prior=n;
+      const w=widths[i], h=.36;
+      rings.push(Array.from({length:sides},(_,j)=>{
+        const theta=2*Math.PI*j/sides;
+        return add(p,add(mul(n,w*Math.cos(theta)),mul(crossDir,h*Math.sin(theta))));
+      }));
+    }
+    const radius=Math.max(...points.map(p=>Math.hypot(...p)))+2;
+    return {rings,points,colors:Array.from({length:rings.length-1},(_,i)=>colorAt(i/(rings.length-2))),radius};
+  }
+  const canvas=document.getElementById('molecule'), reference=document.getElementById('native-reference');
+  const ctx=canvas.getContext('2d'), refContext=reference.getContext('2d');
+  if(!ctx||!refContext){document.getElementById('view-state').textContent='この端末では模型を表示できません';return;}
+  const $=id=>document.getElementById(id);
+  let yaw=-.68,pitch=.32,zoom=1,spin=false,temperature=20,peak=20,damage=0,visibleDamage=0;
+  const defaultYaw=-.68,defaultPitch=.32;
+  let frame=0,last=0,mainMesh=makeMesh(native,0),refMesh=makeMesh(native,0,3);
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rotate(p,yaw,pitch){
+    const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const u=cy*x+sy*z,w=-sy*x+cy*z;
+    return [u,cp*y-sp*w,sp*y+cp*w];
+  }
+  function resizeCanvas(c){
+    const rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+    return {w,h,dpr};
+  }
+  function draw(c,context,mesh,yaw,pitch,zoom,labels){
+    const {w,h,dpr}=resizeCanvas(c);
+    context.setTransform(dpr,0,0,dpr,0,0);
+    context.clearRect(0,0,w,h);
+    const pixels=Math.min(w,h)*(labels ? .43 : .46)/mesh.radius*zoom;
+    const origin=[w*.5,h*.51];
+    const rings=mesh.rings.map(r=>r.map(p=>rotate(p,yaw,pitch)));
+    const faces=[];
+    for(let i=0;i<rings.length-1;i++){
+      const r=rings[i],next=rings[i+1],base=mesh.colors[i];
+      for(let j=0;j<r.length;j++){
+        const k=(j+1)%r.length;
+        const poly=[r[j],next[j],next[k],r[k]];
+        const n=unit(cross(sub(poly[1],poly[0]),sub(poly[3],poly[0])));
+        // Both faces retain shading; depth sorting gives solid 3D occlusion.
+        const z=poly.reduce((s,p)=>s+p[2],0)/4;
+        const light=.71+.32*Math.abs(dot(n,unit([-.4,.65,.65])))+.15*dot(n,[0,0,1]);
+        faces.push({poly,z,base,light});
+      }
+    }
+    faces.sort((a,b)=>a.z-b.z);
+    const project=p=>[origin[0]+p[0]*pixels,origin[1]-p[1]*pixels];
+    context.lineJoin='round';
+    for(const f of faces){
+      const pts=f.poly.map(project);
+      const rgb=f.base.map(v=>Math.round(clamp(v*f.light+(f.light>1?(f.light-1)*70:0),0,255)));
+      const fill='rgb('+rgb.join(',')+')';
+      context.beginPath();context.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)context.lineTo(...pts[i]);context.closePath();
+      context.fillStyle=fill;context.fill();
+      context.strokeStyle=fill;context.lineWidth=.45;context.stroke();
+    }
+    if(labels){
+      [[0,'N','#2d7199'],[mesh.points.length-1,'C','#785991']].forEach(([i,label,col])=>{
+        const p=project(rotate(mesh.points[i],yaw,pitch));
+        if(p[0]<13||p[0]>w-13||p[1]<13||p[1]>h-13)return;
+        context.beginPath();context.arc(p[0],p[1],8.5,0,Math.PI*2);
+        context.fillStyle=col;context.fill();context.lineWidth=1.5;context.strokeStyle='#fff';context.stroke();
+        context.font='bold 11px system-ui,sans-serif';context.textAlign='center';context.textBaseline='middle';context.fillStyle='white';context.fillText(label,p[0],p[1]+.5);
+      });
+    }
+  }
+  function redraw(){draw(canvas,ctx,mainMesh,yaw,pitch,zoom,true);}
+  function drawReference(){draw(reference,refContext,refMesh,defaultYaw,defaultPitch,1,false);}
+  function schedule(){if(!frame)frame=requestAnimationFrame(tick);}
+  function tick(now){
+    frame=0;
+    const elapsed=last?Math.min(50,now-last):16;last=now;
+    if(spin)yaw+=elapsed*.00037;
+    const diff=damage-visibleDamage;
+    if(Math.abs(diff)>.0005){
+      visibleDamage=reducedMotion?damage:visibleDamage+diff*(1-Math.exp(-elapsed/105));
+      if(Math.abs(damage-visibleDamage)<.001)visibleDamage=damage;
+      mainMesh=makeMesh(conformation(visibleDamage),visibleDamage);
+    }
+    redraw();
+    if(spin||Math.abs(damage-visibleDamage)>.0005)schedule();else last=0;
+  }
+  function damageFor(t){return smooth((t-45)/45);}
+  function setTemp(t){
+    temperature=clamp(Math.round(t),20,100);
+    peak=Math.max(peak,temperature);
+    damage=damageFor(peak);
+    $('temperature').value=temperature;
+    $('temperature-value').innerHTML=temperature+'<span>°C</span>';
+    $('max-temp').textContent=peak+'°C';
+    const p=Math.round(damage*100);
+    $('denat-percent').textContent=p+'%';
+    $('denat-fill').style.width=p+'%';
+    document.querySelector('.denat-track').setAttribute('aria-valuenow',String(p));
+    let title,copy;
+    if(damage===0){
+      title='天然構造';copy='αヘリックスなどの二次構造が組み合わさり、コンパクトな立体構造をつくっています。';
+    }else if(temperature<peak){
+      title='冷却後も変性が残る';copy='温度を下げても、ほどけた構造は元に戻りません。このモデルは不可逆的な変性を表しています。';
+    }else if(damage>=1){
+      title='大きく変性した構造';copy='規則的なαヘリックスや折りたたみが大きく失われています。鎖自体は切断されていません。';
+    }else{
+      title='熱変性が進行中';copy='折りたたみを維持していた相互作用が乱れ、規則的な二次構造や全体の形が変わっていきます。';
+    }
+    $('view-state').textContent=title;
+    $('view-state').dataset.phase=damage?'changed':'native';
+    $('structure-state').textContent=title;
+    $('structure-copy').textContent=copy;
+    document.querySelector('.heat-explanation').dataset.phase=damage?'changed':'native';
+    canvas.dataset.phase=damage?'changed':'native';
+    canvas.dataset.damage=damage.toFixed(5);
+    schedule();
+  }
+  function resetView(){yaw=defaultYaw;pitch=defaultPitch;zoom=1;schedule();}
+  function changeZoom(f){zoom=clamp(zoom*f,.55,3.4);schedule();}
+  $('temperature').addEventListener('input',e=>setTemp(+e.target.value));
+  $('cool').addEventListener('click',()=>setTemp(20));
+  $('reset').addEventListener('click',()=>{
+    peak=20;visibleDamage=0;damage=0;mainMesh=makeMesh(native,0);spin=false;
+    $('spin').setAttribute('aria-pressed','false');resetView();setTemp(20);
+  });
+  $('view-reset').addEventListener('click',resetView);
+  $('zoom-in').addEventListener('click',()=>changeZoom(1.18));
+  $('zoom-out').addEventListener('click',()=>changeZoom(1/1.18));
+  $('spin').addEventListener('click',()=>{spin=!spin;$('spin').setAttribute('aria-pressed',String(spin));schedule();});
+  const pointers=new Map();let pinchDistance=0;
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pointers.size===2)pinchDistance=distance(...pointers.values());
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    const old=pointers.get(e.pointerId),next=[e.clientX,e.clientY];pointers.set(e.pointerId,next);
+    if(pointers.size===1){yaw+=(next[0]-old[0])*.008;pitch+=(next[1]-old[1])*.008;schedule();}
+    else if(pointers.size===2){const d=distance(...pointers.values());if(pinchDistance>0&&d>0)changeZoom(d/pinchDistance);pinchDistance=d;}
+  });
+  const release=e=>{pointers.delete(e.pointerId);if(pointers.size!==2)pinchDistance=0;};
+  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0012));},{passive:false});
+  canvas.addEventListener('keydown',e=>{
+    switch(e.key){
+      case 'ArrowLeft':yaw-=.13;break;case 'ArrowRight':yaw+=.13;break;
+      case 'ArrowUp':pitch-=.13;break;case 'ArrowDown':pitch+=.13;break;
+      case '+':case '=':changeZoom(1.15);break;case '-':changeZoom(1/1.15);break;
+      case 'Home':resetView();break;default:return;
+    }
+    e.preventDefault();schedule();
+  });
+  window.addEventListener('resize',()=>{drawReference();schedule();});
+  if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{drawReference();schedule();});ro.observe(canvas);ro.observe(reference);}
+  drawReference();setTemp(20);
+  // The test hook is read-only mathematical state, not a control exposed to visitors.
+  window.DenaturationMath=Object.freeze({conformation,damageFor,lengths:Object.freeze(lengths.slice())});
+})();
